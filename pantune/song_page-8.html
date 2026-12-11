@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<title>Pantune | Pantun & Song Recommendation</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Abril+Fatface&display=swap" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg,#ffe2f3,#fbe3ff);
+    font-family: 'Poppins', sans-serif;
+    margin:0;
+    padding:30px;
+}
+.header { text-align:center; }
+.header img { width:130px; }
+
+.pantun-box {
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    width:70%;
+    margin:20px auto;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    font-size:20px;
+    line-height:1.7;
+}
+
+.section-title {
+    text-align:center;
+    font-size:32px;
+    font-family:'Abril Fatface';
+    margin-top:40px;
+}
+
+.song-container {
+    width:80%;
+    margin:auto;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:25px;
+}
+
+.song-card {
+    background:white;
+    width:250px;
+    padding:15px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+.song-card img {
+    width:100%;
+    height:170px;
+    object-fit:cover;
+    border-radius:15px;
+}
+
+.song-title {
+    font-size:18px;
+    font-weight:600;
+    margin-top:10px;
+}
+
+.choose-btn {
+    display:block;
+    margin-top:12px;
+    padding:10px;
+    border-radius:25px;
+    background:#6e144d;
+    color:white;
+    font-weight:600;
+    text-decoration:none;
+}
+.choose-btn:hover {
+    background:#8a1f6b;
+}
+
+.spotify {
+    display:block;
+    margin-top:8px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <img src="assets/logo.png">
+</div>
+
+<h2 class="section-title">Selected Pantun</h2>
+
+<div class="pantun-box">
+    Tingkap papan kayu bersegi, Sampan sakat di Pulau Angsa, Indah tampan kerana budi, Tinggi bangsa kerana bahasa<br><br>
+    <strong>Theme:</strong> Pantun Adat dan Resam Manusia</div>
+
+<h2 class="section-title">Recommended Songs</h2>
+
+<div class="song-container">
+
+
+    <div class="song-card">
+        <img src="assets/song/demo_6.jpg">
+        <div class="song-title">Ulek Mayang</div>
+        <div>Lagu rakyat Terengganu</div>
+
+                    <!-- USER LOGGED IN -->
+            <a class="choose-btn"
+               href="pantune-8-6.html">
+                Choose This Song
+            </a>
+        
+        <a class="spotify" href="https://open.spotify.com/search/Ulek%20Mayang%20Lagu%20rakyat%20Terengganu" target="_blank">
+            🎧 Open in Spotify
+        </a>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(43,27,18,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#f3c77b}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#2b1b12;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="index.html">User</a><a href="clerk_dashboard.html">Clerk</a><a href="manager_dashboard.html">Manager</a><a href="admin_dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){ev&&ev.preventDefault();var t=(f.querySelector('[name=search]')||{}).value||'',th=(f.querySelector('[name=theme]')||{}).value||'';t=t.toLowerCase();th=th.toLowerCase();
+      var cards=document.querySelectorAll('.pantun-card,tbody tr');if(cards.length){cards.forEach(function(c){var x=c.textContent.toLowerCase();c.style.display=(x.indexOf(t)>-1&&x.indexOf(th)>-1)?'':'none';});return;}
+      var a=f.getAttribute('action');if(a)location.href=a;return;}
+    ev&&ev.preventDefault();
+    if(NEXT==='SHARE'){ if((f.getAttribute('action')||'').indexOf('share')>-1){location.href='share_view.html';} else toast('Saved to your profile (demo).'); return;}
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  document.querySelectorAll('audio').forEach(function(a){var s=a.querySelector('source');if(!(a.getAttribute('src')||(s&&s.getAttribute('src')))){var n=document.createElement('div');n.style.cssText='padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.06);font-size:14px';var sp=document.querySelector('a[href*="open.spotify.com"]');n.innerHTML='Audio preview is not included in this demo.'+(sp?' <a href="'+sp.href+'" target="_blank" rel="noopener" style="font-weight:600">Listen on Spotify ↗</a>':'');a.replaceWith(n);var c=document.querySelector('.audio-controls');c&&(c.style.display='none');}});
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

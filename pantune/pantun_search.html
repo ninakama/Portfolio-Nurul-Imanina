@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<title>PANTUNE | Pantun Search</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Abril+Fatface&display=swap" rel="stylesheet">
+
+<style>
+/* ================= GLOBAL THEME ================= */
+:root{
+    --gold:#c9a24d;
+    --dark:#2b1b12;
+}
+
+html,body{margin:0;height:100%;}
+
+body{
+    font-family:Poppins,sans-serif;
+    overflow:hidden;
+    position:relative;
+}
+
+/* ===== BACKGROUND IMAGE ===== */
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+     linear-gradient(rgba(255,250,243,.25), rgba(255,250,243,.25)),
+
+      url("assets/backlogin1.jpg");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    z-index:-1;
+}
+
+/* ================= HEADER ================= */
+header{
+    position:fixed;
+    top:0;left:0;right:0;
+    height:72px;
+    background:var(--dark);
+    border-bottom:3px solid var(--gold);
+    padding:0 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    z-index:1000;
+}
+.header-left{display:flex;align-items:center;gap:12px;}
+.header-left img{height:44px;border-radius:8px;}
+header h1{font-family:"Abril Fatface";color:var(--gold);margin:0;}
+header nav a{
+    color:#fff;
+    text-decoration:none;
+    font-weight:500;
+    margin-left:20px;
+}
+header nav a:hover{color:var(--gold);}
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+    position:fixed;
+    top:72px;left:0;
+    width:120px;
+    height:calc(100vh - 72px);
+    background:linear-gradient(to bottom,#fbf2dd,#ead6a8);
+    padding-top:40px;
+    text-align:center;
+    border-right:3px solid var(--gold);
+}
+.sidebar-item{
+    display:block;
+    margin:26px 10px;
+    padding:10px 0;
+    font-size:26px;
+    font-weight:600;
+    color:#2b1b12;
+    text-decoration:none;
+    border-radius:12px;
+    transition:background-color .25s;
+}
+.sidebar-item span{display:block;font-size:13px;}
+.sidebar-item:hover{background:rgba(201,162,77,.25);}
+.sidebar-item.active{background:rgba(201,162,77,.4);}
+
+/* ================= MAIN SCROLL ================= */
+main{
+    position:absolute;
+    top:72px;
+    left:120px;
+    right:0;
+    bottom:0;
+    overflow-y:auto;
+}
+
+/* ================= CONTENT ================= */
+.content{padding:40px 50px 80px;}
+
+/* ================= SEARCH BAR ================= */
+.search-container{
+    display:flex;
+    justify-content:center;
+    margin-bottom:30px;
+}
+.search-input{
+    width:55%;
+    padding:15px;
+    border-radius:40px;
+    border:2px solid var(--gold);
+    font-size:16px;
+}
+.search-btn{
+    margin-left:10px;
+    padding:14px 24px;
+    background:var(--gold);
+    border:none;
+    color:#2b1b12;
+    font-weight:600;
+    border-radius:40px;
+    cursor:pointer;
+}
+
+/* ================= LAYOUT ================= */
+.main-content{
+    display:flex;
+    width:90%;
+    margin:auto;
+    gap:30px;
+}
+.pantun-section{flex:3;}
+
+/* ================= PANTUN CARD (HOMEPAGE THEME) ================= */
+.pantun-card{
+    background:#ffffff;
+    padding:22px 20px;
+    border-radius:16px;
+    margin-bottom:22px;
+    border:2px solid var(--gold);
+    border-left:6px solid var(--gold);
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,0.12);
+    transition:box-shadow .25s ease, transform .25s ease;
+}
+.pantun-card:hover{
+    box-shadow:0 10px 26px rgba(0,0,0,0.18);
+    transform:translateY(-2px);
+}
+
+.pantun-text{
+    font-size:20px;
+    line-height:1.7;
+    text-align:center;
+    color:#2b1b12;
+}
+
+.pantun-theme{
+    margin-top:14px;
+    text-align:center;
+    font-weight:600;
+    color:#8a6d2f;
+    font-size:14px;
+}
+
+/* ================= FILTER PANEL ================= */
+.filter-panel{
+    flex:1.2;
+    background:#fff;
+    border-radius:20px;
+    padding:20px;
+    height:fit-content;
+    border:2px solid var(--gold);
+    box-shadow:0 6px 18px rgba(0,0,0,.12);
+}
+.filter-panel h3{
+    text-align:center;
+    font-family:"Abril Fatface";
+    color:#2b1b12;
+}
+.filter-btn{
+    display:block;
+    background:#fffaf3;
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:10px;
+    border:1px solid var(--gold);
+    text-decoration:none;
+    color:#2b1b12;
+    text-align:center;
+    font-weight:500;
+}
+.filter-btn:hover{
+    background:var(--gold);
+    color:#2b1b12;
+}
+
+/* ================= FOOTER ================= */
+footer{
+    background:var(--dark);
+    border-top:3px solid var(--gold);
+    padding:18px;
+    text-align:center;
+    color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-left">
+        <img src="assets/logo.png">
+        <h1>PANTUNE</h1>
+    </div>
+      <nav>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<div class="sidebar">
+    <a href="index.html" class="sidebar-item">🏠 <span>Home</span></a>
+    <a href="pantun_search.html" class="sidebar-item active">📜 <span>Pantun</span></a>
+    <a href="song_image.html" class="sidebar-item">🎵 <span>Songs</span></a>
+    <a href="user_profile.html" class="sidebar-item">👤 <span>Profile</span></a>
+</div>
+
+<main>
+<div class="content">
+
+<div class="search-container">
+<form method="GET" style="display:flex;">
+    <input class="search-input" name="search" value="" placeholder="Search pantun...">
+        <button class="search-btn">Search</button>
+</form>
+</div>
+
+<div class="main-content">
+
+<div class="pantun-section">
+<div class="pantun-card" onclick="location.href='pantun_page-14.html'">
+    <div class="pantun-text">Air dalam bertambah dalam,<br> Hujan di hulu belum lagi teduh,<br> Hati dendam bertambah dendam,<br> Dendam dahulu belum lagi sembuh</div>
+    <div class="pantun-theme">Theme: Pantun Peribahasa dan Perbilangan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-13.html'">
+    <div class="pantun-text">Kalau ada sumur di ladang,<br> Boleh kita menumpang mandi,<br> Kalau ada umur yang panjang,<br> Boleh kita berjumpa lagi</div>
+    <div class="pantun-theme">Theme: Pantun Kembara dan Perantauan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-12.html'">
+    <div class="pantun-text">Pucuk pauh delima batu,<br> Anak sembilang di tapak tangan,<br> Biar jauh di negeri satu,<br> Hilang di mata di hati jangan</div>
+    <div class="pantun-theme">Theme: Pantun Kembara dan Perantauan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-11.html'">
+    <div class="pantun-text">Kalau roboh Kota Melaka,<br> Papan di Jawa saya dirikan,<br> Kalau sungguh bagai dikata,<br> Nyawa dan badan saya serahkan</div>
+    <div class="pantun-theme">Theme: Pantun Kepahlawanan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-10.html'">
+    <div class="pantun-text">Dua tiga kucing berlari,<br> Mana nak sama si kucing belang,<br> Dua tiga boleh kucari,<br> Mana nak sama adik seorang</div>
+    <div class="pantun-theme">Theme: Pantun Kias dan Ibarat</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-9.html'">
+    <div class="pantun-text">Sorong papan tarik papan,<br> Buah keranji dalam perahu,<br> Suruh makan awak makan,<br> Suruh mengaji awak tak mahu</div>
+    <div class="pantun-theme">Theme: Pantun Jenaka dan Permainan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-8.html'">
+    <div class="pantun-text">Tingkap papan kayu bersegi,<br> Sampan sakat di Pulau Angsa,<br> Indah tampan kerana budi,<br> Tinggi bangsa kerana bahasa</div>
+    <div class="pantun-theme">Theme: Pantun Adat dan Resam Manusia</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-7.html'">
+    <div class="pantun-text">Kayu cendana di atas batu,<br> Sudah diikat dibawa pulang,<br> Adat dunia memang begitu,<br> Benda yang buruk memang terbuang</div>
+    <div class="pantun-theme">Theme: Pantun Adat dan Resam Manusia</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-6.html'">
+    <div class="pantun-text">Anak ayam turun sepuluh,<br> Mati seekor tinggal sembilan,<br> Bangun pagi sembahyang subuh,<br> Minta ampun kepada Tuhan</div>
+    <div class="pantun-theme">Theme: Pantun Agama dan Kepercayaan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-5.html'">
+    <div class="pantun-text">Asam kandis asam gelugur,<br> Ketiga asam si riang-riang,<br> Menangis mayat di pintu kubur,<br> Teringat badan tidak sembahyang</div>
+    <div class="pantun-theme">Theme: Pantun Agama dan Kepercayaan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-4.html'">
+    <div class="pantun-text">Berakit-rakit ke hulu,<br> Berenang-renang ke tepian,<br> Bersakit-sakit dahulu,<br> Bersenang-senang kemudian</div>
+    <div class="pantun-theme">Theme: Pantun Nasihat dan Pendidikan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-3.html'">
+    <div class="pantun-text">Buah cempedak di luar pagar,<br> Ambil galah tolong jolokkan,<br> Saya budak baru belajar,<br> Kalau salah tolong tunjukkan</div>
+    <div class="pantun-theme">Theme: Pantun Nasihat dan Pendidikan</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-2.html'">
+    <div class="pantun-text">Pulau Pandan jauh ke tengah,<br> Gunung Daik bercabang tiga,<br> Hancur badan dikandung tanah,<br> Budi yang baik dikenang juga</div>
+    <div class="pantun-theme">Theme: Pantun Budi</div>
+</div>
+<div class="pantun-card" onclick="location.href='pantun_page-1.html'">
+    <div class="pantun-text">Pisang emas dibawa belayar,<br> Masak sebiji di atas peti,<br> Hutang emas boleh dibayar,<br> Hutang budi dibawa mati</div>
+    <div class="pantun-theme">Theme: Pantun Budi</div>
+</div>
+</div>
+
+<div class="filter-panel">
+<h3>Filter by Theme</h3>
+<a class="filter-btn" href="?theme=Pantun+Adat++dan+Resam+Manusia">Pantun Adat  dan Resam Manusia</a>
+<a class="filter-btn" href="?theme=Pantun+Agama+dan+Kepercayaan">Pantun Agama dan Kepercayaan</a>
+<a class="filter-btn" href="?theme=Pantun+Budi">Pantun Budi</a>
+<a class="filter-btn" href="?theme=Pantun+Jenaka+dan+Permainan">Pantun Jenaka dan Permainan</a>
+<a class="filter-btn" href="?theme=Pantun+Teka-Teki">Pantun Teka-Teki</a>
+<a class="filter-btn" href="?theme=Pantun+Kepahlawanan">Pantun Kepahlawanan</a>
+<a class="filter-btn" href="?theme=Pantun+Nasihat+dan+Pendidikan">Pantun Nasihat dan Pendidikan</a>
+<a class="filter-btn" href="?theme=Pantun+Peribahasa+dan+Perbilangan">Pantun Peribahasa dan Perbilangan</a>
+<a class="filter-btn" href="?theme=Pantun+Kias+dan+Ibarat">Pantun Kias dan Ibarat</a>
+<a class="filter-btn" href="?theme=Pantun+Kembara+dan+Perantauan">Pantun Kembara dan Perantauan</a>
+<a class="filter-btn" href="?theme=Pantun+Percintaan+%28Pertemuan+dan+Permulaan+Cinta%29">Pantun Percintaan (Pertemuan dan Permulaan Cinta)</a>
+<a class="filter-btn" href="?theme=Pantun+Percintaan+%28Cinta+yang+Berjaya%29">Pantun Percintaan (Cinta yang Berjaya)</a>
+<a class="filter-btn" href="?theme=Pantun+Percintaan+%28Perpisahan%29">Pantun Percintaan (Perpisahan)</a>
+</div>
+
+</div>
+</div>
+
+<footer>© 2026 Pantune Web-Based System</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(43,27,18,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#f3c77b}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#2b1b12;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="index.html">User</a><a href="clerk_dashboard.html">Clerk</a><a href="manager_dashboard.html">Manager</a><a href="admin_dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){ev&&ev.preventDefault();var t=(f.querySelector('[name=search]')||{}).value||'',th=(f.querySelector('[name=theme]')||{}).value||'';t=t.toLowerCase();th=th.toLowerCase();
+      var cards=document.querySelectorAll('.pantun-card,tbody tr');if(cards.length){cards.forEach(function(c){var x=c.textContent.toLowerCase();c.style.display=(x.indexOf(t)>-1&&x.indexOf(th)>-1)?'':'none';});return;}
+      var a=f.getAttribute('action');if(a)location.href=a;return;}
+    ev&&ev.preventDefault();
+    if(NEXT==='SHARE'){ if((f.getAttribute('action')||'').indexOf('share')>-1){location.href='share_view.html';} else toast('Saved to your profile (demo).'); return;}
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  document.querySelectorAll('audio').forEach(function(a){var s=a.querySelector('source');if(!(a.getAttribute('src')||(s&&s.getAttribute('src')))){var n=document.createElement('div');n.style.cssText='padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.06);font-size:14px';var sp=document.querySelector('a[href*="open.spotify.com"]');n.innerHTML='Audio preview is not included in this demo.'+(sp?' <a href="'+sp.href+'" target="_blank" rel="noopener" style="font-weight:600">Listen on Spotify ↗</a>':'');a.replaceWith(n);var c=document.querySelector('.audio-controls');c&&(c.style.display='none');}});
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>
