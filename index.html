@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nurul Imanina Portfolio</title>
+<meta name="claude:search" content="A personal portfolio website for an Information Systems web developer, with bold kinetic typography and motion. Visitors browse expandable project rows, including a children’s worship tracking PWA, with screenshots and video, screen galleries for a booking system and a pantun music platform, a Power BI dashboard, experience, education, skills, achievements with photos, and a contact form. White page with a switchable accent colour such as burgundy, like a modern designer or developer resume site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE confident, modern, a developer with taste
+   IDEA a kinetic type poster: huge words, ribbons and rows that move
+   PICTURE the oversized headline with a spinning open-to-work badge, then real project screens
+   COLOUR white, near-black ink, one switchable accent (burgundy by default)
+   TYPE Unbounded display + Inter text
+   LAYOUT full-width bands; rows and galleries; everything stacks below 760px */
+:root{color-scheme:light;--acc:#8b1e3f;--ink:#1d1a1c;--mut:#6b6468;--soft:#f6f3f4;--line:#e6e1e3;--dark:#1d1a1c;--r:24px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:#fff;color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Unbounded,Inter,sans-serif;margin:0;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
+.band{padding-block:clamp(64px,9vw,120px)}
+.eyebrow{font-weight:600;color:var(--acc);margin-bottom:12px;font-size:15px}
+.h2{font-size:clamp(34px,5vw,64px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font:600 15.5px Inter,sans-serif;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:none;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.btn:hover{transform:scale(1.04)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.stuck{border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;padding-block:16px}
+.logo{font:800 20px Unbounded,sans-serif;text-decoration:none;margin-right:auto}
+.logo span{color:var(--acc)}
+.nl{display:flex;flex-wrap:wrap;gap:4px 22px;font-weight:500;font-size:15px}
+.nl a{text-decoration:none;padding:8px 0;position:relative}
+.nl a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--acc);transform:scaleX(0);transition:transform .25s}
+.nl a:hover::after{transform:scaleX(1)}
+.theme{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:var(--soft)}
+.theme b{font-size:13px;color:var(--mut);padding:0 4px;font-weight:600}
+.sw{width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.sw:hover{transform:scale(1.15)}
+.sw[aria-checked=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--acc)}
+@media(max-width:1100px){.nl{display:none}}
+</style>
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top">imanina<span>*</span></a>
+  <div class="nl"><a href="#work">Work</a><a href="#fyp">FYP</a><a href="#pantune">Pantune</a><a href="#dashboard">Dashboard</a><a href="#journey">Journey</a><a href="#awards">Awards</a></div>
+  <div class="theme" role="radiogroup" aria-label="Theme colour" id="theme"><b>Theme</b></div>
+  <a class="btn ink" href="#contact" style="min-height:44px;padding:0 20px">Let’s talk</a>
+</div></nav>
+
+<style>
+.hero{position:relative;padding-block:clamp(48px,7vw,96px) clamp(48px,6vw,80px)}
+.hero .kick{font-size:16px;font-weight:500;color:var(--mut);margin-bottom:20px;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{font-weight:800;font-size:clamp(40px,5.6vw,88px);line-height:1;letter-spacing:-.045em;max-width:min(13ch,calc(100% - 280px));animation:up .9s .1s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 .m{color:#b3abaf;display:block;font-size:.62em;line-height:1.02;margin-top:.12em;letter-spacing:-.04em}
+.hero h1 .m em{font-style:normal;color:var(--acc)}
+.roller{display:flex;align-items:center;gap:10px;font:700 clamp(17px,1.6vw,22px) Unbounded,sans-serif;margin-top:24px;letter-spacing:-.02em}
+.rwin{display:inline-block;overflow:hidden;color:var(--acc);padding:.12em 0;line-height:1.2;vertical-align:middle}
+.rw{display:inline-block;white-space:nowrap;transition:transform .45s cubic-bezier(.7,0,.3,1),opacity .45s}
+.rw.out{transform:translateY(-110%);opacity:0}
+.rw.in{transform:translateY(110%);opacity:0;transition:none}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-top:32px}
+.hrow p{margin:0;font-size:16.5px;line-height:1.65;color:#4f4a4d;max-width:500px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.facts span{padding:7px 14px;border-radius:999px;background:var(--soft);font-weight:500;font-size:13.5px}
+.badge{position:absolute;right:max(4vw,16px);top:clamp(40px,6vw,80px);width:clamp(120px,12vw,170px);aspect-ratio:1}
+.badge svg{width:100%;height:100%;animation:spin 14s linear infinite}
+.badge a{position:absolute;inset:31%;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,2.4vw,30px);text-decoration:none;transition:transform .3s}
+.badge a:hover{transform:scale(1.1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.badge{position:relative;right:auto;top:auto;margin-bottom:24px}.hero h1{max-width:13ch}}
+.ribbon{transform:rotate(-2deg);margin:16px -40px 0;background:var(--acc);color:#fff;padding:16px 0;overflow:hidden}
+.ribbon div{display:flex;gap:32px;width:max-content;animation:slide 26s linear infinite;font:700 clamp(16px,1.8vw,22px) Unbounded,sans-serif;white-space:nowrap}
+@keyframes slide{to{transform:translateX(-50%)}}
+</style>
+<header class="hero" id="top"><div class="wrap" style="position:relative">
+  <div class="badge"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text style="font:600 15px Unbounded,sans-serif;letter-spacing:4px" fill="#1d1a1c"><textPath href="#circ">OPEN TO WORK · OPEN TO WORK · </textPath></text></svg><a href="#work" aria-label="Jump to my work">↓</a></div>
+  <div class="kick">Hi there, I’m</div>
+  <h1>Nurul Imanina.<span class="m">Web developer for <em>information systems.</em></span></h1>
+  <div class="roller">I build <span class="rwin" aria-live="polite"><span id="rw" class="rw">web systems</span></span></div>
+  <div class="hrow">
+    <p>An Information Systems graduate from UiTM. I turn business processes into Laravel and MySQL systems, design interfaces that feel friendly, and make the numbers obvious in Power BI.</p>
+    <div class="cta"><a class="btn acc" href="#work">See my work</a><a class="btn" href="https://www.linkedin.com/in/imanina03/" target="_blank" rel="noopener">LinkedIn</a></div>
+  </div>
+  <div class="facts"><span>BIS (Hons.) UiTM Kuala Terengganu</span><span>Intern, Ana Muslim Sdn. Bhd.</span><span>Rawang, Selangor</span><span>SUKSIS Inspector</span></div>
+</div></header>
+<div style="overflow:hidden;padding:8px 0 24px"><div class="ribbon" aria-hidden="true"><div><span>LARAVEL ✳ PHP ✳ MYSQL ✳ JAVASCRIPT ✳ POWER BI ✳ FIGMA ✳ H5P ✳ SCORM ✳ ESP32 ✳ UI/UX ✳</span><span>LARAVEL ✳ PHP ✳ MYSQL ✳ JAVASCRIPT ✳ POWER BI ✳ FIGMA ✳ H5P ✳ SCORM ✳ ESP32 ✳ UI/UX ✳</span></div></div></div>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,72px);align-items:center}
+.me{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;transform:rotate(-2deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.me:hover{transform:rotate(0) scale(1.02)}
+.me img{width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
+.me span{position:absolute;left:18px;bottom:18px;padding:10px 16px;border-radius:999px;background:#fff;font-weight:600;font-size:14px;animation:wob 4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.about p{margin:0 0 16px;font-size:18px;color:#4f4a4d;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:32px}
+.stat{padding:22px;border-radius:20px;background:var(--soft)}
+.stat:nth-child(1){background:var(--ink);color:#fff}
+.stat:nth-child(2){background:var(--acc);color:#fff}
+.stat b{display:block;font:800 clamp(32px,3.6vw,44px)/1 Unbounded,sans-serif}
+.stat span{font-size:14px;opacity:.8}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}.me{max-width:420px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="about"><div class="wrap about">
+  <div class="me"><img src="img/suksis-3.webp" alt="Nurul Imanina in SUKSIS Inspector uniform" width="1125" height="1500"><span>Hi, that’s me</span></div>
+  <div>
+    <h2 class="h2" style="font-size:clamp(30px,4vw,50px);margin-bottom:28px">From the database schema to the last button.</h2>
+    <p class="fullname" style="font:800 clamp(18px,1.8vw,24px)/1.25 Unbounded,Inter,sans-serif;color:var(--acc);letter-spacing:-.02em;margin:0 0 14px">Nurul Imanina Binti Kamarulzaman</p>
+    <p>I’m a Bachelor of Information Systems (Hons.) Business Computing graduate who enjoys the whole journey of a system: understanding how a business works, designing the data, building the web app and making it pleasant to use.</p>
+    <p>During my internship at Ana Muslim Sdn. Bhd. I worked on the AM STOCKHUB inventory system, the AM+ learning website and interactive SCORM textbooks. I learn fast, work well in a team, and love it when a system makes someone’s day easier.</p>
+    <div class="stats"><div class="stat"><b data-n="7">7</b><span>projects built</span></div><div class="stat"><b data-n="4">4</b><span>awards and placings</span></div><div class="stat"><b data-n="2">2</b><span>work experiences</span></div><div class="stat"><b data-n="8">8</b><span>certificates</span></div></div>
+  </div>
+</div></section>
+
+<style>
+.whead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.whead h2{font-size:clamp(40px,6.4vw,88px);letter-spacing:-.045em}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font:600 14.5px Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rows{border-top:1.5px solid var(--ink)}
+.prow{border-bottom:1.5px solid var(--ink)}
+.prow>button{all:unset;box-sizing:border-box;position:relative;width:100%;display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,240px) 52px;gap:20px;align-items:center;padding:26px 14px;cursor:pointer;transition:background .3s,color .3s,padding .3s}
+.prow>button:hover,.prow.open>button{background:var(--ink);color:#fff;padding-left:32px}
+.prow .yr{font:500 14px Unbounded,sans-serif}
+.prow .t{font:700 clamp(19px,2.4vw,30px)/1.15 Unbounded,sans-serif;letter-spacing:-.02em}
+.prow .k{font-size:14.5px;opacity:.72}
+.arrow{width:50px;height:50px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .35s,background .35s,border-color .35s}
+.prow>button:hover .arrow{background:var(--acc);border-color:var(--acc);color:#fff;transform:rotate(-45deg)}
+.prow.open .arrow{transform:rotate(45deg);background:var(--acc);border-color:var(--acc)}
+.thumb{position:absolute;right:340px;top:50%;width:250px;height:160px;margin-top:-80px;border-radius:14px;overflow:hidden;pointer-events:none;opacity:0;transform:scale(.9) rotate(-3deg);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 24px 50px -20px rgba(0,0,0,.5);z-index:2}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.prow>button:hover .thumb{opacity:1;transform:scale(1) rotate(-3deg)}
+.prow.open .thumb{opacity:0}
+.pbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
+.prow.open .pbody{grid-template-rows:1fr}
+.pbody>div{overflow:hidden}
+.pin{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;padding:28px 14px 36px}
+.media{border-radius:18px;overflow:hidden;background:var(--soft);aspect-ratio:16/10}
+.media img,.media video{width:100%;height:100%;object-fit:cover;object-position:top;display:block;cursor:zoom-in}
+.pin p{margin:0 0 16px;font-size:17px;color:#4f4a4d}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.tags span{padding:5px 12px;border-radius:999px;background:var(--soft);font-size:13.5px;font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links .btn{min-height:44px;padding:0 18px;font-size:14.5px}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mini button{padding:0;border:0;border-radius:10px;overflow:hidden;width:96px;height:60px;cursor:zoom-in;background:var(--soft)}
+.mini img{width:100%;height:100%;object-fit:cover;object-position:top}
+@media(max-width:900px){.prow>button{grid-template-columns:minmax(0,1fr) 50px}.prow .yr,.prow .k,.thumb{display:none}.pin{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="work" style="padding-top:clamp(32px,4vw,56px)"><div class="wrap">
+  <div class="whead"><h2>Selected work</h2><div class="filters" id="filters"></div></div>
+  <div class="rows" id="rows"></div>
+</div></section>
+
+<style>
+.dark{background:var(--dark);color:#fff}
+.dark .eyebrow,.dark .acc-t{color:color-mix(in srgb,var(--acc) 40%,#ffffff)}
+.ghead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:28px}
+.ghead p{margin:14px 0 0;color:rgba(255,255,255,.72);font-size:17.5px;max-width:62ch}
+.feat{display:flex;flex-wrap:wrap;gap:8px}
+.expo{padding:0;border:0;border-radius:16px;overflow:hidden;aspect-ratio:3/4;cursor:zoom-in;background:#2b2729;transform:rotate(-3deg);transition:transform .4s}
+.expo:hover{transform:rotate(0) scale(1.04)}
+.expo img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
+.feat span{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px;font-weight:500}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;font:600 14.5px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc)}
+.tabs b{font-weight:600;opacity:.65;margin-left:6px}
+.gal{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:thin}
+.slide{flex:0 0 min(88%,760px);scroll-snap-align:start;margin:0;border-radius:20px;overflow:hidden;background:#2b2729;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.slide:hover{transform:translateY(-6px)}
+.slide button{display:block;width:100%;padding:0;border:0;background:#141213;cursor:zoom-in;aspect-ratio:2880/1640}
+.slide img{width:100%;height:100%;object-fit:contain;display:block}
+.slide figcaption{padding:16px 20px 18px}
+.slide figcaption b{display:block;font:700 17px Unbounded,sans-serif;letter-spacing:-.01em}
+.slide figcaption span{font-size:14.5px;color:rgba(255,255,255,.7)}
+.gnav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.gnav .cnt{font-weight:700;margin-right:auto}
+.rnd{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:none;color:#fff;font-size:18px;cursor:pointer;transition:background .2s,color .2s}
+.rnd:hover{background:#fff;color:var(--ink)}
+@media(max-width:820px){.ghead{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band dark" id="fyp"><div class="wrap">
+  <div class="ghead">
+    <div><div class="eyebrow">Final year project · 2026</div><h2 class="h2">Merchang Glamping online booking system</h2><p>A full-stack e-commerce system for a glamping park in Marang, Terengganu. Customers browse packages, pick dates, add activities and meals to a cart, and pay by simulated online banking. Staff run daily check-ins, and the admin tracks revenue and next month’s forecast.</p></div>
+    <div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;align-items:end"><button type="button" class="expo" data-src="img/fyp-expo.webp" data-cap="Presenting my FYP poster and system at the project exhibition"><img src="img/fyp-expo.webp" alt="Nurul Imanina presenting her FYP at the exhibition" loading="lazy"></button><div class="feat"><span>3 user roles</span><span>Booking calendar</span><span>Cart and add-ons</span><span>FPX payment simulation</span><span>Promo codes and tiers</span><span>QR invoices</span><span>Live notifications</span><span>Revenue forecast</span><span>Laravel · MySQL</span></div></div>
+  </div>
+  <div class="tabs" role="tablist" id="ftabs"></div>
+  <div class="gal" id="fgal" tabindex="0" aria-label="FYP screenshots"></div>
+  <div class="gnav"><span class="cnt" id="fcnt"></span><a class="btn acc" href="/merchang/" target="_blank" rel="noopener">Open live demo</a><button class="rnd" id="fprev" aria-label="Previous screenshot">←</button><button class="rnd" id="fnext" aria-label="Next screenshot">→</button></div>
+</div></section>
+
+<section class="band" id="pantune" style="background:var(--soft)"><div class="wrap">
+  <div class="ghead" style="--x:0">
+    <div><div class="eyebrow">Web project · 2025</div><h2 class="h2">Pantune: pantun meets music</h2><p style="color:#4f4a4d">A web platform that keeps traditional Malay pantun alive. Users search pantun by theme, get songs matched to its mood, save their favourite pairings and share a personal pantune card. Clerks and managers curate the library.</p></div>
+    <div class="feat lt"><span>9 pantun themes</span><span>Theme-based song matching</span><span>Mood tags</span><span>Save and share links</span><span>4 user roles</span><span>Reports</span><span>PHP · MySQL · JavaScript</span></div>
+  </div>
+  <div class="tabs lt" role="tablist" id="ptabs"></div>
+  <div class="gal" id="pgal" tabindex="0" aria-label="Pantune screenshots"></div>
+  <div class="gnav lt"><span class="cnt" id="pcnt"></span><a class="btn acc" href="/pantune/" target="_blank" rel="noopener">Open live demo</a><button class="rnd" id="pprev" aria-label="Previous screenshot">←</button><button class="rnd" id="pnext" aria-label="Next screenshot">→</button></div>
+</div></section>
+<style>
+.lt span{background:#fff!important;border:1px solid var(--line)}
+.tabs.lt button{border-color:var(--ink);color:var(--ink)}
+.tabs.lt button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#pgal .slide{background:#fff;border:1px solid var(--line)}
+#pgal .slide figcaption span{color:var(--mut)}
+.gnav.lt .rnd{border-color:var(--ink);color:var(--ink)}
+.gnav.lt .rnd:hover{background:var(--ink);color:#fff}
+</style>
+
+<style>
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:28px;align-items:start}
+.screen{border-radius:20px;overflow:hidden;border:1.5px solid var(--ink);box-shadow:10px 10px 0 var(--acc)}
+.screen .bar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1.5px solid var(--ink);background:#fff;flex-wrap:wrap}
+.screen .bar button{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:none;font:600 14px Inter,sans-serif;cursor:pointer}
+.screen .bar button[aria-selected=true]{background:var(--ink);color:#fff}
+.screen>button{display:block;width:100%;padding:0;border:0;cursor:zoom-in;background:#fff}
+.screen>button img{display:block;width:100%;height:auto}
+.dside{display:flex;flex-direction:column;gap:14px}
+.box{padding:22px;border-radius:20px;background:var(--soft)}
+.box h3{font-size:19px;margin-bottom:8px}
+.box p,.box ul{margin:0;font-size:15.5px;color:#4f4a4d}
+.box ul{padding-left:18px}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="dashboard"><div class="wrap">
+  <div class="eyebrow">Business intelligence · ISP642</div>
+  <h2 class="h2" style="margin-bottom:12px">Malaysia Adidas sales dashboard</h2>
+  <p style="margin:0 0 32px;color:#4f4a4d;font-size:17.5px;max-width:64ch">A two-page Power BI report analysing national sales by channel, month, category, state and store, built with DAX measures.</p>
+  <div class="dgrid">
+    <div class="screen"><div class="bar" role="tablist" id="dtabs"><button role="tab" aria-selected="true" data-i="0">National overview</button><button role="tab" aria-selected="false" data-i="1">Sales by state</button></div><button id="dshot" aria-label="Open dashboard full size"><img id="dimg" src="img/adidas-overview.png" alt="Power BI overview page" width="1276" height="716"></button></div>
+    <div class="dside"><div class="box" id="dinfo"></div><div class="box"><h3>Built with</h3><div class="tags" style="margin:0"><span style="background:#fff">Power BI</span><span style="background:#fff">DAX</span><span style="background:#fff">Data modelling</span><span style="background:#fff">Custom visuals</span></div></div><a class="btn acc" style="justify-content:center" href="https://app.powerbi.com/view?r=eyJrIjoiNTA4MDIyZTctMWE1ZC00YTM4LThhNjItYmE4MTcyM2ZiMmU4IiwidCI6ImNkY2JiMGUyLTlmZWEtNGY1NC04NjcwLTY3MjcwNzc5N2FkYSIsImMiOjEwfQ%3D%3D" target="_blank" rel="noopener">Open interactive dashboard</a></div>
+  </div>
+</div></section>
+
+<style>
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+.jgrid h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:24px}
+.item{padding:26px 0;border-top:1.5px solid var(--ink)}
+.item .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.item h3{font:600 20px/1.3 Inter,sans-serif;letter-spacing:-.01em}
+.item .w{color:var(--acc);font-weight:600;white-space:nowrap}
+.item .o{color:var(--mut);margin:4px 0 10px}
+.item ul{margin:0;padding-left:18px;color:#4f4a4d;display:grid;gap:6px}
+.pics{margin-top:14px}
+.pics summary{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);font-weight:600;font-size:14px;cursor:pointer;list-style:none;transition:background .2s,color .2s}
+.pics summary::-webkit-details-marker{display:none}
+.pics summary b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}
+.pics[open] summary{background:var(--ink);color:#fff}
+.pg{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;animation:up .4s ease both}
+.ph{padding:0;border:0;border-radius:12px;overflow:hidden;height:150px;cursor:zoom-in;background:var(--soft)}
+.ph img{height:100%;width:auto;display:block;transition:transform .4s}
+.ph:hover img{transform:scale(1.05)}
+@media(max-width:820px){.jgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="journey" style="background:var(--soft)"><div class="wrap jgrid">
+  <div><div class="eyebrow">Experience</div><h2>Where I’ve worked</h2><div id="jobs"></div></div>
+  <div><div class="eyebrow">Education</div><h2>Where I learned</h2><div id="edu"></div></div>
+</div></section>
+
+<style>
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.sk{padding:26px;border-radius:var(--r);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:transform .35s,background .35s}
+.sk:hover{transform:translateY(-6px);background:rgba(255,255,255,.1)}
+.sk h3{font-size:17px;margin-bottom:14px;letter-spacing:-.01em}
+.sk div{display:flex;flex-wrap:wrap;gap:7px}
+.sk span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px}
+.sk:first-child span{background:var(--acc)}
+@media(max-width:1000px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band dark" id="skills"><div class="wrap">
+  <div class="eyebrow">Skills and tools</div><h2 class="h2" style="margin-bottom:36px">What I work with</h2>
+  <div class="sgrid" id="sgrid"></div>
+</div></section>
+
+<style>
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:72px}
+.aw{padding:26px;border-radius:var(--r);background:var(--soft);display:flex;flex-direction:column;gap:6px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.aw:hover{transform:rotate(-1.5deg) scale(1.02)}
+.aw:nth-child(2){background:var(--ink);color:#fff}
+.aw:nth-child(3){background:var(--acc);color:#fff}
+.aw .m{font:800 54px/1 Unbounded,sans-serif;color:var(--acc);margin-bottom:28px}
+.aw:nth-child(2) .m,.aw:nth-child(3) .m{color:#fff}
+.aw h3{font:600 18px/1.3 Inter,sans-serif;letter-spacing:-.01em}
+.aw .y{font-size:13.5px;font-weight:600;opacity:.75}
+.aw p{margin:4px 0 0;font-size:14.5px;opacity:.8}
+.aw .pics summary{border-color:currentColor}
+.aw .ph{height:110px}
+.certs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+.cert{padding:18px 0;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-content:start}
+.cert b{font-weight:600}
+.cert em{font-style:normal;color:var(--acc);font-weight:600;white-space:nowrap}
+.cert>span{grid-column:1/-1;color:var(--mut);font-size:15px}
+.cert .pics{grid-column:1/-1;margin-top:6px}
+@media(max-width:1000px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.certs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.agrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="awards"><div class="wrap">
+  <div class="eyebrow">Achievements</div><h2 class="h2" style="margin-bottom:36px">A few things I’m proud of</h2>
+  <div class="agrid" id="agrid"></div>
+  <h3 style="font-size:clamp(24px,3vw,34px);margin-bottom:20px">Participation and certifications</h3>
+  <div class="certs" id="certs"></div>
+</div></section>
+
+<style>
+footer{background:var(--dark);color:#fff;padding:clamp(64px,8vw,104px) 0 40px;overflow:hidden}
+.big{display:flex;gap:48px;width:max-content;animation:slide 22s linear infinite;font:800 clamp(56px,9vw,124px)/1 Unbounded,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.big i{font-style:normal;color:color-mix(in srgb,var(--acc) 45%,#ffffff)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;margin-top:64px}
+.clist{display:grid;gap:12px}
+.clist a,.clist div{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.clist em{flex:none;font-style:normal;width:46px;height:46px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:700}
+form{background:#2b2729;border-radius:var(--r);padding:28px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,textarea{font:16px Inter,sans-serif;padding:12px 14px;border-radius:14px;border:1.5px solid #4a4447;background:#1d1a1c;color:#fff;min-height:46px}
+input:focus,textarea:focus{border-color:var(--acc);outline:none}
+textarea{min-height:120px;resize:vertical}
+#out{display:none;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);font-size:15px}
+#out.show{display:block}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:24px;border-top:1px solid #3a3537;font-size:14px;color:#b3abaf}
+@media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer id="contact">
+  <div class="big" aria-hidden="true"><span>Let’s work together <i>✳</i></span><span>Let’s work together <i>✳</i></span></div>
+  <div class="wrap">
+    <div class="cgrid">
+      <div>
+        <p style="margin:0 0 28px;font-size:18px;color:#cfc8cb;max-width:44ch">I’m ready for roles in web development, UI/UX or systems analysis. Drop me a message and I’ll reply soon.</p>
+        <div class="clist">
+          <a href="mailto:ninakama03@gmail.com"><em>@</em>ninakama03@gmail.com</a>
+          <a href="tel:+60199343138"><em>☎</em>019-934 3138</a>
+          <a href="https://www.linkedin.com/in/imanina03/" target="_blank" rel="noopener"><em>in</em>linkedin.com/in/imanina03</a>
+          <div><em>⌂</em>Rawang, Selangor</div>
+        </div>
+      </div>
+      <form id="cform">
+        <label for="cname">Your name<input id="cname" required autocomplete="name"></label>
+        <label for="cmail">Your email<input id="cmail" type="email" required autocomplete="email"></label>
+        <label for="cmsg">Message<textarea id="cmsg" required placeholder="Hi Imanina, we’d love to talk about a role…"></textarea></label>
+        <button class="btn acc" type="submit" style="justify-self:start">Write my email ✉</button>
+        <div id="out" role="status"></div>
+      </form>
+    </div>
+    <div class="foot"><span>© 2026 Nurul Imanina binti Kamarulzaman</span><span><a href="https://www.linkedin.com/in/imanina03/" target="_blank" rel="noopener">LinkedIn</a> · <a href="#top">Back to top ↑</a></span></div>
+  </div>
+</footer>
+
+<style>
+.lb{position:fixed;inset:0;z-index:50;background:rgba(20,16,18,.92);display:none;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:12px}
+.lb.open{display:flex}
+.lb img{max-width:min(100%,1600px);max-height:calc(100% - 90px);object-fit:contain;border-radius:12px;background:#fff}
+.lb p{margin:0;color:#fff;font-size:15px;text-align:center;max-width:70ch}
+.lbn{display:none;align-items:center;gap:16px;color:#fff;font-weight:600}
+.lbn button{width:48px;height:48px;border-radius:50%;border:0;background:#fff;font-size:18px;cursor:pointer}
+#lbx{position:absolute;top:14px;right:14px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+</style>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer"><button type="button" id="lbx">Close ✕</button><img id="lbimg" alt=""><p id="lbcap"></p><div class="lbn" id="lbn"><button type="button" id="lbp" aria-label="Previous image">←</button><span id="lbc"></span><button type="button" id="lbnx" aria-label="Next image">→</button></div></div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const PBI="https://app.powerbi.com/view?r=eyJrIjoiNTA4MDIyZTctMWE1ZC00YTM4LThhNjItYmE4MTcyM2ZiMmU4IiwidCI6ImNkY2JiMGUyLTlmZWEtNGY1NC04NjcwLTY3MjcwNzc5N2FkYSIsImMiOjEwfQ%3D%3D";
+const MERCHANG="/merchang/",PANTUNE="/pantune/";
+
+/* rolling word */
+{const W=["web systems","booking apps","dashboards","e-learning"],el=$('rw');let i=0;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{el.classList.add('out');setTimeout(()=>{i=(i+1)%W.length;el.textContent=W[i];el.classList.remove('out');el.classList.add('in');void el.offsetWidth;el.classList.remove('in')},460)},2400);}
+
+/* theme */
+const PAL=[["Burgundy","#8b1e3f"],["Dusty rose","#c0607a"],["Pink","#d6337a"],["Plum","#6b3fa0"],["Navy","#1f3a6b"],["Forest","#2f5d50"],["Terracotta","#b4532a"],["Mocha","#7a5c4b"]];
+let acc=PAL[0][1];try{acc=localStorage.getItem('h-acc')||acc}catch(e){}
+const th=$('theme');
+th.insertAdjacentHTML('beforeend',PAL.map(([n,h])=>`<button type="button" class="sw" role="radio" aria-label="${n}" data-h="${h}" style="background:${h}"></button>`).join(''));
+const setAcc=h=>{acc=h;document.documentElement.style.setProperty('--acc',h);th.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',b.dataset.h===h));try{localStorage.setItem('h-acc',h)}catch(e){}};
+th.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)setAcc(b.dataset.h)});
+setAcc(acc);
+addEventListener('scroll',()=>$('nav').classList.toggle('stuck',scrollY>10),{passive:true});
+
+/* lightbox */
+const lb=$('lb');
+let grp=[],gi=0;
+const showLb=()=>{const [src,cap]=grp[gi];$('lbimg').src=src;$('lbimg').alt=cap||'';$('lbcap').textContent=cap||'';$('lbn').style.display=grp.length>1?'flex':'none';$('lbc').textContent=(gi+1)+' / '+grp.length};
+const openLb=(src,cap,list)=>{grp=list&&list.length?list:[[src,cap]];gi=Math.max(0,grp.findIndex(g=>g[0]===src));showLb();lb.classList.add('open');$('lbx').focus()};
+$('lbp').addEventListener('click',()=>{gi=(gi-1+grp.length)%grp.length;showLb()});
+$('lbnx').addEventListener('click',()=>{gi=(gi+1)%grp.length;showLb()});
+const closeLb=()=>lb.classList.remove('open');
+$('lbx').addEventListener('click',closeLb);lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')$('lbnx').click();if(e.key==='ArrowLeft')$('lbp').click()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b||b.closest('.lb'))return;const box=b.closest('.pin,.pg,.gal');const list=box?[...new Map([...box.querySelectorAll('[data-src]')].map(x=>[x.dataset.src,[x.dataset.src,x.dataset.cap]])).values()]:null;openLb(b.dataset.src,b.dataset.cap,list)});
+const pics=(ph,label)=>ph&&ph.length?`<details class="pics"><summary>${label||(ph.length>1?'View photos':'View photo')} <b>${ph.length}</b></summary><div class="pg">${ph.map(([s,c])=>`<button type="button" class="ph" data-src="${s}" data-cap="${esc(c)}"><img src="${s}" alt="${esc(c)}" loading="lazy"></button>`).join('')}</div></details>`:'';
+
+/* projects */
+const P=[
+ {k:"web",y:"2026",t:"Merchang Glamping booking system",kind:"FYP · Laravel, MySQL",img:"img/fyp-1.webp",d:"Online booking system for Merchang Glamping Park. Customers book packages, add activities and meals to a cart and pay through simulated online banking with real-time booking updates. Customer, staff and admin roles share one MySQL database, and the design is evaluated with Consumer Behaviour Theory.",tags:["Laravel","PHP","MySQL","JavaScript","FPX simulation"],links:[["Open live demo",MERCHANG,1],["See the screens","#fyp"]],gal:[["img/fyp-expo.webp","Presenting my FYP poster and system at the project exhibition"]]},
+ {k:"web",y:"2026",t:"Tabung Pahala AM (PWA)",kind:"Internship · PWA, Vercel",img:"img/tp-1.webp",d:"A progressive web app for Ana Muslim that turns the daily worship and manners of children aged 4 to 12 into a points game. The child taps \u201cDah Buat!\u201d after each deed, the parent approves it, and points are redeemed for Ana Muslim Store vouchers or family rewards. Three users share one loop: child, parent and admin, with a 3-day free trial, Basic and Premium plans, a KPI dashboard and an installable, offline-ready app. I also prepared the business case, market sizing and year-one revenue estimate.",tags:["PWA","Installable and offline","Vercel","3 user roles","Subscriptions","UI/UX","Business model"],links:[["Open live app","https://tabung-pahala-am.vercel.app/",1]],galBtn:"View 11 screens",gal:[["img/tp-1.webp","Tabung Pahala AM: Landing page and pricing"],["img/tp-2.webp","Tabung Pahala AM: Parent sign up and sign in"],["img/tp-3.webp","Tabung Pahala AM: Parent dashboard: approvals, rewards, child phone link"],["img/tp-4.webp","Tabung Pahala AM: Subscription and payment"],["img/tp-5.webp","Tabung Pahala AM: Child login with family code and PIN"],["img/tp-6.webp","Tabung Pahala AM: Child: today’s deeds and prayer times"],["img/tp-7.webp","Tabung Pahala AM: Child: Jom Belajar guides, surah and daily dua"],["img/tp-8.webp","Tabung Pahala AM: Child: manners activities and reward shop"],["img/tp-9.webp","Tabung Pahala AM: Child: claim vouchers and badges"],["img/tp-10.webp","Tabung Pahala AM: Admin: dashboard, users, pricing and promos"],["img/tp-11.webp","Tabung Pahala AM: Admin: vouchers, content, points and audit log"]]},
+ {k:"web",y:"2026",t:"Ana Muslim Plus (AM+) website",kind:"Internship · Laravel, JavaScript",img:"img/amplus-1.webp",d:"Responsive landing page, eBook interface improvements, interactive JavaScript features and UI/UX refinements for a digital learning platform for children aged 4 to 12.",tags:["Laravel","JavaScript","UI/UX","Responsive"],gal:[["img/amplus-1.webp","AM+ landing page"],["img/amplus-2.webp","Student dashboard: eBook, revision or games"],["img/amplus-5.webp","Comic magazine library"],["img/amplus-4.webp","eBook details with reading progress"],["img/amplus-3.webp","Interactive eBook reader"]]},
+ {k:"iot",y:"2026",t:"ScanLess Cart smart trolley",kind:"IoT · ESP32, mobile app",vid:"img/scanless.mp4",poster:"img/scanless-poster.jpg",d:"An ESP32 OV3660 camera on the trolley recognises items as they go in, and a mobile app updates the list, total and budget in real time. LED lights show item added, removed or budget exceeded, and checkout ends with a digital QR receipt. Presented at Pride Showcase 13th Edition, UiTM.",tags:["ESP32","OV3660 camera","AI detection","Mobile app UI","Budget tracking"],gal:[["img/scanless-app.webp","ScanLess Cart mobile app design"]]},
+ {k:"learn",y:"2026",t:"Interactive digital textbook",kind:"E-learning · Lumi, H5P, SCORM",img:"img/textbook.webp",d:"Interactive Year 2 Science units with multimedia, quizzes and learning activities, built in Lumi and H5P and packaged as SCORM. All three units are live online.",tags:["Lumi","H5P","SCORM","Instructional design"],links:[["Unit 1","https://unit1-sainstahun2.netlify.app/",1],["Unit 2","https://unit2-sainstahun2.netlify.app/",1],["Unit 3","https://unit3-sainstahun2.netlify.app/",1]]},
+ {k:"web",y:"2025",t:"Pantune: pantun meets music",kind:"Web · PHP, MySQL",img:"img/pt-1.webp",d:"A platform for traditional Malay pantun paired with music, where users save, share and personalise emotional content with an interactive audio experience.",tags:["PHP","MySQL","HTML","CSS","JavaScript"],links:[["Open live demo",PANTUNE,1],["See the screens","#pantune"]]},
+ {k:"data",y:"2025",t:"Adidas sales dashboard",kind:"BI · Power BI, DAX",img:"img/adidas-overview.png",d:"An interactive Power BI dashboard using DAX measures to analyse revenue trends, product categories, states, stores and retailer contribution for tactical decisions.",tags:["Power BI","DAX","Excel","Data modelling"],links:[["Open interactive dashboard",PBI,1],["View the dashboard","#dashboard"]]}
+];
+const F=[["all","All"],["web","Web systems"],["iot","IoT"],["data","Data & BI"],["learn","E-learning"]];
+let fk="all";
+const rows=$('rows'),fil=$('filters');
+const renderP=()=>{
+ fil.innerHTML=F.map(([v,l])=>`<button type="button" aria-pressed="${v===fk}" data-f="${v}">${l}</button>`).join('');
+ rows.innerHTML=P.map((p,i)=>({p,i})).filter(({p})=>fk==="all"||p.k===fk).map(({p,i})=>`<div class="prow" data-i="${i}">
+  <button type="button" aria-expanded="false" aria-controls="pb${i}"><span class="yr">${p.y}</span><span class="t">${esc(p.t)}</span><span class="k">${esc(p.kind)}</span><span class="arrow" aria-hidden="true">+</span><span class="thumb"><img src="${p.poster||p.img}" alt="" loading="lazy"></span></button>
+  <div class="pbody" id="pb${i}"><div><div class="pin">
+   <div><div class="media">${p.vid?`<video src="${p.vid}" poster="${p.poster}" autoplay muted loop playsinline aria-label="${esc(p.t)} video"></video>`:`<img src="${p.img}" alt="${esc(p.t)}" data-src="${p.img}" data-cap="${esc(p.t)}" loading="lazy">`}</div>
+   ${p.gal?`<div class="mini">${p.gal.map(([s,c])=>`<button type="button" data-src="${s}" data-cap="${esc(c)}" aria-label="${esc(c)}"><img src="${s}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div>
+   <div><p>${esc(p.d)}</p><div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   <div class="links">${(p.links||[]).map(([l,u,ext],j)=>`<a class="btn ${j===0?'acc':''}" href="${u}" ${ext?'target="_blank" rel="noopener"':''}>${esc(l)}</a>`).join('')}${p.galBtn?`<button type="button" class="btn" data-src="${p.gal[0][0]}" data-cap="${esc(p.gal[0][1])}">${esc(p.galBtn)}</button>`:''}${p.gal&&!p.links?`<button type="button" class="btn acc" data-src="${p.gal[0][0]}" data-cap="${esc(p.gal[0][1])}">View ${p.gal.length>1?p.gal.length+' screens':'app design'}</button>`:''}</div></div>
+  </div></div></div></div>`).join('');
+};
+fil.addEventListener('click',e=>{const b=e.target.closest('button');if(b){fk=b.dataset.f;renderP()}});
+rows.addEventListener('click',e=>{const b=e.target.closest('.prow>button');if(!b)return;const r=b.parentElement,o=!r.classList.contains('open');r.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
+renderP();
+rows.querySelector('.prow')?.classList.add('open');rows.querySelector('.prow>button')?.setAttribute('aria-expanded','true');
+
+/* galleries */
+const makeGal=(id,items,roles,label)=>{
+ const tabs=$(id+'tabs'),gal=$(id+'gal'),cnt=$(id+'cnt');let fr="all",gl=items;
+ const w=()=>gal.firstElementChild?gal.firstElementChild.offsetWidth+20:1;
+ const upd=()=>{cnt.textContent=`${Math.min(gl.length,Math.round(gal.scrollLeft/w())+1)} / ${gl.length}`};
+ const render=()=>{gl=items.filter(g=>fr==="all"||g.r===fr);
+  tabs.innerHTML=roles.map(([v,l])=>`<button role="tab" type="button" data-r="${v}" aria-selected="${v===fr}">${l}<b>${items.filter(g=>v==="all"||g.r===v).length}</b></button>`).join('');
+  gal.innerHTML=gl.map(g=>`<figure class="slide"><button type="button" data-src="${g.src}" data-cap="${esc(g.t+': '+g.d)}" aria-label="Enlarge ${esc(g.t)}"><img src="${g.src}" alt="${esc(g.t)} screen of ${label}" loading="lazy" width="2880" height="1640"></button><figcaption><b>${esc(g.t)}</b><span>${esc(g.d)}</span></figcaption></figure>`).join('');
+  gal.scrollLeft=0;upd()};
+ tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){fr=b.dataset.r;render()}});
+ $(id+'prev').addEventListener('click',()=>gal.scrollBy({left:-w(),behavior:'smooth'}));
+ $(id+'next').addEventListener('click',()=>gal.scrollBy({left:w(),behavior:'smooth'}));
+ gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();gal.scrollBy({left:w(),behavior:'smooth'})}if(e.key==='ArrowLeft'){e.preventDefault();gal.scrollBy({left:-w(),behavior:'smooth'})}});
+ gal.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+ render()};
+makeGal('f',[
+ ["c","Landing page","Hero with booking and package calls to action, plus a chat helper."],["c","Sign in and register","Customer accounts with a guest option."],["c","Glamping packages","Prices, amenities and live spots left, with filters."],["c","Activities","Kayaking, night exploration and trips priced per pax, unit or trip."],["c","Date selection","Two-month calendar with nights counted and adult and child pricing."],["c","Booking cart","Stay, meals and activities in one cart."],["c","Checkout","Promo codes, member discount, tax and FPX banking."],["c","Customer profile","Membership tier, history, QR code and invoices."],["s","Staff dashboard","Today’s check-ins and live booking notifications."],["a","Admin overview","Bookings, customers, revenue and staff activity."],["a","Reports and analytics","Revenue performance and next-month forecast."]
+].map(([r,t,d],i)=>({r,t,d,src:`img/fyp-${i+1}.webp`})),[["all","All screens"],["c","Customer"],["s","Staff"],["a","Admin"]],'the Merchang Glamping system');
+makeGal('p',[
+ ["u","Home","About Pantune, featured pantun and recommended songs."],["u","Pantun search","Search by words and filter by nine traditional themes."],["u","Pantun and song match","The chosen pantun with songs for its theme."],["u","Pantune card","Pantun and song with mood, save and share link."],["u","Shared pantune","A personal pantune page opened from a link."],["u","User profile","Profile details and saved pantune."],["c","Clerk dashboard","Daily pantun and song management."],["c","Manage songs","Songs by theme, category, artist and mood."],["m","Manager dashboard","Pantun, songs, clerks and reports."],["m","System reports","Approval status and songs by mood."],["a","Admin dashboard","Submissions, songs, users and reports."]
+].map(([r,t,d],i)=>({r,t,d,src:`img/pt-${i+1}.webp`})),[["all","All screens"],["u","User"],["c","Clerk"],["m","Manager"],["a","Admin"]],'the Pantune platform');
+
+/* dashboard */
+const D=[{src:"img/adidas-overview.png",alt:"Power BI overview page",h:"National overview",p:"Headline figures with revenue split by sales channel, month and product category, plus a product table ranked by revenue.",l:["4 KPI cards","Revenue by sales channel","Monthly revenue trend","Category revenue"]},{src:"img/adidas-state.png",alt:"Power BI state page",h:"Sales by state",p:"A state slicer drives every visual on the page, from the revenue map to store rankings.",l:["State slicer","Filled map of revenue by state","Top products and store funnel","Channel profitability scatter"]}];
+let di=0;
+const showD=i=>{di=i;const d=D[i];$('dimg').src=d.src;$('dimg').alt=d.alt;$('dinfo').innerHTML=`<h3>${d.h}</h3><p>${d.p}</p><ul style="margin-top:10px">${d.l.map(x=>`<li>${x}</li>`).join('')}</ul>`;$('dtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i))};
+$('dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showD(+b.dataset.i)});
+$('dshot').addEventListener('click',()=>openLb(D[di].src,'Adidas sales dashboard: '+D[di].h));
+showD(0);
+
+/* journey */
+const J=[["Intern, IT and digital development","Ana Muslim Sdn. Bhd.","Sep – Dec 2026",["Developed and enhanced the AM STOCKHUB inventory system: web interfaces, database management and testing.","Created interactive digital textbooks with Lumi, H5P and SCORM.","Improved the AM+ website with Laravel and JavaScript, focusing on UI/UX and interactive eBook features."]],["Production assistant","Al-Kauthar Lab","2024",["Supported daily food production under SOPs and hygiene rules.","Ran quality checks on raw materials and finished goods."]]];
+$('jobs').innerHTML=J.map(([h,o,w,b])=>`<div class="item"><div class="top"><h3>${h}</h3><span class="w">${w}</span></div><div class="o">${o}</div><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const E=[["Bachelor of Information Systems (Hons.) Business Computing","Universiti Teknologi MARA (UiTM) Kuala Terengganu","2023 – 2026","Information systems, database management and business computing.",[["img/edu-degree.webp","Presenting my final year project"]]],["STPM, Science Social (Economy & Business)","SMK Sungai Choh","2020 – 2022","Tokoh Kokurikulum Wanita 2022.",[["img/edu-1.webp","Receiving an award at Hari Anugerah, SMK Sungai Choh"],["img/edu-2.webp","STPM results ceremony, 3.00 and above"],["img/edu-3.webp","Tokoh Kokurikulum 2022 certificate and trophy"]]]];
+$('edu').innerHTML=E.map(([h,o,w,d,ph])=>`<div class="item"><div class="top"><h3>${esc(h)}</h3><span class="w">${w}</span></div><div class="o">${o}</div><p style="margin:0;color:#4f4a4d">${d}</p>${pics(ph)}</div>`).join('');
+
+/* skills */
+const S=[["Programming and web",["PHP","Laravel","JavaScript","HTML","CSS","C++"]],["Tools and platforms",["MySQL","Laragon","VS Code","Power BI","GitHub","Figma","Canva","Lumi","H5P","SCORM"]],["What I do",["E-commerce systems","Web systems","Database management","UI/UX design","BI reporting","Interactive e-learning"]],["Office and languages",["Word","Excel","PowerPoint","Malay (native)","English (intermediate)"]]];
+$('sgrid').innerHTML=S.map(([h,i])=>`<div class="sk"><h3>${h}</h3><div>${i.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+
+/* awards and certs */
+const A=[["1st","PayNet Digital Campus 4.0","2025 · UiTM Cawangan Terengganu","Won RM1,500 for the highest transactions in the student vendor category with our Cokocha drinks stall.",[["img/aw-paynet-3.webp","Our Cokocha drinks stall team"],["img/aw-paynet-2.webp","Winner card: RM1,500, student vendor category"],["img/aw-paynet-1.webp","PayNet Digital Campus 4.0 closing ceremony"]]],["2nd","Women’s volleyball, SUPRO","2025 · UiTM Kuala Terengganu","University-level placing built on teamwork.",[["img/aw-volley.webp","Women’s volleyball team, SUPRO 2025"]]],["3rd","Women’s badminton, SUPRO","2025 · UiTM Kuala Terengganu","Discipline and competitive spirit.",[["img/aw-badminton.webp","Third place, women’s badminton, SUPRO 2025"]]],["★","Tokoh Kokurikulum Wanita","2022 · SMK Sungai Choh","Awarded for outstanding co-curricular involvement.",[["img/edu-3.webp","Tokoh Kokurikulum 2022 certificate and trophy"]]]];
+$('agrid').innerHTML=A.map(([m,h,y,d,ph])=>`<div class="aw"><div class="m">${m}</div><h3>${h}</h3><div class="y">${y}</div><p>${d}</p>${pics(ph)}</div>`).join('');
+const C=[["Commissioned Officer, Student Volunteer Police Corps (SUKSIS)","2023 – 2026","Completed SUKSIS training and was commissioned as Inspector at the passing-out parade, UiTM.",[["img/suksis-1.webp","Receiving my commissioning certificate as Inspector"],["img/suksis-2.webp","At the passing-out parade and commissioning ceremony"],["img/suksis-3.webp","In SUKSIS Inspector uniform"]]],["Certification course: Web-Based System Development (Level 1)","Jun 2026","Beginner certification by FSKM UiTM Kuala Terengganu, trained by a web developer from Inteksoft Sdn. Bhd.",[["img/cert-web.webp","Certificate of Completion: Web-Based System Development"]],"View certificate"],["ICOSCI 2026, Cognitive Systems and Computer Interaction","2026","International conference featuring Prof. Dr. Alan Dix, on HCI and usability."],["Pride Showcase 13th Edition, UiTM","2026","Presented ScanLess Cart at a university innovation exhibition."],["Committee member, COMMAX project exhibition","Feb 2026","Helped plan and run the Computer and Mathematical Sciences Project Exhibition.",[["img/cert-commax.webp","Certificate of Appreciation: COMMAX 2026"]],"View certificate"],["Industrial visits: DOSM and LLM Eastern Region II","2025","Saw information systems at work in government agencies."],["Online Database: Explore Searching Techniques","2024","Training in academic database searching."],["Mendeley: Effective Citation Management","2024","Workshop on reference management and citation."]];
+$('certs').innerHTML=C.map(([n,y,d,ph,lab])=>`<div class="cert"><b>${esc(n)}</b><em>${y}</em><span>${esc(d)}</span>${pics(ph,lab)}</div>`).join('');
+
+/* counters */
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const n=+e.target.dataset.n;let i=0;const st=()=>{e.target.textContent=++i;if(i<n)setTimeout(st,110)};e.target.textContent=0;setTimeout(st,150)}),{threshold:.6});
+ document.querySelectorAll('.stat b').forEach(b=>io.observe(b));
+}
+
+/* contact */
+$('cform').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('cname').value.trim(),m=$('cmail').value.trim(),t=$('cmsg').value.trim();
+ const href=`mailto:ninakama03@gmail.com?subject=${encodeURIComponent('Hello from '+n)}&body=${encodeURIComponent(t+'\n\n'+n+' · '+m)}`;
+ const o=$('out');o.className='show';o.innerHTML=`Your email is ready. <a href="${href}" style="color:#fff;font-weight:600">Open it in your mail app</a>, or send it to <b>ninakama03@gmail.com</b>.`;
+});
+}
+</script>
+</body>
+</html>
