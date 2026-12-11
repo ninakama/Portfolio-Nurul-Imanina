@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merchang Glamping — Sleep Under The Stars</title><meta name="claude:search" content="An interactive demo of a glamping park online booking system for Merchang, Terengganu. Visitors browse glamping packages, activities and food add-ons, pick dates, use a booking cart and checkout with simulated online banking, and can switch to staff and admin dashboards. Dark green and gold resort website look, like a hotel or campsite booking site.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9922A;
+  --gold-light:#E8B84B;
+  --green-dark:#1B4332;
+  --green-mid:#2D6A4F;
+  --green-light:#40916C;
+  --cream:#F0EDE6;
+  --cream-dark:#E8E4DC;
+  --charcoal:#1A1A18;
+  --text-body:#3A3A38;
+  --text-muted:#7A7A72;
+  --white:#FFFFFF;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-body);overflow-x:hidden}
+ 
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;background:rgba(26,26,24,0.85);backdrop-filter:blur(12px);transition:background 0.3s}
+nav.scrolled{background:rgba(240,237,230,0.97);border-bottom:1px solid rgba(0,0,0,0.08)}
+nav.scrolled .nav-link{color:var(--charcoal)}
+nav.scrolled .logo-text{color:var(--charcoal)}
+nav.scrolled .logo-text span{color:var(--gold)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:36px;height:36px}
+.logo-text{font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white);letter-spacing:0.02em}
+.logo-text span{color:var(--gold)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-link{text-decoration:none;color:rgba(255,255,255,0.85);font-size:13px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s}
+.nav-link:hover{color:var(--gold-light)}
+.nav-book{background:var(--gold);color:var(--charcoal)!important;padding:10px 24px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;transition:background 0.2s,transform 0.2s}
+.nav-book:hover{background:var(--gold-light);transform:translateY(-1px)}
+ 
+/* HERO */
+.hero{position:relative;height:100vh;min-height:700px;display:flex;align-items:flex-end;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url('assets/hero.jpg') center/cover no-repeat;filter:brightness(0.55)}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,15,12,0.7) 0%,rgba(15,15,12,0.2) 60%,transparent 100%)}
+.hero-content{position:relative;z-index:2;padding:0 80px 90px;max-width:800px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:50px;padding:6px 16px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.9);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:32px;backdrop-filter:blur(4px)}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold-light)}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(64px,7vw,100px);font-weight:900;line-height:0.95;color:var(--white);margin-bottom:24px}
+.hero-h1 span{color:var(--gold-light)}
+.hero-sub{font-size:17px;color:rgba(255,255,255,0.8);line-height:1.6;margin-bottom:44px;max-width:460px}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#C9922A,#E8B84B);color:var(--charcoal);padding:16px 36px;border-radius:50px;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;position:relative;overflow:hidden;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 6px 20px rgba(201,146,42,0.35);animation:heroPulse 2.5s ease-in-out infinite}
+.btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,0.3) 50%,transparent 75%);transform:translateX(-100%);transition:transform 0.7s}
+.btn-primary:hover::after{transform:translateX(100%)}
+.btn-primary:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 14px 36px rgba(201,146,42,0.5);animation:none}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);color:var(--white);padding:16px 32px;border-radius:50px;font-weight:500;font-size:14px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;transition:all 0.2s;backdrop-filter:blur(4px)}
+.btn-secondary:hover{background:rgba(255,255,255,0.2)}
+.hero-tags{position:absolute;bottom:32px;right:80px;display:flex;gap:12px;z-index:2}
+.hero-tag{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.85);padding:8px 16px;border-radius:50px;font-size:12px;font-weight:500;letter-spacing:0.06em;backdrop-filter:blur(4px)}
+ 
+/* PACKAGES SECTION */
+.section{padding:100px 80px}
+.section-label{font-size:12px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--green-mid);margin-bottom:12px}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(40px,4vw,58px);font-weight:800;color:var(--charcoal);line-height:1.05}
+.section-title span{color:var(--green-mid)}
+.packages-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px}
+.packages-note{max-width:340px;font-size:15px;color:var(--text-muted);line-height:1.6}
+.view-all{color:var(--green-mid);font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:gap 0.2s}
+.view-all:hover{gap:10px}
+.packages-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:16px}
+.pkg-card{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;transition:transform 0.3s}
+.pkg-card:hover{transform:translateY(-4px)}
+.pkg-card-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.5s}
+.pkg-card:hover .pkg-card-img{transform:scale(1.04)}
+.pkg-card.large{grid-row:span 1;height:260px}
+.pkg-card.tall{grid-row:span 2;height:540px}
+.pkg-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,8,0.85) 0%,rgba(10,10,8,0.1) 60%,transparent 100%)}
+.pkg-badge{position:absolute;top:16px;left:16px;padding:6px 14px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+.badge-popular{background:var(--gold);color:var(--charcoal)}
+.badge-family{background:var(--green-dark);color:var(--white)}
+.badge-premium{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:var(--white);backdrop-filter:blur(4px)}
+.badge-group{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:var(--white);backdrop-filter:blur(4px)}
+.pkg-info{position:absolute;bottom:0;left:0;right:0;padding:24px}
+.pkg-type{font-size:11px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:4px}
+.pkg-name{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:var(--white);margin-bottom:4px}
+.pkg-price{font-size:22px;font-weight:700;color:var(--white)}
+.pkg-price span{font-size:13px;font-weight:400;opacity:0.7}
+.pkg-persons{position:absolute;bottom:24px;right:20px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:var(--white);padding:6px 12px;border-radius:50px;font-size:12px;font-weight:500;backdrop-filter:blur(4px)}
+.entry-fee{background:rgba(27,67,50,0.12);border:1px solid rgba(27,67,50,0.2);border-radius:12px;padding:14px 20px;margin-top:16px;font-size:13px;color:var(--text-muted)}
+.entry-fee strong{color:var(--green-dark);font-weight:600}
+ 
+/* ACTIVITIES */
+.activities-section{background:var(--cream-dark);padding:100px 80px}
+.activities-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px}
+.activities-nav{display:flex;gap:12px;align-items:center}
+.act-nav-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.15);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--charcoal);transition:all 0.2s}
+.act-nav-btn:hover{background:var(--charcoal);color:var(--white);border-color:var(--charcoal)}
+.activities-scroll{display:flex;gap:20px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.activities-scroll::-webkit-scrollbar{display:none}
+.act-card{min-width:260px;height:380px;border-radius:24px;overflow:hidden;position:relative;cursor:pointer;flex-shrink:0;transition:transform 0.3s}
+.act-card:hover{transform:translateY(-4px)}
+.act-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.5s}
+.act-card:hover img{transform:scale(1.06)}
+.act-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,8,0.8) 0%,transparent 55%)}
+.act-badge{position:absolute;top:16px;left:16px;padding:5px 14px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+.ab-free{background:var(--gold);color:var(--charcoal)}
+.ab-adventure{background:var(--green-dark);color:var(--white)}
+.ab-popular{background:var(--charcoal);color:var(--white)}
+.ab-guided{background:var(--green-mid);color:var(--white)}
+.ab-fun{background:var(--gold);color:var(--charcoal)}
+.act-info{position:absolute;bottom:0;left:0;right:0;padding:20px}
+.act-type{font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-bottom:4px}
+.act-name{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--white)}
+.act-desc{font-size:12px;color:rgba(255,255,255,0.8);margin-top:4px;font-weight:500}
+ 
+/* LOCATION */
+.location-section{padding:100px 80px;background:var(--white)}
+.location-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.location-map{border-radius:24px;overflow:hidden;height:460px;position:relative}
+.location-map img{width:100%;height:100%;object-fit:cover}
+.map-pin{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:var(--white);border-radius:50px;padding:10px 20px;font-size:13px;font-weight:600;color:var(--charcoal);display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,0.15)}
+.map-open{position:absolute;bottom:24px;left:24px;background:rgba(255,255,255,0.9);backdrop-filter:blur(8px);border-radius:50px;padding:10px 20px;font-size:13px;font-weight:600;color:var(--charcoal);display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid rgba(0,0,0,0.08)}
+.location-details{padding-top:20px}
+.info-items{display:flex;flex-direction:column;gap:12px;margin:36px 0}
+.info-item{background:var(--cream);border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:14px}
+.info-icon{width:40px;height:40px;background:rgba(27,67,50,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.info-label{font-size:14px;font-weight:600;color:var(--charcoal);margin-bottom:2px}
+.info-sub{font-size:13px;color:var(--text-muted)}
+.facilities-box{background:var(--green-dark);border-radius:20px;padding:28px;margin-top:0}
+.facilities-title{font-size:16px;font-weight:600;color:var(--white);margin-bottom:20px}
+.facilities-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.facility{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,0.85)}
+.facility::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--gold-light);flex-shrink:0}
+.whatsapp-btn{width:100%;background:var(--gold);color:var(--charcoal);border:none;border-radius:50px;padding:16px;font-size:14px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.2s;text-decoration:none}
+.whatsapp-btn:hover{background:var(--gold-light)}
+ 
+/* TESTIMONIALS */
+.testimonials-section{padding:100px 80px;background:var(--cream)}
+.main-testimonial{background:var(--green-dark);border-radius:24px;padding:48px;display:grid;grid-template-columns:1fr auto;gap:40px;margin:48px 0 24px;align-items:start}
+.testimonial-quote{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--white);line-height:1.5;margin-bottom:28px}
+.stars{color:var(--gold-light);font-size:18px;margin-bottom:16px}
+.reviewer{display:flex;align-items:center;gap:14px}
+.reviewer-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.2)}
+.reviewer-name{font-weight:600;color:var(--white);font-size:15px}
+.reviewer-loc{font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:0.06em;text-transform:uppercase;margin-top:2px}
+.stay-card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:20px 24px;min-width:260px;backdrop-filter:blur(4px)}
+.stay-card-title{font-size:14px;font-weight:600;color:var(--white);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.stay-date{font-size:13px;color:rgba(255,255,255,0.7);display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.also-visited{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:10px}
+.visit-tags{display:flex;flex-wrap:wrap;gap:8px}
+.visit-tag{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.85);padding:5px 12px;border-radius:50px;font-size:12px}
+.mini-reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mini-review{background:var(--white);border-radius:16px;padding:20px;border:1px solid var(--cream-dark)}
+.mini-reviewer{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mini-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.mini-name{font-weight:600;font-size:13px;color:var(--charcoal)}
+.mini-date{font-size:11px;color:var(--text-muted)}
+.mini-text{font-size:13px;color:var(--text-body);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ 
+/* CTA */
+.cta-section{padding:60px 80px 100px;background:var(--cream)}
+.cta-inner{background:var(--charcoal);border-radius:28px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;min-height:360px}
+.cta-img-side{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;padding:4px;overflow:hidden;background:var(--charcoal)}
+.cta-img-side video{width:100%;height:100%;object-fit:cover;border-radius:10px;transition:transform 0.5s ease,filter 0.5s ease;cursor:pointer}
+.cta-img-side video:hover{transform:scale(1.05);filter:brightness(1.1)}
+.cta-img-side::after{content:'';position:absolute;right:0;top:0;bottom:0;width:80px;background:linear-gradient(to right,transparent,var(--charcoal))}
+.cta-img-side::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,146,42,0.15),transparent 50%);pointer-events:none;z-index:1}
+.cta-text-side{padding:60px 56px;display:flex;flex-direction:column;justify-content:center}
+.cta-label{font-size:12px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-light);margin-bottom:16px}
+.cta-h2{font-family:'Playfair Display',serif;font-size:clamp(36px,3vw,52px);font-weight:800;color:var(--white);line-height:1.05;margin-bottom:16px}
+.cta-sub{font-size:15px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:36px}
+.cta-btns{display:flex;gap:16px}
+.btn-cta-primary{background:linear-gradient(135deg,#C9922A,#E8B84B);color:var(--charcoal);padding:14px 30px;border-radius:50px;font-weight:700;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 6px 20px rgba(201,146,42,0.35)}
+.btn-cta-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,0.3) 50%,transparent 75%);transform:translateX(-100%);transition:transform 0.7s}
+.btn-cta-primary:hover::after{transform:translateX(100%)}
+.btn-cta-primary:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 14px 36px rgba(201,146,42,0.5)}
+.btn-cta-secondary{color:rgba(255,255,255,0.7);font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:color 0.2s}
+.btn-cta-secondary:hover{color:var(--white)}
+.cta-perks{display:flex;flex-wrap:wrap;gap:16px;margin-top:28px}
+.cta-perk{font-size:12px;color:rgba(255,255,255,0.55);display:flex;align-items:center;gap:6px}
+.cta-perk::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold-light)}
+ 
+/* WHY CHOOSE */
+.why-section{padding:90px 80px;background:var(--white)}
+.why-header{text-align:center;margin-bottom:56px}
+.why-header .section-label{color:var(--gold-light)}
+.why-header .section-title{font-size:clamp(32px,3vw,44px)}
+.why-header .section-title span{color:var(--gold)}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1100px;margin:0 auto}
+.why-card{background:var(--cream);border-radius:20px;padding:32px 28px;text-align:center;transition:all 0.3s;border:1px solid transparent}
+.why-card:hover{transform:translateY(-4px);border-color:rgba(201,146,42,0.2);box-shadow:0 8px 30px rgba(0,0,0,0.06)}
+.why-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:24px}
+.why-icon-safety{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.why-icon-comfort{background:rgba(201,146,42,0.12);color:#C9922A}
+.why-icon-location{background:rgba(69,123,157,0.1);color:#457B9D}
+.why-icon-guides{background:rgba(230,57,70,0.1);color:#E63946}
+.why-icon-eco{background:rgba(81,149,72,0.1);color:#519548}
+.why-icon-booking{background:rgba(111,78,154,0.1);color:#6F4E9A}
+.why-card h3{font-size:17px;font-weight:700;color:var(--charcoal);margin-bottom:10px}
+.why-card p{font-size:13px;color:var(--text-muted);line-height:1.7;margin:0}
+
+/* FOOTER */
+footer{background:var(--cream-dark);border-top:1px solid rgba(0,0,0,0.08);padding:32px 80px}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.footer-links{display:flex;gap:28px}
+.footer-link{text-decoration:none;color:var(--text-muted);font-size:13px;transition:color 0.2s}
+.footer-link:hover{color:var(--charcoal)}
+.footer-socials{display:flex;gap:12px}
+.social-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:15px;text-decoration:none;transition:all 0.2s}
+.social-btn:hover{border-color:var(--charcoal);color:var(--charcoal)}
+.social-btn[aria-label=Facebook]:hover{color:#1877F2;border-color:#1877F2}
+.social-btn[aria-label=Instagram]:hover{color:#E4405F;border-color:#E4405F}
+.social-btn[aria-label=TikTok]:hover{color:#000;border-color:#000}
+.social-btn[aria-label=WhatsApp]:hover{color:#25D366;border-color:#25D366}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted);border-top:1px solid rgba(0,0,0,0.07);padding-top:20px}
+ 
+/* AUTH MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:none;backdrop-filter:blur(4px)}
+.modal-backdrop.open{display:flex}
+.auth-modal{display:grid;grid-template-columns:1fr 1fr;background:var(--white);border-radius:24px;overflow:hidden;max-width:960px;width:90%;margin:auto;max-height:90vh;overflow-y:auto}
+.auth-left{background:url('assets/elegant01.jpg') center/cover;position:relative;min-height:500px;display:flex;flex-direction:column;justify-content:flex-end;padding:40px}
+.auth-left-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,8,0.85) 0%,rgba(10,10,8,0.2) 100%)}
+.auth-quote{position:relative;z-index:1;font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--white);line-height:1.2;margin-bottom:16px}
+.auth-package-preview{position:relative;z-index:1;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:16px;color:var(--white)}
+.auth-right{padding:48px 44px;background:var(--cream)}
+.auth-tabs{display:flex;background:rgba(0,0,0,0.06);border-radius:50px;padding:4px;margin-bottom:36px}
+.auth-tab{flex:1;padding:10px;border-radius:50px;text-align:center;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;color:var(--text-muted)}
+.auth-tab.active{background:var(--white);color:var(--charcoal);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.auth-h2{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;color:var(--charcoal);margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px}
+.form-group{margin-bottom:18px}
+.form-label{font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--charcoal);margin-bottom:8px;display:block}
+.form-input{width:100%;background:var(--white);border:1.5px solid rgba(0,0,0,0.1);border-radius:12px;padding:13px 16px 13px 44px;font-size:14px;color:var(--charcoal);outline:none;transition:border-color 0.2s;font-family:'DM Sans',sans-serif}
+.form-input:focus{border-color:var(--green-mid)}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:16px}
+.forgot{text-align:right;font-size:13px;color:var(--green-mid);text-decoration:none;font-weight:500;display:block;margin-top:-10px;margin-bottom:20px}
+.btn-auth{width:100%;background:linear-gradient(135deg,#1B4332,#2D6A4F);color:var(--white);border:none;border-radius:50px;padding:16px;font-size:14px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;box-shadow:0 6px 20px rgba(27,67,50,0.3)}
+.btn-auth::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,0.15) 50%,transparent 75%);transform:translateX(-100%);transition:transform 0.7s}
+.btn-auth:hover::after{transform:translateX(100%)}
+.btn-auth:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 32px rgba(27,67,50,0.45)}
+.btn-auth:hover{background:var(--green-mid)}
+.or-divider{text-align:center;font-size:13px;color:var(--text-muted);position:relative;margin-bottom:16px}
+.or-divider::before,.or-divider::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:rgba(0,0,0,0.1)}
+.or-divider::before{left:0}
+.or-divider::after{right:0}
+.btn-guest{width:100%;background:transparent;border:1.5px solid rgba(0,0,0,0.12);color:var(--text-body);border-radius:50px;padding:14px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-guest:hover{border-color:rgba(0,0,0,0.3)}
+.close-modal{position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.9);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:10;transition:background 0.2s}
+.close-modal:hover{background:var(--white)}
+ 
+/* SIGNUP FORM */
+.signup-form{display:none}
+.signup-form.active{display:block}
+.signin-form{display:block}
+.signin-form.hidden{display:none}
+ 
+/* WEATHER DASHBOARD */
+.weather-section{padding:40px 80px;max-width:1400px;margin:0 auto}
+.weather-inner{background:linear-gradient(145deg,#1a2e2a,#0f1f1b);border-radius:20px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,0.12)}
+.weather-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.wt-left{display:flex;align-items:center;gap:16px}
+.wt-icon{font-size:44px;line-height:1}
+.wt-temp{font-size:40px;font-weight:800;color:#fff;font-family:'Playfair Display',serif;line-height:1}
+.wt-deg{font-size:18px;vertical-align:super}
+.wt-details{display:flex;flex-direction:column;gap:3px}
+.wt-d{font-size:11px;color:rgba(255,255,255,0.7);white-space:nowrap}
+.wt-d-icon{display:inline-block;width:16px}
+.wt-right{text-align:right}
+.wt-loc{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:1px}
+.wt-datetime{font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:4px}
+.wt-cond{font-size:14px;font-weight:600;color:#fff;margin-bottom:1px}
+.wt-fl{font-size:11px;color:rgba(255,255,255,0.5)}
+/* chart */
+.weather-chart-wrap{background:rgba(255,255,255,0.04);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.wc-tabs{display:flex;gap:6px;margin-bottom:10px}
+.wc-tab{padding:5px 14px;border-radius:50px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.5);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.wc-tab:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.8)}
+.wc-tab.active{background:rgba(255,184,0,0.15);border-color:#FFB800;color:#FFB800}
+.wc-chart-box svg{width:100%;height:auto}
+.chart-area{transition:fill 0.3s}
+.chart-line{transition:stroke 0.3s}
+/* week cards */
+.weather-week-cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.weather-week-cards::-webkit-scrollbar{height:3px}
+.weather-week-cards::-webkit-scrollbar-track{background:rgba(255,255,255,0.06);border-radius:2px}
+.weather-week-cards::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px}
+.wc-card{flex:0 0 100px;text-align:center;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 8px;border:1px solid rgba(255,255,255,0.06);transition:all 0.2s}
+.wc-card:hover{background:rgba(255,255,255,0.08)}
+.wc-card.active{background:rgba(255,184,0,0.08);border-color:rgba(255,184,0,0.3)}
+.wcc-day{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:3px}
+.wcc-icon{font-size:22px;margin-bottom:3px}
+.wcc-cond{font-size:10px;color:rgba(255,255,255,0.45);margin-bottom:3px}
+.wcc-temps{font-size:13px;font-weight:700;color:#fff}
+.wcc-min{color:rgba(255,255,255,0.4);font-weight:400}
+@media(max-width:768px){
+  .weather-section{padding:30px 20px}
+  .weather-inner{padding:16px}
+  .weather-top{flex-direction:column}
+  .wt-left{flex-wrap:wrap}
+  .wt-temp{font-size:32px}
+  .wt-icon{font-size:34px}
+  .wt-right{text-align:left}
+  .wc-card{flex:0 0 85px;padding:10px 6px}
+}
+
+@media(max-width:1024px){
+  .section,.activities-section,.location-section,.testimonials-section,.cta-section,.footer{padding-left:40px;padding-right:40px}
+  .hero-content{padding:0 40px 70px}
+  .hero-tags{right:40px}
+  .packages-grid{grid-template-columns:1fr}
+  .pkg-card.tall{grid-row:span 1;height:280px}
+  .location-inner{grid-template-columns:1fr}
+  .main-testimonial{grid-template-columns:1fr}
+  .cta-inner{grid-template-columns:1fr}
+  .cta-img-side{min-height:360px;gap:2px;padding:0}
+  .auth-modal{grid-template-columns:1fr}
+  .auth-left{display:none}
+  .mini-reviews{grid-template-columns:1fr}
+}
+@keyframes heroPulse{0%,100%{box-shadow:0 6px 20px rgba(201,146,42,0.35);transform:scale(1)}50%{box-shadow:0 10px 36px rgba(201,146,42,0.55);transform:scale(1.03)}}
+</style>
+</head>
+<body>
+
+
+<link rel="stylesheet" href="chatbot.css">
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;background:rgba(26,26,24,0.85);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:28px;height:28px}
+.logo-text{font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white, #fff);letter-spacing:0.02em}
+.logo-text span{color:var(--gold, #C9922A)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-link{text-decoration:none;color:rgba(255,255,255,0.85);font-size:13px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s}
+.nav-link:hover{color:var(--gold-light, #E8B84B)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.cart-btn{position:relative;background:var(--green-dark, #1B4332);color:var(--white, #fff);padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s;display:flex;align-items:center;gap:8px}
+.cart-btn:hover{background:var(--green-mid, #2D6A4F)}
+.cart-count{background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.profile-wrapper{position:relative}
+.profile-box{display:flex;align-items:center;gap:8px;background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);padding:8px 16px;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px}
+.profile-dropdown{position:absolute;top:55px;right:0;background:white;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.15);width:160px;display:none;overflow:hidden;z-index:300}
+.profile-dropdown a{display:block;padding:12px 16px;text-decoration:none;color:#333;font-size:14px;transition:background 0.2s}
+.profile-dropdown a:hover{background:#F3E5AB}
+.profile-dropdown a.logout{color:var(--red, #E53E3E)}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;position:relative;overflow:hidden;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+.nav-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,0.2) 50%,transparent 70%);transform:translateX(-100%);transition:transform 0.6s}
+.nav-btn:hover::after{transform:translateX(100%)}
+.nav-btn-book{background:linear-gradient(135deg,#1B4332,#2D6A4F);color:#fff;box-shadow:0 4px 16px rgba(27,67,50,0.35)}
+.nav-btn-book:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(27,67,50,0.5)}
+.nav-btn-signup{background:linear-gradient(135deg,#C9922A,#E8B84B);color:var(--charcoal,#1A1A18);padding:8px 16px;box-shadow:0 4px 16px rgba(201,146,42,0.35);animation:signupPulse 2s ease-in-out infinite}
+.nav-btn-signup:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(201,146,42,0.55);animation:none}
+@keyframes signupPulse{0%,100%{box-shadow:0 4px 16px rgba(201,146,42,0.35);transform:scale(1)}50%{box-shadow:0 6px 28px rgba(201,146,42,0.55);transform:scale(1.04)}}
+</style>
+
+<nav>
+  <a href="index.html" class="logo">
+    <svg class="logo-icon" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+      <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    </svg>
+    <span class="logo-text">Merchang<span>Glamping</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#packages" class="nav-link">Packages</a></li>
+    <li><a href="service.html" class="nav-link">Services</a></li>
+    <li><a href="index.html#activities" class="nav-link">Activities</a></li>
+    <li><a href="index.html#location" class="nav-link">Location</a></li>
+  </ul>
+  <div class="nav-right">
+            <div class="profile-wrapper">
+      <div class="profile-box" onclick="toggleProfileMenu()">
+        <span style="font-size:16px">&#x1F464;</span> Nur Azura      </div>
+      <div class="profile-dropdown" id="profileMenu">
+        <a href="profile.html">&#x1F464; My Profile</a>
+        <a href="index.html" class="logout">&#x1F6AA; Logout</a>
+      </div>
+    </div>
+      </div>
+</nav>
+
+<script>
+function toggleProfileMenu(){
+  var m = document.getElementById("profileMenu");
+  if(m) m.style.display = (m.style.display === "block") ? "none" : "block";
+}
+window.onclick = function(e){
+  if(!e.target.closest('.profile-wrapper')){
+    var m = document.getElementById("profileMenu");
+    if(m) m.style.display = "none";
+  }
+}
+
+function openModal(){ window.location.href='index.html'; }
+function getCart(){
+  try { return JSON.parse(localStorage.getItem('merchang_cart')||'{}'); } catch(e){ return {}; }
+}
+function saveCart(c){
+  try { localStorage.setItem('merchang_cart', JSON.stringify(c)); } catch(e){}
+}
+function getEntryPax(){
+  try { return parseInt(localStorage.getItem('merchang_entry_pax'))||2; } catch(e){ return 2; }
+}
+function saveEntryPax(n){
+  try { localStorage.setItem('merchang_entry_pax', n.toString()); } catch(e){}
+}
+
+function syncCartBadge(){
+  var c = getCart();
+  var count = Object.keys(c).length;
+  var el = document.getElementById('cartBadge');
+  if(el) el.textContent = count;
+}
+
+function renderCartSidebar(){
+  var c = getCart();
+  var items = Object.values(c);
+  var container = document.getElementById('cartItems');
+  var footer = document.getElementById('cartFooter');
+  if(!container) return;
+
+  if(items.length===0){
+    container.innerHTML='<div class="cs-empty"><div class="cs-empty-icon">⛺</div><p>Your booking cart is empty.<br>Browse services and add items.</p></div>';
+    if(footer) footer.style.display='none';
+    return;
+  }
+  if(footer) footer.style.display='block';
+
+  var html = items.map(function(item){
+    var price = item.totalPrice || (item.price * (item.qty||1));
+    var isConfirmed = item.type==='confirmed';
+    var meta = '';
+    if(isConfirmed){
+      meta='<div class="cs-item-details">📅 '+item.checkin+' → '+item.checkout+'</div><div class="cs-item-details">👥 '+item.adults+'A '+(item.children||0)+'C · 🏷 '+item.status+'</div>';
+    } else if(item.type==='food'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'</div>'+dtMeta;
+    } else if(item.type==='activity'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+(item.itemTime?' · '+item.itemTime:'')+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/pax</div>'+dtMeta;
+    } else {
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/night</div>';
+    }
+
+    return '<div class="cs-item'+(isConfirmed?' confirmed':'')+'">'+
+      '<div class="cs-item-icon">'+(item.icon||'📦')+'</div>'+
+      '<div class="cs-item-info">'+
+        '<div class="cs-item-name">'+item.name+'</div>'+meta+
+      '</div>'+
+      '<div class="cs-item-right">'+
+        '<span class="cs-item-price">RM'+price.toFixed(2)+'</span>'+
+        (isConfirmed ?
+          '<div class="cs-item-ctrl"><button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove from cart">✕</button><span class="cs-confirmed-badge">Confirmed</span></div>' :
+          '<div class="cs-item-ctrl">'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',-1)">−</button>'+
+            '<span class="cs-qty-val">'+(item.qty||1)+'</span>'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',1)">+</button>'+
+            '<button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove">✕</button>'+
+          '</div>'
+        )+
+      '</div>'+
+    '</div>';
+  }).join('');
+  container.innerHTML = html;
+  cartUpdateTotals();
+  syncCartBadge();
+}
+
+function openCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.add('open');
+  if(ov) ov.classList.add('open');
+  renderCartSidebar();
+}
+
+function closeCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.remove('open');
+  if(ov) ov.classList.remove('open');
+}
+
+function removeFromCartSidebar(id){
+  cartItemRemove(id);
+}
+
+function cartQtyChange(id, dir){
+  var c = getCart();
+  if(!c[id]) return;
+  c[id].qty = Math.max(1, (c[id].qty||1)+dir);
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function cartItemRemove(id){
+  var c = getCart();
+  delete c[id];
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function changeCartEntry(dir){
+  var n = Math.max(1, getEntryPax()+dir);
+  saveEntryPax(n);
+  var el = document.getElementById('cartEntryPax');
+  if(el) el.textContent = n;
+  cartUpdateTotals();
+}
+
+function cartUpdateTotals(){
+  var c = getCart();
+  var items = Object.values(c);
+  var subtotal = 0;
+  items.forEach(function(item){
+    subtotal += item.totalPrice || ((item.price||0) * (item.qty||1));
+  });
+  var subtotalEl = document.getElementById('cartSubtotal');
+  var grandTotalEl = document.getElementById('cartGrandTotal');
+  if(subtotalEl) subtotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  if(grandTotalEl) grandTotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  var totalsEl = document.getElementById('cartTotals');
+  if(totalsEl) totalsEl.style.display = items.length>0 ? 'block' : 'none';
+}
+
+function proceedCheckout(){
+  var c = getCart();
+  var items = Object.values(c);
+  if(items.length===0){
+    alert('Your cart is empty!');
+    return;
+  }
+  closeCartSidebar();
+  var ids = [];
+  items.forEach(function(item){ if(item.type==='confirmed' && item.bookId) ids.push(item.bookId); });
+  if(ids.length === 0){
+    alert('No confirmed bookings to checkout. Please book a service first.');
+    return;
+  }
+  var x = new XMLHttpRequest();
+  x.open('POST', 'confirm_checkout.php', true);
+  x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  x.onload = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.onerror = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.send('book_ids=' + ids.join(','));
+}
+
+function addToCart(id, name, price, icon, type, imgUrl, itemDate, itemTime){
+  var c = getCart();
+  var prefix = type === 'food' ? 'food_' : type === 'activity' ? 'act_' : 'svc_';
+  var key = prefix + id;
+  if(c[key]){
+    c[key].qty = (c[key].qty||1) + 1;
+  } else {
+    c[key] = {id:key, name:name, price:parseFloat(price), icon:icon, type:type, img:imgUrl||'', qty:1, itemDate:itemDate||'', itemTime:itemTime||''};
+  }
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+  openCartSidebar();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  var currentCustId = 1;
+  var storedCustId = localStorage.getItem('merchang_cust_id');
+  if(currentCustId && storedCustId && storedCustId !== String(currentCustId)){
+    localStorage.removeItem('merchang_cart');
+    localStorage.removeItem('merchang_cust_id');
+  }
+  if(currentCustId){
+    localStorage.setItem('merchang_cust_id', String(currentCustId));
+  }
+  syncCartBadge();
+});
+</script>
+
+<!-- Chatbot Widget -->
+<div id="cb-overlay" onclick="closeChat()"></div>
+<button id="cb-btn" title="Chat with us">
+  <svg viewBox="0 0 36 36" fill="none" id="cb-btn-icon">
+    <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+    <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    <circle cx="18" cy="20" r="3" fill="#fff" opacity="0.9"/>
+  </svg>
+  <span class="cb-badge" id="cb-badge"></span>
+</button>
+<div id="cb-notif" style="position:fixed;bottom:96px;right:24px;z-index:9998;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.12);max-width:320px;padding:16px 36px 16px 16px;display:none;align-items:flex-start;gap:12px;cursor:pointer;font-family:'DM Sans',sans-serif">
+  <button id="cb-notif-close" onclick="var n=document.getElementById('cb-notif');var b=document.getElementById('cb-btn');n.style.display='none';if(b)b.style.boxShadow='';event.stopPropagation();" style="position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,0.06);color:#7A7A72;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:1">✕</button>
+  <div style="width:36px;height:36px;border-radius:50%;background:rgba(27,67,50,0.1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">⛺</div>
+  <div style="font-size:13px;line-height:1.5;color:#1A1A18;font-weight:500">👋 Hi! Need help planning your stay at Merchang Glamping Park?</div>
+</div>
+<div id="cb-window">
+  <div id="cb-header">
+    <div id="cb-avatar">⛺</div>
+    <div id="cb-header-info">
+      <div id="cb-header-name">Merchang Glamping</div>
+      <div id="cb-header-status">Online · Ask us anything!</div>
+    </div>
+    <button id="cb-close" onclick="closeChat()">✕</button>
+  </div>
+  <div id="cb-messages"></div>
+  <div id="cb-input-area">
+    <input type="text" id="cb-input" placeholder="Type a message...">
+    <button id="cb-send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+<script src="chatbot.js"></script>
+<style>
+@keyframes cbNotifIn{from{opacity:0;transform:translateY(16px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+</style>
+<script>
+setTimeout(function(){
+  var n = document.getElementById('cb-notif');
+  var b = document.getElementById('cb-btn');
+  if(n){
+    n.style.display = 'flex';
+    n.style.animation = 'cbNotifIn 0.5s ease';
+    if(b) b.style.boxShadow = '0 4px 30px rgba(201,146,42,0.6)';
+  }
+}, 2000);
+document.addEventListener('click', function(e){
+  var n = document.getElementById('cb-notif');
+  if(!n || n.style.display === 'none') return;
+  if(e.target.closest('#cb-notif')){
+    n.style.display = 'none';
+    var b = document.getElementById('cb-btn');
+    if(b) b.style.boxShadow = '';
+    if(b) b.click();
+  }
+});
+</script>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">📍 Marang, Terengganu</div>
+    <h1 class="hero-h1">Sleep Under<br><span>The Stars.</span></h1>
+    <p class="hero-sub">Luxury glamping between sea and river.<br>Accessible by boat. Unforgettable by nature.</p>
+    <div class="hero-btns">
+          <a href="service.html" class="btn-primary">🗓 Book Now</a>
+          <a href="#packages" class="btn-secondary">🔍 Explore Packages</a>
+    </div>
+  </div>
+  <div class="hero-tags">
+    <div class="hero-tag">⭐ 4.9 Rating</div>
+    <div class="hero-tag">👨‍👩‍👧 Family Friendly</div>
+    <div class="hero-tag">⛺ Luxury Tents</div>
+    <div class="hero-tag">🌅 Sunrise & Sunset Views</div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE -->
+<section class="why-section">
+  <div class="why-header">
+    <p class="section-label">Why Merchang Glamping</p>
+    <h2 class="section-title">Why Choose <span>Us?</span></h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon why-icon-safety">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3>Safety & Security</h3>
+      <p>Guided activities with proper safety measures, secure environment, and organized operations ensuring a worry-free outdoor experience.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon why-icon-comfort">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M6 2v4"/><path d="M18 2v4"/><path d="M2 10h20v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8z"/></svg>
+      </div>
+      <h3>Comfortable Glamping</h3>
+      <p>Fully prepared Camel, Bell &amp; Elegant tents with shared bathrooms, surau, and clean water supply for a pleasant stay.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon why-icon-location">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <h3>Prime Location</h3>
+      <p>Nestled between sea and river in Marang, Terengganu — a peaceful natural escape that's still accessible and unforgettable.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon why-icon-guides">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <h3>Expert Local Guides</h3>
+      <p>Experienced staff for kayaking, river tours, jungle trekking, and ATV rides — ensuring a safe and truly enjoyable adventure.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon why-icon-eco">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      </div>
+      <h3>Eco-Friendly Concept</h3>
+      <p>Sustainable tourism practices that let you experience nature responsibly — minimal environmental impact, maximum connection.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon why-icon-booking">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+      </div>
+      <h3>Easy Online Booking</h3>
+      <p>Select packages, add tents or activities, and pay online with instant confirmation, clear policies, and cancellation options.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WEATHER DASHBOARD -->
+
+<!-- PACKAGES -->
+<section class="section" id="packages">
+  <div class="packages-header">
+    <div>
+      <p class="section-label">Our Glamping Packages</p>
+      <h2 class="section-title">Choose Your<br><span>Perfect Escape</span></h2>
+    </div>
+    <div style="text-align:right">
+      <p class="packages-note">Every package includes entry, boat transfer, electricity, kitchen access, and a campsite plot.</p>
+      <a href="service.html" class="view-all" style="margin-top:12px">
+    View all packages
+</a>
+    </div>
+  </div>
+  <div class="packages-grid">
+    <!-- Basic Eco Glamping -->
+    <div class="pkg-card large" style="height:280px;cursor:pointer" onclick="window.location.href='service.html'">
+      <img class="pkg-card-img" src="uploads/services/camel_tent.jpg" alt="Basic Eco Glamping">
+      <div class="pkg-overlay"></div>
+      <div class="pkg-badge badge-popular">Budget Friendly</div>
+      <div class="pkg-info">
+        <div class="pkg-type">Essential Adventure</div>
+        <div class="pkg-name">Basic Eco Glamping</div>
+        <div class="pkg-price">RM85 <span>/pax</span></div>
+      </div>
+      <div class="pkg-persons">👥 1–4 persons</div>
+    </div>
+    <!-- Premium Glamping – Sweet House -->
+    <div class="pkg-card large" style="height:280px;cursor:pointer" onclick="window.location.href='service.html'">
+      <img class="pkg-card-img" src="uploads/services/sweet_house.jpg" alt="Premium Glamping Sweet House">
+      <div class="pkg-overlay"></div>
+      <div class="pkg-badge badge-premium">Premium</div>
+      <div class="pkg-info">
+        <div class="pkg-type">Semi-Luxury Stay</div>
+        <div class="pkg-name">Premium Glamping – Sweet House</div>
+        <div class="pkg-price">RM200 <span>/pax</span></div>
+      </div>
+      <div class="pkg-persons">👥 1–8 persons</div>
+    </div>
+    <!-- Family All-Inclusive Packages -->
+    <div class="pkg-card" style="height:280px;cursor:pointer" onclick="window.location.href='service-family.html'">
+      <img class="pkg-card-img" src="uploads/services/family_premium.jpg?v=2" alt="Family All-Inclusive Packages">
+      <div class="pkg-overlay" style="background:linear-gradient(180deg,transparent 40%,rgba(60,30,80,0.85))"></div>
+      <div class="pkg-badge badge-group" style="background:linear-gradient(90deg,#FF6B6B,#FFD93D,#6BCB77,#4D96FF,#9B59B6)">Best for Families</div>
+      <div class="pkg-info">
+        <div class="pkg-type">🌈 Family Fun</div>
+        <div class="pkg-name">Family All-Inclusive Packages</div>
+        <div class="pkg-price">RM480 <span>/package</span></div>
+      </div>
+      <div class="pkg-persons">👥 1–8 persons</div>
+    </div>
+    <!-- Bring Your Own Tent (BYOT) Wild Camp -->
+    <div class="pkg-card" style="height:280px;cursor:pointer" onclick="window.location.href='service.html'">
+      <img class="pkg-card-img" src="uploads/services/byottent.jpg" alt="Bring Your Own Tent (BYOT) Wild Camp">
+      <div class="pkg-overlay" style="background:linear-gradient(180deg,transparent 40%,rgba(30,60,30,0.85))"></div>
+      <div class="pkg-badge badge-popular" style="background:#8B5E3C">Budget Friendly</div>
+      <div class="pkg-info">
+        <div class="pkg-type">Camp Your Way</div>
+        <div class="pkg-name">Bring Your Own Tent (BYOT) Wild Camp</div>
+        <div class="pkg-price">RM150 <span>/campsite</span></div>
+      </div>
+      <div class="pkg-persons">👥 2–6 persons</div>
+    </div>
+  </div>
+  <div class="entry-fee">
+    ℹ️ <strong>Entry fee: RM30/person</strong> — includes parking, return boat transfer, electricity (7PM–1:30AM & dawn), kitchen access, clean toilets, and surau.
+  </div>
+</section>
+ 
+<!-- ACTIVITIES -->
+<section class="activities-section" id="activities">
+  <div class="activities-header">
+    <div>
+      <p class="section-label">Activities & Experiences</p>
+      <h2 class="section-title">Adventure Awaits</h2>
+    </div>
+    <div class="activities-nav">
+      <button class="act-nav-btn" onclick="scrollActs(-1)">←</button>
+      <button class="act-nav-btn" onclick="scrollActs(1)">→</button>
+      <a href="service.html" class="view-all" style="margin-left:8px">All Activities </a>
+    </div>
+  </div>
+  <div class="activities-scroll" id="actScroll">
+        <div class="act-card">
+      <img src="uploads/activities/kayak.jpg" alt="Kayaking (Per Pax)">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Kayak</div>
+      <div class="act-info">
+        <div class="act-type">PAX</div>
+        <div class="act-name">Kayaking (Per Pax)</div>
+        <div class="act-desc">RM15/pax · 1 hour</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/kayak_tour.jpg" alt="Kayaking (Per Unit)">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Kayak</div>
+      <div class="act-info">
+        <div class="act-type">UNIT</div>
+        <div class="act-name">Kayaking (Per Unit)</div>
+        <div class="act-desc">RM20/unit · 1 hour</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/menyuluh.jpg" alt="Menyuluh (Night Exploration)">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Night</div>
+      <div class="act-info">
+        <div class="act-type">PAX</div>
+        <div class="act-name">Menyuluh (Night Exploration)</div>
+        <div class="act-desc">RM15/pax · 1–2 hours</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/lokan_group.jpg" alt="Cari Lokan (Shell Hunting) Small">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Lokan</div>
+      <div class="act-info">
+        <div class="act-type">TRIP</div>
+        <div class="act-name">Cari Lokan (Shell Hunting) Small</div>
+        <div class="act-desc">RM100/trip · 2–3 hours</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/lokan_group.jpg" alt="Cari Lokan (Shell Hunting) Medium">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Lokan</div>
+      <div class="act-info">
+        <div class="act-type">TRIP</div>
+        <div class="act-name">Cari Lokan (Shell Hunting) Medium</div>
+        <div class="act-desc">RM150/trip · 2–3 hours</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/river_small.jpg" alt="River Cruise (Small Boat)">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">River</div>
+      <div class="act-info">
+        <div class="act-type">TRIP</div>
+        <div class="act-name">River Cruise (Small Boat)</div>
+        <div class="act-desc">RM120/trip · 1 hour</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/river_large.jpg" alt="River Cruise (Large Boat)">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">River</div>
+      <div class="act-info">
+        <div class="act-type">TRIP</div>
+        <div class="act-name">River Cruise (Large Boat)</div>
+        <div class="act-desc">RM200/trip · 1 hour</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/wetland.jpg" alt="Wetland Walk">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Nature</div>
+      <div class="act-info">
+        <div class="act-type">PAX</div>
+        <div class="act-name">Wetland Walk</div>
+        <div class="act-desc">RM10/pax · 1 hour</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/jungle.jpg" alt="Jungle Trekking">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Nature</div>
+      <div class="act-info">
+        <div class="act-type">PAX</div>
+        <div class="act-name">Jungle Trekking</div>
+        <div class="act-desc">RM20/pax · 2 hours</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/forest.jpg" alt="Forest Bathing">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Nature</div>
+      <div class="act-info">
+        <div class="act-type">PAX</div>
+        <div class="act-name">Forest Bathing</div>
+        <div class="act-desc">RM15/pax · 1 hour</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/atv_pulau_ranggut.jpg" alt="ATV Ride to Pulau Ranggut">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">ATV</div>
+      <div class="act-info">
+        <div class="act-type">PAX</div>
+        <div class="act-name">ATV Ride to Pulau Ranggut</div>
+        <div class="act-desc">RM60/pax · 1 hour</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/atv_full_day_rental.jpg" alt="ATV Full Day Rental">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">ATV</div>
+      <div class="act-info">
+        <div class="act-type">UNIT</div>
+        <div class="act-name">ATV Full Day Rental</div>
+        <div class="act-desc">RM250/unit · Full day</div>
+      </div>
+    </div>
+        <div class="act-card">
+      <img src="uploads/activities/bito.jpg" alt="Bito Fishing Trip">
+      <div class="act-card-overlay"></div>
+      <div class="act-badge ab-fun">Fishing</div>
+      <div class="act-info">
+        <div class="act-type">PAX</div>
+        <div class="act-name">Bito Fishing Trip</div>
+        <div class="act-desc">RM80/pax · 3 hours</div>
+      </div>
+    </div>
+      </div>
+</section>
+ 
+<!-- LOCATION -->
+<section class="location-section" id="location">
+  <div style="text-align:center;margin-bottom:48px">
+    <p class="section-label">Find Us</p>
+    <h2 class="section-title">Between Sea & River</h2>
+    <p style="font-size:16px;color:var(--text-muted);margin-top:16px;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.6">Nestled on a secluded island accessible only by boat — where the South China Sea meets the Marang River.</p>
+  </div>
+  <div class="location-inner">
+    <div class="location-map">
+      <a href="https://www.google.com/maps?q=5.0350186,103.299436" target="_blank" rel="noopener" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#1B4332,#2D6A4F);color:#fff;text-decoration:none;font-family:DM Sans,sans-serif"><span style="font-size:42px">📍</span><b style="font-size:18px">Merchang, Marang, Terengganu</b><span style="font-size:14px;opacity:.85;border:1px solid rgba(255,255,255,.5);padding:8px 16px;border-radius:999px">Open in Google Maps ↗</span></a>
+      <a href="https://www.google.com/maps/search/?api=1&query=5.0350186,103.299436" target="_blank" class="map-open">🗺 Open in Maps</a>
+    </div>
+    <div class="location-details">
+      <div class="info-items">
+        <div class="info-item">
+          <div class="info-icon">📍</div>
+          <div>
+            <div class="info-label">Kampung Kolam, Marang</div>
+            <div class="info-sub">Terengganu, Malaysia 21610</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">📞</div>
+          <div>
+            <div class="info-label">+60 10–860 4793</div>
+            <div class="info-sub">WhatsApp available</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🕐</div>
+          <div>
+            <div class="info-label">Always Open</div>
+            <div class="info-sub">Year-round glamping</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">⛵</div>
+          <div>
+            <div class="info-label">Boat Access Only</div>
+            <div class="info-sub">Return transfer included</div>
+          </div>
+        </div>
+      </div>
+      <div class="facilities-box">
+        <div class="facilities-title">Facilities Included</div>
+        <div class="facilities-grid">
+          <div class="facility">Firepit</div>
+          <div class="facility">Kitchen & Sink</div>
+          <div class="facility">Shower</div>
+          <div class="facility">Clean Toilets</div>
+          <div class="facility">Surau (Prayer Room)</div>
+          <div class="facility">Parking</div>
+          <div class="facility">Electricity (7PM–1:30AM)</div>
+          <div class="facility">Fresh Water</div>
+        </div>
+        <a href="https://wa.me/60108604793" target="_blank" class="whatsapp-btn">💬 WhatsApp Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" id="about">
+  <div>
+    <p class="section-label">Guest Stories</p>
+    <h2 class="section-title">What Our Guests Say</h2>
+  </div>
+      <div class="main-testimonial" id="mainReview" onclick="nextReview()" style="cursor:pointer;position:relative">
+    <div>
+      <div style="font-size:28px;margin-bottom:20px">💬</div>
+      <div class="testimonial-quote" id="rq">"Elegant tent felt like a hotel in the middle of nature. Highly recommended."</div>
+      <div id="r_img" style="margin:12px 0;text-align:center"></div>
+      <div class="stars" id="rs">★★★★★</div>
+      <div class="reviewer">
+        <div class="reviewer-avatar" id="ra" style="background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--green-dark)">I</div>
+        <div>
+          <div class="reviewer-name" id="rn">Iman Hakim</div>
+          <div class="reviewer-loc" id="rd">December 2026</div>
+        </div>
+      </div>
+    </div>
+    <div class="stay-card">
+      <div class="stay-card-title" id="rb">📋 Booking #123</div>
+      <div class="stay-date" id="rfd">📅 08 Dec 2026</div>
+    </div>
+    <div style="position:absolute;bottom:16px;right:24px;display:flex;gap:6px" id="rDots">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--gold);transition:background 0.3s;cursor:pointer" onclick="event.stopPropagation();showReview(0)" data-i="0"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);transition:background 0.3s;cursor:pointer" onclick="event.stopPropagation();showReview(1)" data-i="1"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);transition:background 0.3s;cursor:pointer" onclick="event.stopPropagation();showReview(2)" data-i="2"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);transition:background 0.3s;cursor:pointer" onclick="event.stopPropagation();showReview(3)" data-i="3"></span>
+          </div>
+  </div>
+  <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-muted);opacity:0.6">Click review to see more</div>
+  <div class="mini-reviews">
+        <div class="mini-review" onclick="showReview(0)" style="cursor:pointer">
+      <div class="mini-reviewer">
+        <div class="mini-avatar" style="background:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--white);border-radius:50%">I</div>
+        <div>
+          <div class="mini-name">Iman Hakim</div>
+          <div class="mini-date">December 2026</div>
+        </div>
+      </div>
+      <div class="mini-text">Elegant tent felt like a hotel in the middle of nature. Highly recommended.</div>
+    </div>
+        <div class="mini-review" onclick="showReview(1)" style="cursor:pointer">
+      <div class="mini-reviewer">
+        <div class="mini-avatar" style="background:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--white);border-radius:50%">A</div>
+        <div>
+          <div class="mini-name">Athira Zain</div>
+          <div class="mini-date">December 2026</div>
+        </div>
+      </div>
+      <div class="mini-text">Sweet House was comfortable with aircond. Would come again with the whole family.</div>
+    </div>
+        <div class="mini-review" onclick="showReview(2)" style="cursor:pointer">
+      <div class="mini-reviewer">
+        <div class="mini-avatar" style="background:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--white);border-radius:50%">A</div>
+        <div>
+          <div class="mini-name">Aisyah Karim</div>
+          <div class="mini-date">December 2026</div>
+        </div>
+      </div>
+      <div class="mini-text">Sunset by the river was unreal. Staff were friendly and the tenong lunch was delicious.</div>
+    </div>
+      </div>
+    <script>
+  var rData = [{"name":"Iman Hakim","msg":"Elegant tent felt like a hotel in the middle of nature. Highly recommended.","rating":5,"date":"December 2026","fulldate":"08 Dec 2026","book":123,"img":""},{"name":"Athira Zain","msg":"Sweet House was comfortable with aircond. Would come again with the whole family.","rating":4,"date":"December 2026","fulldate":"07 Dec 2026","book":122,"img":""},{"name":"Aisyah Karim","msg":"Sunset by the river was unreal. Staff were friendly and the tenong lunch was delicious.","rating":5,"date":"December 2026","fulldate":"01 Dec 2026","book":121,"img":""},{"name":"Hafiz Rahman","msg":"The boat ride in was an adventure and the bell tent was spotless. Kids loved the kayaking!","rating":5,"date":"November 2026","fulldate":"30 Nov 2026","book":120,"img":""}];
+  var rIdx = 0;
+  function showReview(i){
+    if(!rData[i]) return;
+    rIdx = i;
+    var d = rData[i];
+    var rq = document.getElementById('rq');
+    var rs = document.getElementById('rs');
+    var ra = document.getElementById('ra');
+    var rn = document.getElementById('rn');
+    var rd = document.getElementById('rd');
+    var rb = document.getElementById('rb');
+    var rfd = document.getElementById('rfd');
+    var ri = document.getElementById('r_img');
+    if(rq) rq.innerHTML = '"'+d.msg.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'"';
+    if(rs) rs.textContent = '★'.repeat(d.rating)+'☆'.repeat(5-d.rating);
+    if(ra) ra.textContent = d.name.charAt(0).toUpperCase();
+    if(rn) rn.textContent = d.name;
+    if(rd) rd.textContent = d.date;
+    if(rb) rb.textContent = d.book ? '📋 Booking #'+d.book : '⭐ Verified Review';
+    if(rfd) rfd.textContent = '📅 '+d.fulldate;
+    if(ri) ri.innerHTML = d.img ? '<img src=\"uploads/reviews/'+d.img+'\" alt=\"\" style=\"width:100%;max-width:280px;border-radius:12px;max-height:180px;object-fit:cover;box-shadow:0 4px 16px rgba(0,0,0,0.1)\">' : '';
+    var dots = document.querySelectorAll('#rDots span');
+    dots.forEach(function(dot, idx){
+      dot.style.background = idx === i ? 'var(--gold)' : 'rgba(255,255,255,0.3)';
+    });
+  }
+  function nextReview(){
+    if(rData.length < 2) return;
+    showReview((rIdx + 1) % rData.length);
+  }
+  var rInterval = setInterval(nextReview, 2000);
+  document.getElementById('mainReview').addEventListener('mouseenter', function(){ clearInterval(rInterval); });
+  document.getElementById('mainReview').addEventListener('mouseleave', function(){ rInterval = setInterval(nextReview, 2000); });
+  </script>
+</section>
+ 
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <div class="cta-img-side">
+      <video src="assets/video1.mp4" autoplay muted loop playsinline></video>
+      <video src="assets/video2.mp4" autoplay muted loop playsinline></video>
+      <video src="assets/video3.mp4" autoplay muted loop playsinline></video>
+      <video src="assets/video4.mp4" autoplay muted loop playsinline></video>
+    </div>
+    <div class="cta-text-side">
+      <div class="cta-label">Ready to Escape?</div>
+      <h2 class="cta-h2">Your Nature<br>Retreat Awaits</h2>
+      <p class="cta-sub">From RM60/night. Includes entry, boat transfer, and campsite. Book now — weekends fill fast.</p>
+      <div class="cta-btns">
+        <a href="javascript:void(0)" class="btn-cta-primary" onclick="openModal(event)">🗓 Book Now</a>
+        <a href="#packages" class="btn-cta-secondary">Browse Packages →</a>
+      </div>
+      <div class="cta-perks">
+        <div class="cta-perk">Free Cancellation 48hrs</div>
+        <div class="cta-perk">Instant Confirmation</div>
+        <div class="cta-perk">Secure Payment</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="logo">
+      <svg style="width:28px;height:28px" viewBox="0 0 36 36" fill="none">
+        <path d="M18 4L30 28H6L18 4Z" fill="#C9922A" opacity="0.9"/>
+        <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B" opacity="0.7"/>
+      </svg>
+      <span class="logo-text" style="color:var(--charcoal)">Merchang<span>Glamping</span></span>
+    </a>
+    <div class="footer-links">
+      <a href="#packages" class="footer-link">Packages</a>
+      <a href="#activities" class="footer-link">Activities</a>
+      <a href="javascript:void(0)" class="footer-link" onclick="openModal(event)">Book Now</a>
+      <a href="#" class="footer-link">Privacy</a>
+      <a href="#" class="footer-link">Terms</a>
+    </div>
+    <div class="footer-socials">
+      <a href="https://www.facebook.com/MerchangGlampingPark" target="_blank" class="social-btn" aria-label="Facebook">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M9.5 3H12V0H9.5C7.57 0 6 1.57 6 3.5V5H4v3h2v8h3V8h2.5l.5-3H9V3.5c0-.27.23-.5.5-.5z"/></svg>
+      </a>
+      <a href="https://www.instagram.com/merchang_glampingpark/" target="_blank" class="social-btn" aria-label="Instagram">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C5.827 0 5.555.01 4.702.048 3.85.087 3.269.222 2.76.42a3.9 3.9 0 00-1.41.923A3.9 3.9 0 00.428 2.76C.222 3.268.087 3.85.048 4.702.01 5.555 0 5.827 0 8s.01 2.445.048 3.298c.039.852.174 1.433.372 1.942.205.526.478.972.923 1.417s.89.718 1.417.923c.509.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.445-.01 3.298-.048c.852-.039 1.433-.174 1.942-.372a3.9 3.9 0 001.417-.923c.445-.445.718-.89.923-1.417.198-.509.333-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.298c-.039-.852-.174-1.433-.372-1.942a3.9 3.9 0 00-.923-1.417 3.9 3.9 0 00-1.417-.923c-.509-.198-1.09-.333-1.942-.372C10.445.01 10.173 0 8 0zm0 1.44c2.136 0 2.39.008 3.233.047.78.036 1.203.166 1.485.276.373.145.64.319.92.599s.454.547.6.92c.11.282.24.705.276 1.485.039.844.047 1.097.047 3.233s-.008 2.39-.047 3.233c-.036.78-.166 1.203-.276 1.485a2.48 2.48 0 01-.6.92 2.48 2.48 0 01-.92.6c-.282.11-.705.24-1.485.276-.844.039-1.097.047-3.233.047s-2.39-.008-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.48 2.48 0 01-.92-.6 2.48 2.48 0 01-.6-.92c-.11-.282-.24-.705-.276-1.485C1.448 10.39 1.44 10.136 1.44 8s.008-2.39.047-3.233c.036-.78.166-1.203.276-1.485.145-.373.319-.64.599-.92s.547-.454.92-.6c.282-.11.705-.24 1.485-.276C5.61 1.448 5.864 1.44 8 1.44zM8 3.89a4.11 4.11 0 100 8.22 4.11 4.11 0 000-8.22zM8 5.33a2.67 2.67 0 110 5.34 2.67 2.67 0 010-5.34zm4.233-2.613a.96.96 0 11-1.92 0 .96.96 0 011.92 0z"/></svg>
+      </a>
+      <a href="https://www.tiktok.com/@merchang_glampingpark" target="_blank" class="social-btn" aria-label="TikTok">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M9 0h3a4 4 0 004 4v3a4 4 0 01-4 4H9V0z"/><path d="M4 4a4 4 0 014 4v1a3 3 0 01-3 3H4a3 3 0 01-3-3V8a4 4 0 014-4h3v3H8a1 1 0 00-1 1v1a1 1 0 001 1h1V4z" opacity=".7"/></svg>
+      </a>
+      <a href="https://wa.me/60108604793" target="_blank" class="social-btn" aria-label="WhatsApp">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11.42 9.49c-.19-.09-1.1-.54-1.27-.6s-.29-.09-.42.1-.48.6-.59.72-.22.14-.41.05a5.2 5.2 0 01-1.55-.96 5.85 5.85 0 01-1.07-1.33c-.11-.19 0-.28.08-.38s.19-.21.28-.32a1.2 1.2 0 00.19-.32.36.36 0 000-.34c-.09-.19-.48-1.16-.66-1.59s-.35-.36-.48-.37h-.38a.72.72 0 00-.52.24 2.2 2.2 0 00-.68 1.62 3.83 3.83 0 00.8 2.02A8.8 8.8 0 007.5 10.9a8.78 8.78 0 002.04.86 2.21 2.21 0 001.02.06 1.66 1.66 0 001.1-.78 1.35 1.35 0 00.09-.77c-.04-.07-.17-.12-.34-.2z"/><path d="M8 0a8 8 0 00-6.95 11.97l-1.04 3.2 3.33-1.01A8 8 0 108 0zm4.31 12.02a4.96 4.96 0 01-3.5 1.37 4.97 4.97 0 01-2.52-.7l-.18-.1-2 .6.64-1.95-.12-.19a4.96 4.96 0 01-.76-2.65 5 5 0 015-5 4.98 4.98 0 014.44 2.73 4.98 4.98 0 01-1 6.26z"/></svg>
+      </a>
+      <span style="font-size:12px;color:var(--text-muted);margin-left:8px">© 2026 MerchangGlamping</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Kampung Kolam, 21610 Marang, Terengganu, Malaysia</span>
+    <span>+60 10–860 4793 · merchanggp@gmail.com</span>
+  </div>
+</footer>
+ 
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="authModal">
+  <div class="auth-modal" style="position:relative">
+    <button class="close-modal" onclick="closeModal()">✕</button>
+    <div class="auth-left">
+      <div class="auth-left-overlay"></div>
+      <div class="auth-quote">"The best nights are the ones spent under open skies."</div>
+      <div class="auth-package-preview">
+        <div style="font-size:12px;opacity:0.7;margin-bottom:6px">Most Popular Package</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:4px">Basic Eco Glamping · 2D1N</div>
+        <div style="display:flex;gap:16px;font-size:13px;opacity:0.8;margin-top:8px">
+          <span>RM85/pax</span><span>·</span><span>1–4 persons</span>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabSignin" onclick="switchTab('signin')">Sign In</div>
+        <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</div>
+      </div>
+      <!-- SIGN IN -->
+<form method="POST">
+
+  <input type="hidden" name="login" value="1">
+
+  <div class="signin-form" id="signinForm">
+    <h2 class="auth-h2">Welcome back</h2>
+    <p class="auth-sub">Sign in to manage your bookings.</p>
+
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <div class="input-wrap">
+        <span class="input-icon">✉</span>
+        <input class="form-input" type="email" name="email" placeholder="your@email.com" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input class="form-input" type="password" name="password" placeholder="••••••••" required>
+      </div>
+    </div>
+
+    <a href="#" class="forgot">Forgot password?</a>
+
+    <button type="submit" class="btn-auth">Sign In</button>
+
+    <div class="or-divider">or</div>
+    <button type="button" class="btn-guest" onclick="closeModal()">👁 Continue as Guest</button>
+
+  </div>
+</form>
+
+     <!-- REGISTER -->
+<form method="POST">
+
+  <input type="hidden" name="register" value="1">
+
+  <div class="signup-form" id="signupForm">
+    <h2 class="auth-h2">Create account</h2>
+    <p class="auth-sub">Join us and start booking your glamping escape.</p>
+
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <div class="input-wrap">
+        <span class="input-icon">👤</span>
+        <input class="form-input" type="text" name="name" placeholder="Ahmad Fariz bin Roslan" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <div class="input-wrap">
+        <span class="input-icon">✉</span>
+        <input class="form-input" type="email" name="email" placeholder="your@email.com" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Phone (Malaysian)</label>
+      <div class="input-wrap">
+        <span class="input-icon">📞</span>
+        <input class="form-input" type="tel" name="phone" placeholder="+60 12–345 6789" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input class="form-input" type="password" name="password" placeholder="Min. 6 characters" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Confirm Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input class="form-input" type="password" name="confirm_password" placeholder="Repeat your password" required>
+      </div>
+    </div>
+
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">
+      By registering, you agree to our 
+      <a href="#" style="color:var(--green-mid)">Terms of Service</a> and 
+      <a href="#" style="color:var(--green-mid)">Privacy Policy</a>.
+    </p>
+
+    <button type="submit" class="btn-auth">Create Account</button>
+
+    <div class="or-divider">or</div>
+    <button type="button" class="btn-guest" onclick="closeModal()">👁 Continue as Guest</button>
+
+  </div>
+</form>
+</div>
+</div>
+ 
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+
+if(urlParams.get('login') == "1"){
+    openModal();
+}
+
+function openModal(e){
+    if(e) e.preventDefault();
+    document.getElementById('authModal').classList.add('open');
+}
+
+// Navbar scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60)
+})
+ 
+function closeModal(){document.getElementById('authModal').classList.remove('open')}
+document.getElementById('authModal').addEventListener('click',function(e){if(e.target===this)closeModal()})
+ 
+// Auth tabs
+function switchTab(tab){
+  document.getElementById('tabSignin').classList.toggle('active',tab==='signin')
+  document.getElementById('tabRegister').classList.toggle('active',tab==='register')
+  document.getElementById('signinForm').classList.toggle('hidden',tab!=='signin')
+  document.getElementById('signupForm').classList.toggle('active',tab==='register')
+}
+ 
+// Activities scroll
+function scrollActs(dir){
+  const el=document.getElementById('actScroll')
+  el.scrollBy({left:dir*280,behavior:'smooth'})
+}
+
+// Weather chart tabs
+document.querySelectorAll('.wc-tab').forEach(function(tab){
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.wc-tab').forEach(function(t){ t.classList.remove('active'); });
+    this.classList.add('active');
+    var type = this.getAttribute('data-chart');
+    var svg = document.querySelector('#wcChartBox svg');
+    if(!svg) return;
+    var lines = svg.querySelectorAll('.chart-line, .chart-area');
+    if(type === 'temp'){
+      lines[0].setAttribute('stroke', '#FFB800');
+      lines[0].setAttribute('points', '');
+      lines[1].setAttribute('fill', 'rgba(255,184,0,0.15)');
+      lines[1].setAttribute('points', ',-10  -10,-10');
+      // update labels
+      var labels = svg.querySelectorAll('text');
+      labels[0].textContent = '°';
+      labels[1].textContent = '0°';
+      labels[2].textContent = '°';
+    } else if(type === 'precip'){
+      lines[0].setAttribute('stroke', '#4A90D9');
+      lines[0].setAttribute('points', '');
+      lines[1].setAttribute('fill', 'rgba(74,144,217,0.15)');
+      lines[1].setAttribute('points', ',-10  -10,-10');
+      var labels = svg.querySelectorAll('text');
+      labels[0].textContent = '%';
+      labels[1].textContent = '0%';
+      labels[2].textContent = '%';
+    } else if(type === 'wind'){
+      lines[0].setAttribute('stroke', '#6DD5ED');
+      lines[0].setAttribute('points', '');
+      lines[1].setAttribute('fill', 'rgba(109,213,237,0.15)');
+      lines[1].setAttribute('points', ',-10  -10,-10');
+      var labels = svg.querySelectorAll('text');
+      labels[0].textContent = ' km/h';
+      labels[1].textContent = '0 km/h';
+      labels[2].textContent = ' km/h';
+    }
+  });
+});
+</script>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCartSidebar()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cs-header">
+    <div class="cs-title">🛒 Booking Cart</div>
+    <button class="cs-close" onclick="closeCartSidebar()">✕</button>
+  </div>
+  <div class="cs-body" id="cartItems">
+    <div class="cs-empty">
+      <div class="cs-empty-icon">⛺</div>
+      <p>Your booking cart is empty.<br>Browse services and add items.</p>
+    </div>
+  </div>
+  <div class="cs-totals" id="cartTotals" style="display:none">
+    <div class="cs-total-row"><span>Services</span><span id="cartSubtotal">RM0.00</span></div>
+    <div class="cs-total-row grand"><span>Total</span><span id="cartGrandTotal">RM0.00</span></div>
+  </div>
+  <div class="cs-footer" id="cartFooter">
+    <button class="cs-checkout-btn" onclick="proceedCheckout()">✅ Proceed to Checkout</button>
+    <a href="profile.html" class="cs-profile-btn">👤 View My Bookings</a>
+  </div>
+</div>
+
+<style>
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:900;display:none;backdrop-filter:blur(2px)}
+.cart-overlay.open{display:block}
+.cart-sidebar{position:fixed;right:0;top:0;bottom:0;width:400px;background:var(--white,#fff);z-index:950;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-4px 0 30px rgba(0,0,0,.15)}
+.cart-sidebar.open{transform:translateX(0)}
+.cs-header{padding:20px 24px;border-bottom:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cs-title{font-size:18px;font-weight:700;color:var(--charcoal,#1A1A18)}
+.cs-close{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(0,0,0,.1);background:transparent;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--charcoal,#1A1A18);transition:all .15s}
+.cs-close:hover{background:#E53E3E;color:#fff;border-color:#E53E3E}
+.cs-body{flex:1;overflow-y:auto;padding:16px 24px}
+.cs-item{display:flex;align-items:flex-start;gap:14px;background:var(--cream,#F0EDE6);border-radius:14px;padding:14px;margin-bottom:10px}
+.cs-item.confirmed{background:#f0fdf4;border:1px solid var(--green-light,#40916C)}
+.cs-item-icon{width:44px;height:44px;border-radius:10px;background:var(--green-dark,#1B4332);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0}
+.cs-item-info{flex:1;min-width:0}
+.cs-item-name{font-size:14px;font-weight:600;color:var(--charcoal,#1A1A18);margin-bottom:2px}
+.cs-item-meta{font-size:12px;color:var(--text-muted,#7A7A72);margin-top:2px}
+.cs-item-details{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--green-mid,#2D6A4F);font-weight:500}
+.cs-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cs-item-price{font-size:14px;font-weight:700;color:var(--green-dark,#1B4332);white-space:nowrap}
+.cs-item-ctrl{display:flex;align-items:center;gap:6px}
+.cs-qty-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);background:var(--white,#fff);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:600;transition:all .15s;color:var(--charcoal,#1A1A18)}
+.cs-qty-btn:hover{background:var(--green-dark,#1B4332);color:#fff;border-color:var(--green-dark,#1B4332)}
+.cs-qty-val{font-size:14px;font-weight:700;color:var(--charcoal,#1A1A18);min-width:18px;text-align:center}
+.cs-del{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(229,62,62,.2);background:transparent;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:#E53E3E;transition:all .15s}
+.cs-del:hover{background:#E53E3E;color:#fff}
+.cs-confirmed-badge{font-size:11px;font-weight:700;color:var(--green-mid,#2D6A4F);background:var(--green-pale,#B7E4C7);padding:4px 10px;border-radius:50px}
+.cs-empty{text-align:center;padding:60px 20px;color:var(--text-muted,#7A7A72)}
+.cs-empty-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.cs-empty p{font-size:14px;line-height:1.5}
+.cs-footer{padding:20px 24px;border-top:1px solid rgba(0,0,0,.07);flex-shrink:0}
+.cs-totals{padding:0 24px;margin-bottom:12px}
+.cs-total-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted,#7A7A72);margin-bottom:6px}
+.cs-total-row.grand{font-size:18px;font-weight:700;color:var(--charcoal,#1A1A18);border-top:1px solid rgba(0,0,0,.08);padding-top:10px;margin-top:8px}
+.cs-checkout-btn{width:100%;background:var(--green-dark,#1B4332);color:#fff;border:none;border-radius:50px;padding:16px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.cs-checkout-btn:hover{background:var(--green-mid,#2D6A4F)}
+.cs-profile-btn{display:block;text-align:center;background:transparent;border:1.5px solid rgba(0,0,0,.15);color:var(--text-body,#3A3A38);border-radius:50px;padding:13px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;text-decoration:none;margin-top:10px}
+.cs-profile-btn:hover{border-color:var(--charcoal,#1A1A18);color:var(--charcoal,#1A1A18)}
+@media(max-width:768px){.cart-sidebar{width:100%}}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="index.html">Customer</a><a href="staff/dashboard.html">Staff</a><a href="admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='service.html';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

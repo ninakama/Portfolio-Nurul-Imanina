@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Merchang Glamping</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#C9922A;--gold-light:#E8B84B;--green-dark:#1B4332;--green-mid:#2D6A4F;--green-light:#40916C;--green-pale:#B7E4C7;--cream:#F0EDE6;--cream-dark:#E8E4DC;--charcoal:#1A1A18;--text-body:#3A3A38;--text-muted:#7A7A72;--white:#FFFFFF;--red:#E53E3E}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-body);min-height:100vh}
+.pay-hero{position:relative;height:160px;display:flex;align-items:flex-end;overflow:hidden;margin-top:70px}
+.pay-hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--green-dark),var(--green-mid))}
+.pay-hero-content{position:relative;z-index:2;padding:0 60px 24px}
+.pay-hero-content h1{font-family:'Playfair Display',serif;font-size:32px;font-weight:800;color:#fff;margin-bottom:4px}
+.pay-hero-content p{font-size:14px;color:rgba(255,255,255,0.7)}
+.page-body{max-width:1100px;margin:0 auto;padding:32px 40px 60px}
+.summary-grid{display:grid;grid-template-columns:1fr 380px;gap:28px}
+.card{background:var(--white);border-radius:20px;padding:28px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);margin-bottom:24px}
+.card-title{font-size:18px;font-weight:700;color:var(--charcoal);margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+.customer-card{display:flex;gap:16px;align-items:center;background:var(--cream);border-radius:14px;padding:16px}
+.cc-avatar{width:48px;height:48px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--charcoal);flex-shrink:0}
+.cc-info{flex:1}
+.cc-name{font-size:15px;font-weight:600;color:var(--charcoal)}
+.cc-email{font-size:12px;color:var(--text-muted);margin-top:2px}
+.cc-phone{font-size:12px;color:var(--text-muted)}
+.section-label{font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--green-mid);margin:20px 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(45,106,79,0.12)}
+.section-label:first-child{margin-top:0}
+.order-item{display:flex;gap:14px;align-items:flex-start;background:var(--cream);border-radius:14px;padding:14px;margin-bottom:10px;position:relative;transition:all 0.2s}
+.order-item.booking-item{background:rgba(27,67,50,0.05);border:1px solid rgba(45,106,79,0.15)}
+.order-item.removed{opacity:0.35;pointer-events:none;text-decoration:line-through}
+.oi-icon{width:44px;height:44px;border-radius:10px;background:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0}
+.oi-icon.act{background:var(--gold)}
+.oi-icon.food{background:var(--green-light)}
+.oi-info{flex:1;min-width:0}
+.oi-name{font-size:14px;font-weight:600;color:var(--charcoal)}
+.oi-type{font-size:12px;color:var(--text-muted);margin-top:2px}
+.oi-dates{font-size:11px;color:var(--green-mid);font-weight:500;margin-top:4px}
+.oi-guests{font-size:11px;color:var(--text-muted);margin-top:2px}
+.oi-qty{font-size:12px;color:var(--text-muted);margin-top:2px}
+.oi-right{text-align:right;flex-shrink:0}
+.oi-price{font-size:16px;font-weight:700;color:var(--green-dark)}
+.oi-remove{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(229,62,62,0.2);background:transparent;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:#E53E3E;transition:all 0.15s}
+.oi-remove:hover{background:#E53E3E;color:#fff}
+.oi-ctrl{display:flex;align-items:center;gap:8px;margin-top:6px}
+.oi-qty-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.12);background:var(--white);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--charcoal);transition:all 0.15s}
+.oi-qty-btn:hover{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+.oi-qty-val{font-size:13px;font-weight:700;color:var(--charcoal);min-width:18px;text-align:center}
+.promo-section{margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.06)}
+.promo-input-row{display:flex;gap:8px}
+.promo-input{flex:1;background:var(--cream);border:1.5px solid rgba(0,0,0,0.08);border-radius:12px;padding:12px 14px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--charcoal);outline:none;transition:border-color 0.2s;text-transform:uppercase;letter-spacing:0.08em}
+.promo-input:focus{border-color:var(--green-mid)}
+.promo-btn{background:var(--gold);color:var(--charcoal);border:none;border-radius:12px;padding:12px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.promo-btn:hover{background:var(--gold-light)}
+.promo-msg{font-size:12px;margin-top:8px;font-weight:500}
+.promo-msg.success{color:var(--green-mid)}
+.promo-msg.error{color:var(--red)}
+.promo-applied{display:flex;align-items:center;justify-content:space-between;background:rgba(45,106,79,0.07);border-radius:10px;padding:10px 14px;margin-top:10px}
+.promo-applied-code{font-size:13px;font-weight:700;color:var(--green-dark);font-family:monospace;letter-spacing:0.08em}
+.promo-applied-disc{font-size:13px;font-weight:600;color:var(--green-mid)}
+.promo-applied-remove{background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;font-weight:700;padding:2px 6px}
+.payment-methods{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.pm-option{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid rgba(0,0,0,0.1);border-radius:14px;cursor:pointer;transition:all 0.2s}
+.pm-option:hover{border-color:var(--green-mid)}
+.pm-option.selected{border-color:var(--green-dark);background:rgba(27,67,50,0.04)}
+.pm-radio{width:20px;height:20px;border-radius:50%;border:2px solid rgba(0,0,0,0.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.pm-option.selected .pm-radio{border-color:var(--green-dark)}
+.pm-radio-inner{width:10px;height:10px;border-radius:50%;background:var(--green-dark);transform:scale(0);transition:transform 0.2s}
+.pm-option.selected .pm-radio-inner{transform:scale(1)}
+.pm-icon{font-size:24px}
+.pm-label{font-size:14px;font-weight:600;color:var(--charcoal)}
+.pm-desc{font-size:12px;color:var(--text-muted)}
+.summary-box{background:var(--white);border-radius:20px;padding:24px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);position:sticky;top:100px}
+.sc-title{font-size:16px;font-weight:700;color:var(--charcoal);margin-bottom:18px}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted);margin-bottom:10px}
+.sum-row span:last-child{font-weight:600;color:var(--text-body)}
+.sum-row.discount{color:var(--green-mid)}
+.sum-row.discount span:last-child{color:var(--green-mid);font-weight:700}
+.sum-row.total{font-size:17px;font-weight:700;color:var(--charcoal);border-top:1px solid rgba(0,0,0,0.08);padding-top:12px;margin-top:8px}
+.sum-row.total span:last-child{color:var(--charcoal)}
+.sum-method{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.sum-method-icon{font-size:22px}
+.sum-method-name{font-size:14px;font-weight:600;color:var(--charcoal)}
+.btn-pay{width:100%;background:var(--green-dark);color:#fff;border:none;border-radius:50px;padding:17px;font-size:15px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;box-shadow:0 4px 16px rgba(27,67,50,0.2);margin-top:16px}
+.btn-pay:hover:not(:disabled){background:var(--green-mid);transform:translateY(-1px)}
+.btn-pay:disabled{opacity:0.35;cursor:not-allowed}
+.secure-note{text-align:center;font-size:11px;color:var(--text-muted);margin-top:10px}
+.empty-cart{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.empty-cart-icon{font-size:48px;margin-bottom:12px;opacity:0.4}
+@media(max-width:900px){.summary-grid{grid-template-columns:1fr}.page-body,.pay-hero-content{padding-left:20px;padding-right:20px}}
+.cart-btn{display:none!important}
+.success-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.success-card{background:var(--white);border-radius:24px;padding:48px 40px;text-align:center;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);animation:slideUp 0.4s ease}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.success-icon{width:80px;height:80px;border-radius:50%;background:var(--green-dark);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:36px;color:#fff}
+.success-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:var(--charcoal);margin-bottom:8px}
+.success-msg{font-size:15px;color:var(--text-muted);margin-bottom:24px;line-height:1.6}
+.success-details{background:var(--cream);border-radius:14px;padding:16px;margin-bottom:24px;text-align:left}
+.success-detail-row{display:flex;justify-content:space-between;font-size:14px;padding:6px 0}
+.success-detail-row span:first-child{color:var(--text-muted)}
+.success-detail-row span:last-child{font-weight:600;color:var(--charcoal)}
+.success-btn{background:var(--green-dark);color:#fff;border:none;border-radius:50px;padding:14px 40px;font-size:14px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.success-btn:hover{background:var(--green-mid);transform:translateY(-1px)}
+</style>
+</head>
+<body>
+
+
+<link rel="stylesheet" href="chatbot.css">
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;background:rgba(26,26,24,0.85);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:28px;height:28px}
+.logo-text{font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white, #fff);letter-spacing:0.02em}
+.logo-text span{color:var(--gold, #C9922A)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-link{text-decoration:none;color:rgba(255,255,255,0.85);font-size:13px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s}
+.nav-link:hover{color:var(--gold-light, #E8B84B)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.cart-btn{position:relative;background:var(--green-dark, #1B4332);color:var(--white, #fff);padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s;display:flex;align-items:center;gap:8px}
+.cart-btn:hover{background:var(--green-mid, #2D6A4F)}
+.cart-count{background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.profile-wrapper{position:relative}
+.profile-box{display:flex;align-items:center;gap:8px;background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);padding:8px 16px;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px}
+.profile-dropdown{position:absolute;top:55px;right:0;background:white;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.15);width:160px;display:none;overflow:hidden;z-index:300}
+.profile-dropdown a{display:block;padding:12px 16px;text-decoration:none;color:#333;font-size:14px;transition:background 0.2s}
+.profile-dropdown a:hover{background:#F3E5AB}
+.profile-dropdown a.logout{color:var(--red, #E53E3E)}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;position:relative;overflow:hidden;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+.nav-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,0.2) 50%,transparent 70%);transform:translateX(-100%);transition:transform 0.6s}
+.nav-btn:hover::after{transform:translateX(100%)}
+.nav-btn-book{background:linear-gradient(135deg,#1B4332,#2D6A4F);color:#fff;box-shadow:0 4px 16px rgba(27,67,50,0.35)}
+.nav-btn-book:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(27,67,50,0.5)}
+.nav-btn-signup{background:linear-gradient(135deg,#C9922A,#E8B84B);color:var(--charcoal,#1A1A18);padding:8px 16px;box-shadow:0 4px 16px rgba(201,146,42,0.35);animation:signupPulse 2s ease-in-out infinite}
+.nav-btn-signup:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(201,146,42,0.55);animation:none}
+@keyframes signupPulse{0%,100%{box-shadow:0 4px 16px rgba(201,146,42,0.35);transform:scale(1)}50%{box-shadow:0 6px 28px rgba(201,146,42,0.55);transform:scale(1.04)}}
+</style>
+
+<nav>
+  <a href="index.html" class="logo">
+    <svg class="logo-icon" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+      <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    </svg>
+    <span class="logo-text">Merchang<span>Glamping</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#packages" class="nav-link">Packages</a></li>
+    <li><a href="service.html" class="nav-link">Services</a></li>
+    <li><a href="index.html#activities" class="nav-link">Activities</a></li>
+    <li><a href="index.html#location" class="nav-link">Location</a></li>
+  </ul>
+  <div class="nav-right">
+            <button class="cart-btn" onclick="openCartSidebar()">
+      Book <span class="cart-count" id="cartBadge">1</span>
+    </button>
+        <div class="profile-wrapper">
+      <div class="profile-box" onclick="toggleProfileMenu()">
+        <span style="font-size:16px">&#x1F464;</span> Nur Azura      </div>
+      <div class="profile-dropdown" id="profileMenu">
+        <a href="profile.html">&#x1F464; My Profile</a>
+        <a href="index.html" class="logout">&#x1F6AA; Logout</a>
+      </div>
+    </div>
+      </div>
+</nav>
+
+<script>
+function toggleProfileMenu(){
+  var m = document.getElementById("profileMenu");
+  if(m) m.style.display = (m.style.display === "block") ? "none" : "block";
+}
+window.onclick = function(e){
+  if(!e.target.closest('.profile-wrapper')){
+    var m = document.getElementById("profileMenu");
+    if(m) m.style.display = "none";
+  }
+}
+
+function openModal(){ window.location.href='index.html'; }
+function getCart(){
+  try { return JSON.parse(localStorage.getItem('merchang_cart')||'{}'); } catch(e){ return {}; }
+}
+function saveCart(c){
+  try { localStorage.setItem('merchang_cart', JSON.stringify(c)); } catch(e){}
+}
+function getEntryPax(){
+  try { return parseInt(localStorage.getItem('merchang_entry_pax'))||2; } catch(e){ return 2; }
+}
+function saveEntryPax(n){
+  try { localStorage.setItem('merchang_entry_pax', n.toString()); } catch(e){}
+}
+
+function syncCartBadge(){
+  var c = getCart();
+  var count = Object.keys(c).length;
+  var el = document.getElementById('cartBadge');
+  if(el) el.textContent = count;
+}
+
+function renderCartSidebar(){
+  var c = getCart();
+  var items = Object.values(c);
+  var container = document.getElementById('cartItems');
+  var footer = document.getElementById('cartFooter');
+  if(!container) return;
+
+  if(items.length===0){
+    container.innerHTML='<div class="cs-empty"><div class="cs-empty-icon">⛺</div><p>Your booking cart is empty.<br>Browse services and add items.</p></div>';
+    if(footer) footer.style.display='none';
+    return;
+  }
+  if(footer) footer.style.display='block';
+
+  var html = items.map(function(item){
+    var price = item.totalPrice || (item.price * (item.qty||1));
+    var isConfirmed = item.type==='confirmed';
+    var meta = '';
+    if(isConfirmed){
+      meta='<div class="cs-item-details">📅 '+item.checkin+' → '+item.checkout+'</div><div class="cs-item-details">👥 '+item.adults+'A '+(item.children||0)+'C · 🏷 '+item.status+'</div>';
+    } else if(item.type==='food'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'</div>'+dtMeta;
+    } else if(item.type==='activity'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+(item.itemTime?' · '+item.itemTime:'')+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/pax</div>'+dtMeta;
+    } else {
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/night</div>';
+    }
+
+    return '<div class="cs-item'+(isConfirmed?' confirmed':'')+'">'+
+      '<div class="cs-item-icon">'+(item.icon||'📦')+'</div>'+
+      '<div class="cs-item-info">'+
+        '<div class="cs-item-name">'+item.name+'</div>'+meta+
+      '</div>'+
+      '<div class="cs-item-right">'+
+        '<span class="cs-item-price">RM'+price.toFixed(2)+'</span>'+
+        (isConfirmed ?
+          '<div class="cs-item-ctrl"><button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove from cart">✕</button><span class="cs-confirmed-badge">Confirmed</span></div>' :
+          '<div class="cs-item-ctrl">'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',-1)">−</button>'+
+            '<span class="cs-qty-val">'+(item.qty||1)+'</span>'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',1)">+</button>'+
+            '<button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove">✕</button>'+
+          '</div>'
+        )+
+      '</div>'+
+    '</div>';
+  }).join('');
+  container.innerHTML = html;
+  cartUpdateTotals();
+  syncCartBadge();
+}
+
+function openCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.add('open');
+  if(ov) ov.classList.add('open');
+  renderCartSidebar();
+}
+
+function closeCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.remove('open');
+  if(ov) ov.classList.remove('open');
+}
+
+function removeFromCartSidebar(id){
+  cartItemRemove(id);
+}
+
+function cartQtyChange(id, dir){
+  var c = getCart();
+  if(!c[id]) return;
+  c[id].qty = Math.max(1, (c[id].qty||1)+dir);
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function cartItemRemove(id){
+  var c = getCart();
+  delete c[id];
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function changeCartEntry(dir){
+  var n = Math.max(1, getEntryPax()+dir);
+  saveEntryPax(n);
+  var el = document.getElementById('cartEntryPax');
+  if(el) el.textContent = n;
+  cartUpdateTotals();
+}
+
+function cartUpdateTotals(){
+  var c = getCart();
+  var items = Object.values(c);
+  var subtotal = 0;
+  items.forEach(function(item){
+    subtotal += item.totalPrice || ((item.price||0) * (item.qty||1));
+  });
+  var subtotalEl = document.getElementById('cartSubtotal');
+  var grandTotalEl = document.getElementById('cartGrandTotal');
+  if(subtotalEl) subtotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  if(grandTotalEl) grandTotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  var totalsEl = document.getElementById('cartTotals');
+  if(totalsEl) totalsEl.style.display = items.length>0 ? 'block' : 'none';
+}
+
+function proceedCheckout(){
+  var c = getCart();
+  var items = Object.values(c);
+  if(items.length===0){
+    alert('Your cart is empty!');
+    return;
+  }
+  closeCartSidebar();
+  var ids = [];
+  items.forEach(function(item){ if(item.type==='confirmed' && item.bookId) ids.push(item.bookId); });
+  if(ids.length === 0){
+    alert('No confirmed bookings to checkout. Please book a service first.');
+    return;
+  }
+  var x = new XMLHttpRequest();
+  x.open('POST', 'confirm_checkout.php', true);
+  x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  x.onload = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.onerror = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.send('book_ids=' + ids.join(','));
+}
+
+function addToCart(id, name, price, icon, type, imgUrl, itemDate, itemTime){
+  var c = getCart();
+  var prefix = type === 'food' ? 'food_' : type === 'activity' ? 'act_' : 'svc_';
+  var key = prefix + id;
+  if(c[key]){
+    c[key].qty = (c[key].qty||1) + 1;
+  } else {
+    c[key] = {id:key, name:name, price:parseFloat(price), icon:icon, type:type, img:imgUrl||'', qty:1, itemDate:itemDate||'', itemTime:itemTime||''};
+  }
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+  openCartSidebar();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  var currentCustId = 1;
+  var storedCustId = localStorage.getItem('merchang_cust_id');
+  if(currentCustId && storedCustId && storedCustId !== String(currentCustId)){
+    localStorage.removeItem('merchang_cart');
+    localStorage.removeItem('merchang_cust_id');
+  }
+  if(currentCustId){
+    localStorage.setItem('merchang_cust_id', String(currentCustId));
+  }
+  syncCartBadge();
+});
+</script>
+
+<!-- Chatbot Widget -->
+<div id="cb-overlay" onclick="closeChat()"></div>
+<button id="cb-btn" title="Chat with us">
+  <svg viewBox="0 0 36 36" fill="none" id="cb-btn-icon">
+    <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+    <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    <circle cx="18" cy="20" r="3" fill="#fff" opacity="0.9"/>
+  </svg>
+  <span class="cb-badge" id="cb-badge"></span>
+</button>
+<div id="cb-window">
+  <div id="cb-header">
+    <div id="cb-avatar">⛺</div>
+    <div id="cb-header-info">
+      <div id="cb-header-name">Merchang Glamping</div>
+      <div id="cb-header-status">Online · Ask us anything!</div>
+    </div>
+    <button id="cb-close" onclick="closeChat()">✕</button>
+  </div>
+  <div id="cb-messages"></div>
+  <div id="cb-input-area">
+    <input type="text" id="cb-input" placeholder="Type a message...">
+    <button id="cb-send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+<script src="chatbot.js"></script>
+
+
+<div class="pay-hero">
+  <div class="pay-hero-bg"></div>
+  <div class="pay-hero-content">
+    <h1>Checkout</h1>
+    <p>Review your bookings, add-ons and complete payment</p>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="summary-grid">
+    <div class="left-col">
+
+      <div class="card">
+        <div class="card-title">👤 Customer Details</div>
+        <div class="card-sub">Your contact information</div>
+        <div class="customer-card">
+          <div class="cc-avatar">NU</div>
+          <div class="cc-info">
+            <div class="cc-name">Nur Azura</div>
+            <div class="cc-email">📧 azura@demo.my</div>
+            <div class="cc-phone">📞 012-3456789</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📦 Your Order</div>
+        <div class="card-sub">Edit or remove items before payment</div>
+        <div id="orderItems"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎫 Promo Code</div>
+        <div class="card-sub">Apply a discount code to your booking</div>
+        <div class="promo-section" style="border-top:none;padding-top:0;margin-top:0">
+          <div id="promoInputRow" class="promo-input-row">
+            <input class="promo-input" id="promoInput" placeholder="Enter promo code" maxlength="20">
+            <button class="promo-btn" onclick="applyPromo()">Apply</button>
+          </div>
+          <div id="promoMsg" class="promo-msg"></div>
+          <div id="promoApplied" class="promo-applied" style="display:none">
+            <div>
+              <span class="promo-applied-code" id="promoAppliedCode"></span>
+              <span class="promo-applied-disc" id="promoAppliedDisc" style="margin-left:10px"></span>
+            </div>
+            <button class="promo-applied-remove" onclick="removePromo()">✕</button>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px">Available codes:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span style="background:var(--cream);border:1px solid rgba(0,0,0,0.08);border-radius:50px;padding:5px 12px;font-size:11px;font-family:monospace;font-weight:700;cursor:pointer;letter-spacing:0.06em" onclick="document.getElementById('promoInput').value='GLAMP20'">GLAMP20</span>
+            <span style="background:var(--cream);border:1px solid rgba(0,0,0,0.08);border-radius:50px;padding:5px 12px;font-size:11px;font-family:monospace;font-weight:700;cursor:pointer;letter-spacing:0.06em" onclick="document.getElementById('promoInput').value='NEW15'">NEW15</span>
+            <span style="background:var(--cream);border:1px solid rgba(0,0,0,0.08);border-radius:50px;padding:5px 12px;font-size:11px;font-family:monospace;font-weight:700;cursor:pointer;letter-spacing:0.06em" onclick="document.getElementById('promoInput').value='ADVENTURE10'">ADVENTURE10</span>
+            <span style="background:var(--cream);border:1px solid rgba(0,0,0,0.08);border-radius:50px;padding:5px 12px;font-size:11px;font-family:monospace;font-weight:700;cursor:pointer;letter-spacing:0.06em" onclick="document.getElementById('promoInput').value='SUNRISE'">SUNRISE</span>
+          </div>
+        </div>
+      </div>
+
+        <div class="card">
+          <div class="card-title">💳 Payment Method</div>
+          <div class="card-sub">Choose how you'd like to pay</div>
+          <div style="font-size:12px;font-weight:700;color:var(--green-mid);margin:8px 0 6px;text-transform:uppercase;letter-spacing:0.08em">🏦 Online Banking</div>
+          <div class="payment-methods" id="paymentMethods">
+            <div class="pm-option selected" data-method="Online Banking" data-bank="maybank" onclick="selectPayment(this)">
+              <div class="pm-radio"><div class="pm-radio-inner"></div></div>
+              <img src="assets/banks/maybank.png" style="width:36px;height:28px;object-fit:contain;border-radius:4px" alt="Maybank">
+              <div><div class="pm-label">Maybank</div><div class="pm-desc">Maybank2u FPX</div></div>
+            </div>
+            <div class="pm-option" data-method="Online Banking" data-bank="cimb" onclick="selectPayment(this)">
+              <div class="pm-radio"><div class="pm-radio-inner"></div></div>
+              <img src="assets/banks/cimb.png" style="width:36px;height:28px;object-fit:contain;border-radius:4px" alt="CIMB">
+              <div><div class="pm-label">CIMB Clicks</div><div class="pm-desc">CIMB Bank FPX</div></div>
+            </div>
+            <div class="pm-option" data-method="Online Banking" data-bank="public" onclick="selectPayment(this)">
+              <div class="pm-radio"><div class="pm-radio-inner"></div></div>
+              <img src="assets/banks/public.png" style="width:36px;height:28px;object-fit:contain;border-radius:4px" alt="Public Bank">
+              <div><div class="pm-label">Public Bank</div><div class="pm-desc">Public Bank FPX</div></div>
+            </div>
+            <div class="pm-option" data-method="Online Banking" data-bank="rhb" onclick="selectPayment(this)">
+              <div class="pm-radio"><div class="pm-radio-inner"></div></div>
+              <img src="assets/banks/rhb.png" style="width:36px;height:28px;object-fit:contain;border-radius:4px" alt="RHB">
+              <div><div class="pm-label">RHB</div><div class="pm-desc">RHB Bank FPX</div></div>
+            </div>
+            <div class="pm-option" data-method="Online Banking" data-bank="islam" onclick="selectPayment(this)">
+              <div class="pm-radio"><div class="pm-radio-inner"></div></div>
+              <img src="assets/banks/islam.jpg" style="width:auto;height:22px;max-width:40px;object-fit:contain;border-radius:3px" alt="Bank Islam">
+              <div><div class="pm-label">Bank Islam</div><div class="pm-desc">Bank Islam FPX</div></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid rgba(0,0,0,0.06);padding-top:10px;margin-top:4px">
+            <div class="pm-option" data-method="E-Wallet" data-bank="" onclick="selectPayment(this)">
+              <div class="pm-radio"><div class="pm-radio-inner"></div></div>
+              <img src="assets/tng-logo.png" style="width:36px;height:28px;object-fit:contain;border-radius:4px" alt="TnG">
+              <div><div class="pm-label">Touch 'n Go</div><div class="pm-desc">Pay via Touch 'n Go eWallet</div></div>
+            </div>
+
+          </div>
+        </div>
+
+      <!-- POLICY AGREEMENT -->
+      <div class="card">
+        <div class="card-title">📋 Booking Policy</div>
+        <div class="card-sub">Please review and accept our terms before payment</div>
+        <div style="background:var(--cream);border-radius:14px;padding:16px;max-height:220px;overflow-y:auto;font-size:12px;color:var(--text-body);line-height:1.7;margin-bottom:16px">
+          <strong>Booking & Reservation Policy</strong><br>
+          All bookings are managed through Merchang Glamping to ensure accurate availability. Reservations via third-party platforms may not reflect real-time availability. Payment can be made via online banking, FPX, or credit/debit card. Full or partial payment may be required depending on the package. A booking confirmation is issued once payment is confirmed.<br><br>
+
+          <strong>Cancellation, Amendment & Refund Policy</strong><br>
+          Cancellation or amendment requests must be made at least <strong>7 days before check-in</strong>. Cancellations more than 7 days in advance are eligible for a refund minus a <strong>10% cancellation fee</strong>. Requests within 7 days of check-in are <strong>not eligible for refund</strong>. One free date amendment is allowed if requested more than 7 days before check-in; subsequent changes incur a <strong>RM20 fee</strong>.<br><br>
+
+          <strong>Property Rules</strong><br>
+          • Pets are strictly not allowed.<br>
+          • Strict Halal policy — no alcohol, pork, or non-halal food.<br>
+          • Smoking only in designated areas.<br>
+          • No cooking in accommodation areas unless facilities provided.<br>
+          • Guests must complete a disclaimer form upon arrival.<br><br>
+
+          <strong>Tax & Charges</strong><br>
+          All bookings are subject to <strong>8% SST</strong> on accommodation, activities, and rentals. Additional local fees may apply and will be reflected in your receipt.<br><br>
+
+          <strong>Force Majeure</strong><br>
+          Merchang Glamping is not liable for disruptions due to extreme weather, natural disasters, or public health emergencies. Bookings may be rescheduled based on availability; refunds are not guaranteed.<br><br>
+
+          <strong>Privacy & Data</strong><br>
+          Your personal information is handled securely in accordance with data privacy regulations.
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--text-body);line-height:1.5">
+          <input type="checkbox" id="agreePolicy" onchange="togglePayButton()" style="margin-top:2px;width:16px;height:16px;accent-color:var(--green-dark);flex-shrink:0">
+          <span>I have read and agree to the <strong>Terms & Conditions</strong>, <strong>Cancellation Policy</strong>, and <strong>Privacy Policy</strong> of Merchang Glamping.</span>
+        </label>
+      </div>
+
+    </div>
+
+    <div class="right-col">
+      <div class="summary-box">
+        <div class="sc-title">🧾 Payment Summary</div>
+        <div class="sum-method" id="sumMethodDisplay">
+          <span class="sum-method-icon" id="sumMethodIcon">🏦</span>
+          <span class="sum-method-name" id="sumMethodName">Online Banking</span>
+        </div>
+        <div id="sumItems"></div>
+        <div style="margin-top:14px">
+          <div class="sum-row"><span>Subtotal</span><span id="sumSubtotal">RM0.00</span></div>
+          <div class="sum-row discount" id="sumDiscountRow" style="display:none"><span id="sumDiscountLabel">Promo Discount</span><span id="sumDiscountAmt">-RM0.00</span></div>
+          <div class="sum-row" id="sumTaxRow" style="display:none"><span>Tax (8%)</span><span id="sumTaxAmt">RM0.00</span></div>
+          <div class="sum-row total"><span>Total</span><span id="sumTotal">RM0.00</span></div>
+        </div>
+
+        <form method="POST" id="paymentForm" onsubmit="return false">
+          <input type="hidden" name="confirm_payment" value="1">
+          <input type="hidden" name="payment_method" id="hiddenMethod" value="Online Banking">
+          <input type="hidden" name="promo_code" id="hiddenPromo" value="">
+          <input type="hidden" name="discount_amount" id="hiddenDiscount" value="0">
+          <input type="hidden" name="final_total" id="hiddenTotal" value="0">
+          <input type="hidden" name="book_ids_json" id="hiddenBookIds" value="">
+          <input type="hidden" name="addon_items_json" id="hiddenAddonItems" value="">
+          <button type="button" class="btn-pay" id="payBtn" disabled onclick="startPayment()">🔒 Pay Now</button>
+        </form>
+        <div class="secure-note">🔒 Your payment information is secure and encrypted</div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- end checkout form -->
+
+<script>
+var promoCodes = {"GLAMP20":{"type":"percent","value":20,"label":"20% OFF"},"NEW15":{"type":"fixed","value":15,"label":"RM15 OFF"},"ADVENTURE10":{"type":"percent","value":10,"label":"10% OFF"},"SUNRISE":{"type":"free","value":0,"label":"Free Sunrise Kayaking"}};
+var memberPct = 25;
+var memberLevel = "Platinum";
+var userAppliedPromo = false;
+var activePromo = null;
+var activeDiscount = 0;
+var methodIcons = {'Online Banking':'🏦','E-Wallet':'📱'};
+
+function selectPayment(el){
+  document.querySelectorAll('.pm-option').forEach(function(o){ o.classList.remove('selected'); });
+  el.classList.add('selected');
+  var method = el.getAttribute('data-method');
+  var bankId = el.getAttribute('data-bank') || '';
+  document.getElementById('hiddenMethod').value = method;
+  var iconHtml = '';
+  var label = method;
+  if(method === 'Online Banking' && bankId){
+    var logo = 'assets/banks/'+bankId+'.' + (bankId === 'islam' ? 'jpg' : 'png');
+    label = '';
+    for(var i=0;i<gwBanks.length;i++){ if(gwBanks[i].id === bankId){ label = gwBanks[i].name; break; } }
+    iconHtml = '<img src="'+logo+'" style="height:24px;width:auto;border-radius:3px" alt="'+label+'">';
+  } else if(method === 'E-Wallet'){
+    iconHtml = '<img src="assets/tng-logo.png" style="height:24px;width:auto;border-radius:3px" alt="TnG">';
+    label = 'Touch \'n Go';
+  } else {
+    iconHtml = methodIcons[method] || '💳';
+  }
+  document.getElementById('sumMethodIcon').innerHTML = iconHtml;
+  document.getElementById('sumMethodName').textContent = label;
+}
+
+var pendingBookings = [{"Book_ID":138,"Cust_ID":1,"Service_ID":2,"Book_Date":"2026-12-10","Book_Time":"09:40","CheckIn_Date":"2026-12-30","CheckOut_Date":"2026-12-31","Book_TotalPrice":315,"Adults":2,"Children":4,"Book_SpecialReq":"","Book_Group":"G138","Book_Status":"Pending","Book_CancelDate":null,"Book_CancelReason":null,"Staff_ID":null,"payment_id":null,"Service_Name":"Standard Comfort Glamping \u2013 Camel Tent","Service_Type":"Glamping Package","Service_Price":245,"adult_charge":15,"child_charge":10}];
+
+function getCart(){
+  try { return JSON.parse(localStorage.getItem('merchang_cart')||'{}'); } catch(e){ return {}; }
+}
+function saveCart(c){
+  try { localStorage.setItem('merchang_cart', JSON.stringify(c)); } catch(e){}
+}
+
+var selectedBookings = [];
+var bookingPrices = {};
+var cartItems = {};
+
+pendingBookings.forEach(function(b){
+  selectedBookings.push(b.Book_ID);
+  bookingPrices[b.Book_ID] = parseFloat(b.Book_TotalPrice) || 0;
+});
+
+function getCartAddons(){
+  var c = getCart();
+  var items = {};
+  for(var key in c){
+    if(key.indexOf('confirmed_') !== 0){
+      items[key] = c[key];
+    }
+  }
+  return items;
+}
+
+function renderOrderItems(){
+  var container = document.getElementById('orderItems');
+  var hasBookings = selectedBookings.length > 0;
+  var addons = getCartAddons();
+  var addonKeys = Object.keys(addons);
+  var hasAddons = addonKeys.length > 0;
+
+  if(!hasBookings && !hasAddons){
+    container.innerHTML = '<div class="empty-cart"><div class="empty-cart-icon">📋</div><div>No items to pay for</div><a href="service.html" style="color:var(--green-mid);font-weight:600;font-size:14px;margin-top:12px;display:inline-block">Browse Packages →</a></div>';
+    return;
+  }
+
+  var html = '';
+
+  if(hasBookings){
+    html += '<div class="section-label">🏕 Tent Bookings</div>';
+    pendingBookings.forEach(function(b){
+      var isSel = selectedBookings.indexOf(b.Book_ID) > -1;
+      html += '<div class="order-item booking-item'+(isSel?'':' removed')+'" id="order_book_'+b.Book_ID+'">';
+      html += '<button class="oi-remove" onclick="removeBooking('+b.Book_ID+')" title="Remove from checkout">✕</button>';
+      html += '<div class="oi-icon">⛺</div>';
+      html += '<div class="oi-info">';
+      html += '<div class="oi-name">'+escHtml(b.Service_Name)+'</div>';
+      html += '<div class="oi-type">'+escHtml(b.Service_Type)+'</div>';
+      html += '<div class="oi-dates">📅 '+fmtDate(b.CheckIn_Date)+' → '+fmtDate(b.CheckOut_Date)+'</div>';
+      html += '<div class="oi-guests">👥 '+b.Adults+' Adult'+(b.Adults>1?'s':'')+(b.Children>0?' + '+b.Children+' Child'+(b.Children>1?'ren':''):'')+'</div>';
+      if(b.Book_SpecialReq && b.Book_SpecialReq.trim() !== '') html += '<div class="oi-requests" style="font-size:11px;color:var(--gold);margin-top:4px;font-weight:500">🎂 '+escHtml(b.Book_SpecialReq.replace(/\n/g,', '))+'</div>';
+      html += '</div>';
+      html += '<div class="oi-right"><div class="oi-price">RM'+parseFloat(b.Book_TotalPrice).toFixed(2)+'</div></div>';
+      html += '</div>';
+    });
+  }
+
+  if(hasAddons){
+    html += '<div class="section-label">🎯 Activities & 🍽 Food</div>';
+    addonKeys.forEach(function(key){
+      var item = addons[key];
+      var isRemoved = item._removed;
+      var icon = item.type === 'activity' ? '🎯' : (item.type === 'food' ? '🍽' : '📦');
+      var iconClass = item.type === 'activity' ? 'act' : 'food';
+      var price = item.price || 0;
+      var qty = item.qty || 1;
+      html += '<div class="order-item'+(isRemoved?' removed':'')+'" id="order_'+key+'">';
+      html += '<button class="oi-remove" onclick="removeAddon(\''+key+'\')" title="Remove">✕</button>';
+      html += '<div class="oi-icon '+iconClass+'">'+icon+'</div>';
+      html += '<div class="oi-info">';
+      html += '<div class="oi-name">'+escHtml(item.name)+'</div>';
+      if(price > 0) html += '<div class="oi-type">RM'+price.toFixed(2)+'/pax</div>';
+      else html += '<div class="oi-type">Complimentary</div>';
+      if(item.itemDate) html += '<div class="oi-type" style="font-size:11px;color:#7A7A72">📅 '+escHtml(item.itemDate)+(item.itemTime?' · '+escHtml(item.itemTime):'')+'</div>';
+      html += '<div class="oi-ctrl"><button class="oi-qty-btn" onclick="addonQty(\''+key+'\',-1)">−</button><span class="oi-qty-val">'+qty+'</span><button class="oi-qty-btn" onclick="addonQty(\''+key+'\',1)">+</button></div>';
+      html += '</div>';
+      html += '<div class="oi-right"><div class="oi-price">RM'+(price*qty).toFixed(2)+'</div></div>';
+      html += '</div>';
+    });
+  }
+
+  container.innerHTML = html;
+}
+
+function removeBooking(bookId){
+  if(!confirm('Remove this booking from checkout?')) return;
+  var idx = selectedBookings.indexOf(bookId);
+  if(idx > -1) selectedBookings.splice(idx, 1);
+  var el = document.getElementById('order_book_' + bookId);
+  if(el) el.classList.add('removed');
+  updateSummary();
+}
+
+function removeAddon(key){
+  var c = getCart();
+  if(!c[key]) return;
+  delete c[key];
+  saveCart(c);
+  var el = document.getElementById('order_' + key);
+  if(el) el.classList.add('removed');
+  renderOrderItems();
+  updateSummary();
+  if(typeof syncCartBadge === 'function') syncCartBadge();
+}
+
+function addonQty(key, dir){
+  var c = getCart();
+  if(!c[key]) return;
+  c[key].qty = Math.max(1, (c[key].qty||1)+dir);
+  saveCart(c);
+  renderOrderItems();
+  updateSummary();
+  if(typeof syncCartBadge === 'function') syncCartBadge();
+}
+
+function applyPromo(){
+  var input = document.getElementById('promoInput');
+  var code = input.value.trim().toUpperCase();
+  var msgEl = document.getElementById('promoMsg');
+  if(!code){
+    msgEl.className = 'promo-msg error';
+    msgEl.textContent = 'Please enter a promo code';
+    return;
+  }
+  if(promoCodes[code]){
+    userAppliedPromo = true;
+    var promo = promoCodes[code];
+    var disc = 0;
+    var subtotal = calcSubtotal();
+    if(promo.type === 'percent'){
+      disc = subtotal * (promo.value / 100);
+    } else if(promo.type === 'fixed'){
+      disc = promo.value;
+    }
+    activeDiscount = Math.min(disc, subtotal);
+    activePromo = code;
+    msgEl.className = 'promo-msg success';
+    msgEl.textContent = '✅ ' + promo.label + ' applied!';
+    document.getElementById('promoInputRow').style.display = 'none';
+    document.getElementById('promoApplied').style.display = 'flex';
+    document.getElementById('promoAppliedCode').textContent = code;
+    document.getElementById('promoAppliedDisc').textContent = '-RM' + activeDiscount.toFixed(2);
+    updateSummary();
+  } else {
+    msgEl.className = 'promo-msg error';
+    msgEl.textContent = '❌ Invalid promo code. Please try again.';
+  }
+}
+
+function removePromo(){
+  userAppliedPromo = false;
+  if(memberPct > 0){
+    var subtotal = calcSubtotal();
+    activeDiscount = subtotal * memberPct / 100;
+    activePromo = 'member_' + memberLevel.toLowerCase();
+  } else {
+    activeDiscount = 0;
+    activePromo = null;
+  }
+  document.getElementById('promoInput').value = '';
+  document.getElementById('promoMsg').textContent = '';
+  document.getElementById('promoInputRow').style.display = 'flex';
+  document.getElementById('promoApplied').style.display = 'none';
+  updateSummary();
+}
+
+function calcSubtotal(){
+  var subtotal = 0;
+  selectedBookings.forEach(function(id){
+    subtotal += bookingPrices[id] || 0;
+  });
+  var addons = getCartAddons();
+  for(var key in addons){
+    if(!addons[key]._removed){
+      subtotal += (addons[key].price||0) * (addons[key].qty||1);
+    }
+  }
+  return subtotal;
+}
+
+function togglePayButton(){
+  var btn = document.getElementById('payBtn');
+  var hasItems = selectedBookings.length > 0;
+  btn.disabled = !hasItems;
+}
+
+function updateSummary(){
+  var subtotal = calcSubtotal();
+  if(memberPct > 0 && activePromo && activePromo.indexOf('member_') === 0 && !userAppliedPromo){
+    activeDiscount = subtotal * memberPct / 100;
+  }
+  var discount = activeDiscount || 0;
+  var tax = subtotal * 0.08;
+  var total = subtotal - discount + tax;
+
+  var sumItems = document.getElementById('sumItems');
+  var itemsHtml = '';
+  selectedBookings.forEach(function(id){
+    var el = document.getElementById('order_book_' + id);
+    if(!el || el.classList.contains('removed')) return;
+    var nameEl = el.querySelector('.oi-name');
+    var name = nameEl ? nameEl.textContent : 'Booking #'+id;
+    itemsHtml += '<div class="sum-row"><span>⛺ '+name+'</span><span>RM'+bookingPrices[id].toFixed(2)+'</span></div>';
+  });
+
+  var addons = getCartAddons();
+  for(var key in addons){
+    if(addons[key]._removed) continue;
+    var item = addons[key];
+    var amt = (item.price||0) * (item.qty||1);
+    var label = (item.type==='activity'?'🎯':'🍽')+' '+item.name;
+    if(item.qty > 1) label += ' ×'+item.qty;
+    if(item.itemDate) label += '<br><span style="font-size:11px;color:#7A7A72">📅 '+item.itemDate+(item.itemTime?' · '+item.itemTime:'')+'</span>';
+    itemsHtml += '<div class="sum-row"><span>'+label+'</span><span>RM'+amt.toFixed(2)+'</span></div>';
+  }
+
+  sumItems.innerHTML = itemsHtml || '<div style="font-size:13px;color:var(--text-muted);padding:8px 0">No items selected</div>';
+
+  document.getElementById('sumSubtotal').textContent = 'RM' + subtotal.toFixed(2);
+
+  var discRow = document.getElementById('sumDiscountRow');
+  var discAmt = document.getElementById('sumDiscountAmt');
+  var discLabel = document.getElementById('sumDiscountLabel');
+  if(discount > 0){
+    discRow.style.display = 'flex';
+    discAmt.textContent = '-RM' + discount.toFixed(2);
+    if(activePromo && activePromo.indexOf('member_') === 0){
+      discLabel.textContent = memberLevel + ' ' + memberPct + '% Discount';
+    } else if(activePromo){
+      discLabel.textContent = 'Promo Discount (' + activePromo + ')';
+    } else {
+      discLabel.textContent = 'Discount';
+    }
+  } else {
+    discRow.style.display = 'none';
+  }
+
+  var taxRow = document.getElementById('sumTaxRow');
+  var taxAmt = document.getElementById('sumTaxAmt');
+  if(tax > 0){
+    taxRow.style.display = 'flex';
+    taxAmt.textContent = 'RM' + tax.toFixed(2);
+  } else {
+    taxRow.style.display = 'none';
+  }
+
+  document.getElementById('sumTotal').textContent = 'RM' + total.toFixed(2);
+
+  var activeAddons = [];
+  for(var key in addons){
+    if(!addons[key]._removed) activeAddons.push(addons[key]);
+  }
+
+  document.getElementById('hiddenDiscount').value = discount.toFixed(2);
+  document.getElementById('hiddenTotal').value = total.toFixed(2);
+  if(activePromo && activePromo.indexOf('member_') === 0){
+    document.getElementById('hiddenPromo').value = 'MEMBER_' + memberLevel.toUpperCase() + '_' + memberPct;
+  } else {
+    document.getElementById('hiddenPromo').value = activePromo || '';
+  }
+  document.getElementById('hiddenBookIds').value = JSON.stringify(selectedBookings);
+  document.getElementById('hiddenAddonItems').value = JSON.stringify(activeAddons);
+
+  var btn = document.getElementById('payBtn');
+  togglePayButton();
+}
+
+function escHtml(s){
+  var d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+function fmtDate(d){
+  var dt = new Date(d);
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return String(dt.getDate()).padStart(2,'0')+' '+months[dt.getMonth()]+' '+dt.getFullYear();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  renderOrderItems();
+  if(memberPct > 0){
+    var subtotal = calcSubtotal();
+    activeDiscount = subtotal * memberPct / 100;
+    activePromo = 'member_' + memberLevel.toLowerCase();
+  }
+  updateSummary();
+});
+
+/* Gateway simulation */
+var gwState = {};
+var gwBanks = [
+  {id:'maybank', name:'Maybank', logo:'assets/banks/maybank.png'},
+  {id:'cimb', name:'CIMB Clicks', logo:'assets/banks/cimb.png'},
+  {id:'public', name:'Public Bank', logo:'assets/banks/public.png'},
+  {id:'rhb', name:'RHB', logo:'assets/banks/rhb.png'},
+  {id:'islam', name:'Bank Islam', logo:'assets/banks/islam.jpg'}
+];
+
+function startPayment(){
+  var method = document.getElementById('hiddenMethod').value;
+  var total = parseFloat(document.getElementById('hiddenTotal').value) || 0;
+  if(total <= 0) return;
+  if(method === 'Online Banking'){
+    var bankEl = document.querySelector('.pm-option.selected');
+    var bankId = bankEl ? bankEl.getAttribute('data-bank') || '' : '';
+    if(!bankId) return;
+    openFPX(total, bankId);
+  } else if(method === 'E-Wallet') openTnG(total);
+}
+
+function openFPX(total, bankId){
+  gwState = {total:total, method:'Online Banking', bank:bankId, step:'policy'};
+  fpxShowPolicy();
+}
+
+function fpxShowPolicy(){
+  gwState.step = 'policy';
+  var bankName = '';
+  for(var i=0;i<gwBanks.length;i++){ if(gwBanks[i].id === gwState.bank){ bankName = gwBanks[i].name; break; } }
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="text-align:center;margin-bottom:10px;font-size:11px;color:#7A7A72;text-transform:uppercase;letter-spacing:0.06em">📋 Booking Policy</div>'+
+    '<div class="gw-sub" style="margin-bottom:14px">Read and agree to continue</div>'+
+    '<div style="text-align:center;margin-bottom:10px;font-size:12px;color:#1A1A18">Selected Bank: <strong>'+bankName+'</strong></div>'+
+    '<div style="background:#F5F3EF;border-radius:12px;padding:14px;max-height:150px;overflow-y:auto;font-size:12px;color:#3A3A38;line-height:1.7;margin-bottom:14px;border:1px solid #E8E4DC">'+
+    '<strong>Cancellation:</strong> Free cancellation up to 7 days before check-in. Within 7 days charges may apply.<br><br>'+
+    '<strong>Check-in:</strong> 2:00 PM &nbsp; <strong>Check-out:</strong> 12:00 PM<br><br>'+
+    '<strong>Rules:</strong> Strictly Halal. No pets. Smoking in designated areas only.<br><br>'+
+    '<strong>Tax:</strong> 8% SST applies to all bookings.</div>'+
+    '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px;color:#3A3A38;margin-bottom:16px;padding:8px 10px;border-radius:8px;background:#f9f8f6">'+
+    '<input type="checkbox" id="fpxAgreePolicy" onchange="fpxPolicyNext()" style="margin-top:2px;width:15px;height:15px;accent-color:#1B4332;flex-shrink:0">'+
+    '<span>I have read and agree to the <strong>Terms & Conditions</strong> and <strong>Cancellation Policy</strong></span></label>'+
+    '<button class="gw-btn gw-btn-primary" id="fpxPolicyBtn" onclick="fpxShowLoadingToLogin()" disabled style="opacity:0.4">Continue →</button>'+
+    '<button class="gw-btn gw-btn-outline" style="margin-top:8px" onclick="closeGateway()">Cancel</button>';
+  document.getElementById('gwOverlay').classList.add('open');
+}
+
+function fpxPolicyNext(){
+  var cb = document.getElementById('fpxAgreePolicy');
+  var btn = document.getElementById('fpxPolicyBtn');
+  if(cb && btn){
+    btn.disabled = !cb.checked;
+    btn.style.opacity = cb.checked ? '1' : '0.4';
+  }
+}
+
+function fpxShowLoadingToLogin(){
+  gwState.step = 'loading';
+  var bankName = '', bankId = gwState.bank || '';
+  for(var i=0;i<gwBanks.length;i++){ if(gwBanks[i].id === bankId){ bankName = gwBanks[i].name; break; } }
+  var loadColor = bankId === 'cimb' ? '#C8102E' : bankId === 'public' ? '#ED1C24' : bankId === 'rhb' ? '#0050B3' : bankId === 'islam' ? '#7B1D2A' : '#FC0';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="text-align:center;padding:60px 24px 40px">'+
+    '<div style="width:48px;height:48px;margin:0 auto 16px;border:4px solid #f0f0f0;border-top-color:'+loadColor+';border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:15px;font-weight:600;color:#000;margin-bottom:4px;font-family:\'Lato\',sans-serif">Redirecting to '+bankName+'</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif">Please wait while we redirect you to the secure payment page</div></div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u', 'gw-white');
+  setTimeout(function(){
+    if(bankId === 'maybank') fpxShowLogin();
+     else if(bankId === 'cimb') fpxShowCIMBLogin();
+     else if(bankId === 'public') fpxShowPublicBankLogin();
+     else if(bankId === 'rhb') fpxShowRHBLogin();
+     else if(bankId === 'islam') fpxShowIslamLogin();
+     else fpxShowLogin();
+  }, 1800);
+}
+
+function fpxShowCIMBLogin(){
+  if(document.getElementById('fpxAgreePolicy') && !document.getElementById('fpxAgreePolicy').checked) return;
+  gwState.step = 'login';
+  var logoSrc = 'assets/banks/cimb.png';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* CIMB Clicks — clean white bg, red top header */
+    '<div style="background:#fff;border-radius:16px 16px 0 0;margin:-32px -32px 0;overflow:hidden">'+
+    /* Red header strip */
+    '<div style="background:#C8102E;padding:14px 24px;display:flex;align-items:center;gap:10px">'+
+    '<img src="'+logoSrc+'" style="height:22px;width:auto" alt="CIMB" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:14px;font-weight:700;font-family:\'Lato\',sans-serif">CIMB Clicks</span>'+
+    '<span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.7);font-family:\'Lato\',sans-serif">🔒 Secure</span></div>'+
+    /* Content area */
+    '<div style="padding:24px 28px 16px">'+
+    '<div style="font-size:16px;font-weight:700;color:#000;margin-bottom:2px;font-family:\'Lato\',sans-serif">Log in to CIMB Clicks</div>'+
+    '<div style="font-size:12px;color:#888;margin-bottom:20px;font-family:\'Lato\',sans-serif">Enter your credentials to authorise payment</div>'+
+    /* Amount */
+    '<div style="background:#fafafa;border:1px solid #eee;border-radius:8px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">'+
+    '<span style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif">Payment Amount</span>'+
+    '<span style="font-weight:900;font-size:18px;color:#C8102E;font-family:\'Lato\',sans-serif">RM'+gwState.total.toFixed(2)+'</span></div>'+
+    /* Login form */
+    '<div style="margin-bottom:14px">'+
+    '<label style="font-size:13px;font-weight:600;color:#333;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif">User ID</label>'+
+    '<input type="text" id="cimbUser" placeholder="Enter User ID" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;transition:all 0.2s" onfocus="this.style.borderColor=\'#C8102E\'" onblur="this.style.borderColor=\'#ddd\'">'+
+    '</div>'+
+    '<div style="margin-bottom:20px">'+
+    '<label style="font-size:13px;font-weight:600;color:#333;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif">Password</label>'+
+    '<input type="password" id="cimbPass" placeholder="Enter password" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;transition:all 0.2s" onfocus="this.style.borderColor=\'#C8102E\'" onblur="this.style.borderColor=\'#ddd\'">'+
+    '</div>'+
+    '<button style="background:#C8102E;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;padding:14px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'#A00D24\'" onmouseout="this.style.background=\'#C8102E\'" onclick="cimbLogin()">Login</button>'+
+    '</div></div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u', 'gw-white');
+}
+
+function cimbLogin(){
+  var user = document.getElementById('cimbUser');
+  var pass = document.getElementById('cimbPass');
+  if(!user || !user.value.trim()){ user.style.borderColor='#E53E3E'; return; }
+  if(!pass || !pass.value.trim()){ pass.style.borderColor='#E53E3E'; return; }
+  gwState.step = 'approval';
+  var logoSrc = 'assets/banks/cimb.png';
+  var d = new Date();
+  var dateStr = String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  var ref = 'CIMB'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.'+Math.floor(1000+Math.random()*9000);
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* Header */
+    '<div style="background:#C8102E;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:14px 20px;display:flex;align-items:center;gap:10px">'+
+    '<img src="'+logoSrc+'" style="height:24px;width:auto" alt="CIMB" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:15px;font-weight:700;font-family:\'Lato\',sans-serif">CIMB Clicks</span>'+
+    '<span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.7);font-family:\'Lato\',sans-serif">🔒 Secure</span></div>'+
+    /* Approval card */
+    '<div style="padding:20px 20px 8px">'+
+    '<div style="text-align:center;margin-bottom:16px">'+
+    '<img src="'+logoSrc+'" style="height:32px;width:auto;margin:0 auto 10px;display:block" alt="CIMB">'+
+    '<div style="font-size:18px;font-weight:700;color:#000;font-family:\'Lato\',sans-serif">Payment Approval</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif;margin-top:2px">Review and confirm your payment</div></div>'+
+    /* Detail card */
+    '<div style="background:#fafafa;border:1px solid #eee;border-radius:14px;padding:18px;margin-bottom:16px">'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Merchant</span><span style="font-weight:600;color:#000">Merchang Glamping Park</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Amount</span><span style="font-weight:900;font-size:20px;color:#C8102E">RM'+gwState.total.toFixed(2)+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Reference</span><span style="font-weight:600;color:#000;font-family:monospace;font-size:12px">'+ref+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Date</span><span style="font-weight:600;color:#000">'+dateStr+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Time</span><span style="font-weight:600;color:#000">'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+'</span></div></div>'+
+    /* Buttons */
+    '<button style="background:#C8102E;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;padding:16px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;transition:background 0.2s;box-shadow:0 4px 12px rgba(200,16,46,0.3)" onmouseover="this.style.background=\'#A00D24\'" onmouseout="this.style.background=\'#C8102E\'" onclick="cimbProcessPayment()">✅ Approve Payment</button>'+
+    '<button style="background:transparent;color:#C8102E;border:1.5px solid #C8102E;border-radius:10px;font-size:14px;font-weight:600;padding:14px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;margin-top:10px" onclick="closeGateway()">Cancel</button>'+
+    '</div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u', 'gw-white');
+}
+
+function cimbProcessPayment(){
+  if(!gwState.bank){ return; }
+  gwState.step = 'processing';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="text-align:center;padding:60px 24px 40px">'+
+    '<div style="width:48px;height:48px;margin:0 auto 14px;border:4px solid #f0f0f0;border-top-color:#C8102E;border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:16px;font-weight:600;color:#000;margin-bottom:4px;font-family:\'Lato\',sans-serif">Processing Payment</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif">Please wait while we process your payment</div></div>';
+  setTimeout(function(){
+    var tid = 'CIMB'+Date.now().toString(36).toUpperCase();
+    gwState.tid = tid;
+    gwState.step = 'done';
+    cimbShowSuccess(tid);
+  }, 2000);
+}
+
+function cimbShowSuccess(tid){
+  var d = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var dateStr = String(d.getDate()).padStart(2,'0')+' '+months[d.getMonth()]+' '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="background:#C8102E;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:14px 20px;display:flex;align-items:center;gap:10px">'+
+    '<img src="assets/banks/cimb.png" style="height:22px;width:auto" alt="CIMB" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:14px;font-weight:700;font-family:\'Lato\',sans-serif">CIMB Clicks</span>'+
+    '<span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.6);font-family:\'Lato\',sans-serif">'+dateStr+'</span></div>'+
+    '<div style="text-align:center;padding:28px 20px 16px">'+
+    '<div style="width:64px;height:64px;border-radius:50%;background:#0B8A6F;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;color:#fff">✓</div>'+
+    '<div style="font-size:20px;font-weight:800;color:#000;font-family:\'Lato\',sans-serif">Payment Successful</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif;margin-top:2px">CIMB Clicks</div></div>'+
+    '<div style="background:#f9f9f9;border-radius:12px;padding:16px;margin:0 20px 16px">'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Reference</span><span style="font-weight:600;color:#000;font-family:monospace;font-size:11px">'+tid+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #eee;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Amount Paid</span><span style="font-weight:900;font-size:18px;color:#C8102E">RM'+gwState.total.toFixed(2)+'</span></div></div>'+
+    '<button style="background:#C8102E;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;padding:16px;cursor:pointer;width:calc(100% - 40px);margin:0 20px 16px;font-family:\'Lato\',sans-serif;box-shadow:0 4px 12px rgba(200,16,46,0.3)" onmouseover="this.style.background=\'#A00D24\'" onmouseout="this.style.background=\'#C8102E\'" onclick="closeGateway();processPaymentNow()">✅ Done</button>';
+}
+
+function fpxShowPublicBankLogin(){
+  if(document.getElementById('fpxAgreePolicy') && !document.getElementById('fpxAgreePolicy').checked) return;
+  gwState.step = 'login';
+  var logoSrc = 'assets/banks/public.png';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* Public Bank — clean white bg, red top header */
+    '<div style="background:#fff;border-radius:16px 16px 0 0;margin:-32px -32px 0;overflow:hidden">'+
+    /* Red header strip */
+    '<div style="background:#ED1C24;padding:14px 24px;display:flex;align-items:center;gap:10px">'+
+    '<img src="'+logoSrc+'" style="height:22px;width:auto" alt="Public Bank" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:14px;font-weight:700;font-family:\'Lato\',sans-serif">Public Bank</span>'+
+    '<span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.7);font-family:\'Lato\',sans-serif">🔒 Secure</span></div>'+
+    /* Content area */
+    '<div style="padding:24px 28px 16px">'+
+    '<div style="font-size:16px;font-weight:700;color:#000;margin-bottom:2px;font-family:\'Lato\',sans-serif">Log in to Public Bank</div>'+
+    '<div style="font-size:12px;color:#888;margin-bottom:20px;font-family:\'Lato\',sans-serif">Enter your credentials to authorise payment</div>'+
+    /* Amount */
+    '<div style="background:#fafafa;border:1px solid #eee;border-radius:8px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">'+
+    '<span style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif">Payment Amount</span>'+
+    '<span style="font-weight:900;font-size:18px;color:#ED1C24;font-family:\'Lato\',sans-serif">RM'+gwState.total.toFixed(2)+'</span></div>'+
+    /* Login form */
+    '<div style="margin-bottom:14px">'+
+    '<label style="font-size:13px;font-weight:600;color:#333;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif">User ID</label>'+
+    '<input type="text" id="pubUser" placeholder="Enter User ID" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;transition:all 0.2s" onfocus="this.style.borderColor=\'#ED1C24\'" onblur="this.style.borderColor=\'#ddd\'">'+
+    '</div>'+
+    '<div style="margin-bottom:20px">'+
+    '<label style="font-size:13px;font-weight:600;color:#333;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif">PIN</label>'+
+    '<input type="password" id="pubPin" placeholder="Enter your PIN" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;transition:all 0.2s" onfocus="this.style.borderColor=\'#ED1C24\'" onblur="this.style.borderColor=\'#ddd\'">'+
+    '</div>'+
+    '<button style="background:#ED1C24;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;padding:14px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'#C4161E\'" onmouseout="this.style.background=\'#ED1C24\'" onclick="publicBankLogin()">Login</button>'+
+    '</div></div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u', 'gw-white');
+}
+
+function publicBankLogin(){
+  var user = document.getElementById('pubUser');
+  var pin = document.getElementById('pubPin');
+  if(!user || !user.value.trim()){ user.style.borderColor='#E53E3E'; return; }
+  if(!pin || !pin.value.trim()){ pin.style.borderColor='#E53E3E'; return; }
+  gwState.step = 'approval';
+  var logoSrc = 'assets/banks/public.png';
+  var d = new Date();
+  var dateStr = String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  var timeStr = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+  var ref = 'PBB'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.'+Math.floor(1000+Math.random()*9000);
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* Header */
+    '<div style="background:#ED1C24;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:14px 20px;display:flex;align-items:center;gap:10px">'+
+    '<img src="'+logoSrc+'" style="height:24px;width:auto" alt="Public Bank" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:15px;font-weight:700;font-family:\'Lato\',sans-serif">Public Bank</span>'+
+    '<span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.7);font-family:\'Lato\',sans-serif">🔒 Secure</span></div>'+
+    /* Approval card */
+    '<div style="padding:20px 20px 8px">'+
+    '<div style="text-align:center;margin-bottom:16px">'+
+    '<img src="'+logoSrc+'" style="height:36px;width:auto;margin:0 auto 10px;display:block" alt="Public Bank">'+
+    '<div style="font-size:18px;font-weight:700;color:#000;font-family:\'Lato\',sans-serif">Payment Approval</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif;margin-top:2px">Review and confirm your payment</div></div>'+
+    /* Detail card */
+    '<div style="background:#fafafa;border:1px solid #eee;border-radius:14px;padding:18px;margin-bottom:16px">'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Merchant</span><span style="font-weight:600;color:#000">Merchang Glamping Park</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Amount</span><span style="font-weight:900;font-size:20px;color:#ED1C24">RM'+gwState.total.toFixed(2)+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Reference</span><span style="font-weight:600;color:#000;font-family:monospace;font-size:12px">'+ref+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Date</span><span style="font-weight:600;color:#000">'+dateStr+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:14px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Time</span><span style="font-weight:600;color:#000">'+timeStr+'</span></div></div>'+
+    /* Buttons */
+    '<button style="background:#ED1C24;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;padding:16px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;transition:background 0.2s;box-shadow:0 4px 12px rgba(237,28,36,0.3)" onmouseover="this.style.background=\'#C4161E\'" onmouseout="this.style.background=\'#ED1C24\'" onclick="publicBankProcessPayment()">✅ Approve Payment</button>'+
+    '<button style="background:transparent;color:#ED1C24;border:1.5px solid #ED1C24;border-radius:10px;font-size:14px;font-weight:600;padding:14px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;margin-top:10px" onclick="closeGateway()">Cancel</button>'+
+    '</div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u', 'gw-white');
+}
+
+function publicBankProcessPayment(){
+  if(!gwState.bank){ return; }
+  gwState.step = 'processing';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="text-align:center;padding:60px 24px 40px">'+
+    '<div style="width:48px;height:48px;margin:0 auto 14px;border:4px solid #f0f0f0;border-top-color:#ED1C24;border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:16px;font-weight:600;color:#000;margin-bottom:4px;font-family:\'Lato\',sans-serif">Processing Payment</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif">Please wait while we process your payment</div></div>';
+  setTimeout(function(){
+    var tid = 'PBB'+Date.now().toString(36).toUpperCase();
+    gwState.tid = tid;
+    gwState.step = 'done';
+    publicBankShowSuccess(tid);
+  }, 2000);
+}
+
+function publicBankShowSuccess(tid){
+  var d = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var dateStr = String(d.getDate()).padStart(2,'0')+' '+months[d.getMonth()]+' '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="background:#ED1C24;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:14px 20px;display:flex;align-items:center;gap:10px">'+
+    '<img src="assets/banks/public.png" style="height:22px;width:auto" alt="Public Bank" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:14px;font-weight:700;font-family:\'Lato\',sans-serif">Public Bank</span>'+
+    '<span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.6);font-family:\'Lato\',sans-serif">'+dateStr+'</span></div>'+
+    '<div style="text-align:center;padding:28px 20px 16px">'+
+    '<div style="width:64px;height:64px;border-radius:50%;background:#0B8A6F;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;color:#fff">✓</div>'+
+    '<div style="font-size:20px;font-weight:800;color:#000;font-family:\'Lato\',sans-serif">Payment Successful</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif;margin-top:2px">Public Bank Berhad</div></div>'+
+    '<div style="background:#f9f9f9;border-radius:12px;padding:16px;margin:0 20px 16px">'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Reference</span><span style="font-weight:600;color:#000;font-family:monospace;font-size:11px">'+tid+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #eee;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Amount Paid</span><span style="font-weight:900;font-size:18px;color:#ED1C24">RM'+gwState.total.toFixed(2)+'</span></div></div>'+
+    '<button style="background:#ED1C24;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;padding:16px;cursor:pointer;width:calc(100% - 40px);margin:0 20px 16px;font-family:\'Lato\',sans-serif;box-shadow:0 4px 12px rgba(237,28,36,0.3)" onmouseover="this.style.background=\'#C4161E\'" onmouseout="this.style.background=\'#ED1C24\'" onclick="closeGateway();processPaymentNow()">✅ Done</button>';
+}
+
+function fpxShowRHBLogin(){
+  if(document.getElementById('fpxAgreePolicy') && !document.getElementById('fpxAgreePolicy').checked) return;
+  gwState.step = 'login';
+  var rhbLogoSrc = 'assets/banks/rhb.png';
+  var d = new Date();
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var hh = d.getHours(), ampm = hh >= 12 ? 'PM' : 'AM';
+  var h12 = hh % 12 || 12;
+  var timeStr = h12+':'+String(d.getMinutes()).padStart(2,'0')+' '+ampm+', '+days[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+' '+months[d.getMonth()]+' '+d.getFullYear();
+  var orderNo = 'MG-' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '-' + Math.floor(1000+Math.random()*9000);
+  var fpxTid = 'FPX' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + String(d.getSeconds()).padStart(2,'0');
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* Top bar: RHB logo left, FPX logo right */
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin:-32px -32px 0;padding:16px 24px;background:#fff;border-bottom:1px solid #eee">'+
+    '<img src="'+rhbLogoSrc+'" style="height:32px;width:auto" alt="RHB" onerror="this.style.display=\'none\'">'+
+    '<span style="font-size:14px;font-weight:800;color:#0050B3;font-family:\'Lato\',sans-serif;letter-spacing:0.1em">FPX</span></div>'+
+    /* Card wrapper */
+    '<div style="padding:20px 8px 8px">'+
+    '<div style="background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:24px;border:1px solid #f0f0f0">'+
+    /* Title */
+    '<div style="font-size:18px;font-weight:700;color:#1A1A18;font-family:\'Lato\',sans-serif;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #f0f0f0">Payment Details</div>'+
+    /* Fields */
+    '<div style="display:grid;gap:14px">'+
+    '<div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.06em;font-family:\'Lato\',sans-serif;margin-bottom:2px">Merchant Name</div>'+
+    '<div style="font-size:15px;font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">Merchang Glamping Park</div></div>'+
+    '<div style="height:1px;background:#f0f0f0;margin:2px 0"></div>'+
+    '<div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.06em;font-family:\'Lato\',sans-serif;margin-bottom:2px">Order Number</div>'+
+    '<div style="font-size:15px;font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">'+orderNo+'</div></div>'+
+    '<div style="height:1px;background:#f0f0f0;margin:2px 0"></div>'+
+    '<div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.06em;font-family:\'Lato\',sans-serif;margin-bottom:2px">FPX Transaction ID</div>'+
+    '<div style="font-size:14px;font-weight:600;color:#1A1A18;font-family:monospace">'+fpxTid+'</div></div>'+
+    '<div style="height:1px;background:#f0f0f0;margin:2px 0"></div>'+
+    '<div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.06em;font-family:\'Lato\',sans-serif;margin-bottom:2px">Payment Type</div>'+
+    '<div style="font-size:15px;font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">Immediate</div></div>'+
+    '<div style="height:1px;background:#f0f0f0;margin:2px 0"></div>'+
+    '<div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.06em;font-family:\'Lato\',sans-serif;margin-bottom:2px">Security Name</div>'+
+    '<div style="font-size:15px;font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">RHB Secure Payment</div></div>'+
+    '<div style="height:1px;background:#f0f0f0;margin:2px 0"></div>'+
+    '<div><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.06em;font-family:\'Lato\',sans-serif;margin-bottom:2px">Date & Time</div>'+
+    '<div style="font-size:14px;font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">'+timeStr+'</div></div>'+
+    '<div style="height:1px;background:#f0f0f0;margin:2px 0"></div>'+
+    '<div style="background:#f8f9fb;border-radius:10px;padding:14px 16px;margin:4px 0 0"><div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.06em;font-family:\'Lato\',sans-serif;margin-bottom:4px">Payment Amount (MYR)</div>'+
+    '<div style="font-size:24px;font-weight:900;color:#1A1A18;font-family:\'Lato\',sans-serif">RM '+gwState.total.toFixed(2)+'</div></div></div></div></div>'+
+    /* Buttons */
+    '<div style="display:flex;gap:10px;padding:16px 8px 4px">'+
+    '<button style="flex:1;background:#f0f0f0;color:#666;border:none;border-radius:8px;font-size:14px;font-weight:700;padding:14px;cursor:pointer;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'#e0e0e0\'" onmouseout="this.style.background=\'#f0f0f0\'" onclick="closeGateway()">CANCEL</button>'+
+    '<button style="flex:1;background:#0050B3;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;padding:14px;cursor:pointer;font-family:\'Lato\',sans-serif;transition:background 0.2s;box-shadow:0 4px 12px rgba(0,80,179,0.3)" onmouseover="this.style.background=\'#003D8B\'" onmouseout="this.style.background=\'#0050B3\'" onclick="rhbSubmit()">SUBMIT</button></div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u', 'gw-white');
+}
+
+function rhbSubmit(){
+  if(!gwState.bank){ return; }
+  gwState.step = 'processing';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="text-align:center;padding:60px 24px 40px">'+
+    '<div style="width:48px;height:48px;margin:0 auto 14px;border:4px solid #f0f0f0;border-top-color:#0050B3;border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:16px;font-weight:600;color:#000;margin-bottom:4px;font-family:\'Lato\',sans-serif">Processing Payment</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif">Please wait while we process your payment</div></div>';
+  setTimeout(function(){
+    var tid = 'RHB'+Date.now().toString(36).toUpperCase();
+    gwState.tid = tid;
+    gwState.step = 'done';
+    rhbShowSuccess(tid);
+  }, 2000);
+}
+
+function rhbShowSuccess(tid){
+  var d = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var dateStr = String(d.getDate()).padStart(2,'0')+' '+months[d.getMonth()]+' '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin:-32px -32px 0;padding:16px 24px;background:#fff;border-bottom:1px solid #eee">'+
+    '<img src="assets/banks/rhb.png" style="height:28px;width:auto" alt="RHB" onerror="this.style.display=\'none\'">'+
+    '<span style="font-size:13px;font-weight:800;color:#0050B3;font-family:\'Lato\',sans-serif;letter-spacing:0.1em">FPX</span></div>'+
+    '<div style="text-align:center;padding:28px 20px 16px">'+
+    '<div style="width:64px;height:64px;border-radius:50%;background:#0B8A6F;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;color:#fff">✓</div>'+
+    '<div style="font-size:20px;font-weight:800;color:#000;font-family:\'Lato\',sans-serif">Payment Successful</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif;margin-top:2px">RHB Bank Berhad</div></div>'+
+    '<div style="background:#f9f9f9;border-radius:12px;padding:16px;margin:0 20px 16px">'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Reference</span><span style="font-weight:600;color:#000;font-family:monospace;font-size:11px">'+tid+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #eee;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Amount Paid</span><span style="font-weight:900;font-size:18px;color:#0050B3">RM'+gwState.total.toFixed(2)+'</span></div></div>'+
+    '<button style="background:#0050B3;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;padding:14px;cursor:pointer;width:calc(100% - 40px);margin:0 20px 16px;font-family:\'Lato\',sans-serif;box-shadow:0 4px 12px rgba(0,80,179,0.3)" onmouseover="this.style.background=\'#003D8B\'" onmouseout="this.style.background=\'#0050B3\'" onclick="closeGateway();processPaymentNow()">DONE</button>';
+}
+
+function fpxShowIslamLogin(){
+  if(document.getElementById('fpxAgreePolicy') && !document.getElementById('fpxAgreePolicy').checked) return;
+  gwState.step = 'login';
+  var logoSrc = 'assets/banks/islam.jpg';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* Dark maroon full background */
+    '<div style="background:#7B1D2A;border-radius:16px;margin:-32px -32px 0;padding:24px 24px 20px;min-height:380px">'+
+    /* Top bar: logo left, Step indicator right */
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">'+
+    '<img src="'+logoSrc+'" style="height:28px;width:auto" alt="Bank Islam" onerror="this.style.display=\'none\'">'+
+    '<span style="background:rgba(255,255,255,0.12);color:#fff;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;font-family:\'Lato\',sans-serif;letter-spacing:0.03em">Step 2 of 4</span></div>'+
+    /* Welcome message */
+    '<div style="color:#fff;font-size:20px;font-weight:700;font-family:\'Lato\',sans-serif;margin-bottom:2px">Welcome to Bank Islam</div>'+
+    '<div style="color:#fff;font-size:20px;font-weight:700;font-family:\'Lato\',sans-serif;margin-bottom:2px">Internet Banking</div>'+
+    '<div style="color:rgba(255,255,255,0.7);font-size:13px;font-family:\'Lato\',sans-serif;margin-top:8px;margin-bottom:18px;font-style:italic">Peace be upon you</div>'+
+    /* Login panel (lighter card) */
+    '<div style="background:rgba(255,255,255,0.12);border-radius:14px;padding:20px;backdrop-filter:blur(4px)">'+
+    '<div style="margin-bottom:14px">'+
+    '<label style="color:rgba(255,255,255,0.85);font-size:12px;font-weight:600;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif;letter-spacing:0.04em">PRIVATE WORD</label>'+
+    '<input type="text" id="islamWord" placeholder="Enter Private Word" style="width:100%;padding:13px 16px;border:none;border-radius:8px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;color:#333;transition:box-shadow 0.2s" onfocus="this.style.boxShadow=\'0 0 0 2px #C9922A\'" onblur="this.style.boxShadow=\'none\'">'+
+    '</div>'+
+    '<div style="margin-bottom:20px">'+
+    '<label style="color:rgba(255,255,255,0.85);font-size:12px;font-weight:600;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif;letter-spacing:0.04em">PASSWORD</label>'+
+    '<input type="password" id="islamPass" placeholder="Enter Password" style="width:100%;padding:13px 16px;border:none;border-radius:8px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;color:#333;transition:box-shadow 0.2s" onfocus="this.style.boxShadow=\'0 0 0 2px #C9922A\'" onblur="this.style.boxShadow=\'none\'">'+
+    '</div>'+
+    /* Buttons row */
+    '<div style="display:flex;gap:10px">'+
+    '<button style="flex:1;background:#fff;color:#7B1D2A;border:none;border-radius:8px;font-size:14px;font-weight:700;padding:13px;cursor:pointer;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'#f5f0f0\'" onmouseout="this.style.background=\'#fff\'" onclick="islamLogin()">Login</button>'+
+    '<button style="flex:1;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;padding:13px;cursor:pointer;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'rgba(255,255,255,0.25)\'" onmouseout="this.style.background=\'rgba(255,255,255,0.15)\'" onclick="fpxShowPolicy()">Back</button>'+
+    '<button style="flex:0;background:transparent;color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.25);border-radius:8px;font-size:13px;font-weight:600;padding:13px 16px;cursor:pointer;font-family:\'Lato\',sans-serif;transition:all 0.2s" onmouseover="this.style.borderColor=\'rgba(255,255,255,0.5)\';this.style.color=\'#fff\'" onmouseout="this.style.borderColor=\'rgba(255,255,255,0.25)\';this.style.color=\'rgba(255,255,255,0.6)\'" onclick="closeGateway()">Cancel</button>'+
+    '</div></div></div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u');
+}
+
+function islamLogin(){
+  var word = document.getElementById('islamWord');
+  var pass = document.getElementById('islamPass');
+  if(!word || !word.value.trim()){ word.style.outline='2px solid #E53E3E'; word.style.outlineOffset='-2px'; return; }
+  if(!pass || !pass.value.trim()){ pass.style.outline='2px solid #E53E3E'; pass.style.outlineOffset='-2px'; return; }
+  gwState.step = 'processing';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="background:#7B1D2A;border-radius:16px;margin:-32px -32px 0;padding:60px 24px 50px;text-align:center">'+
+    '<div style="width:48px;height:48px;margin:0 auto 14px;border:4px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;font-family:\'Lato\',sans-serif">Processing Payment</div>'+
+    '<div style="font-size:12px;color:rgba(255,255,255,0.6);font-family:\'Lato\',sans-serif">Please wait while we process your payment</div></div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u');
+  setTimeout(function(){
+    var tid = 'BIMB'+Date.now().toString(36).toUpperCase();
+    gwState.tid = tid;
+    gwState.step = 'done';
+    islamShowSuccess(tid);
+  }, 2000);
+}
+
+function islamShowSuccess(tid){
+  var d = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var dateStr = String(d.getDate()).padStart(2,'0')+' '+months[d.getMonth()]+' '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="background:#7B1D2A;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:24px 24px 20px;text-align:center">'+
+    '<div style="width:64px;height:64px;border-radius:50%;background:#0B8A6F;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;color:#fff">✓</div>'+
+    '<div style="font-size:20px;font-weight:800;color:#fff;font-family:\'Lato\',sans-serif">Payment Successful</div>'+
+    '<div style="font-size:12px;color:rgba(255,255,255,0.7);font-family:\'Lato\',sans-serif;margin-top:2px">Bank Islam Malaysia Berhad</div></div>'+
+    '<div style="background:#f9f9f9;border-radius:12px;padding:16px;margin:16px 20px">'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Reference</span><span style="font-weight:600;color:#000;font-family:monospace;font-size:11px">'+tid+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #eee;font-size:13px;font-family:\'Lato\',sans-serif">'+
+    '<span style="color:#888">Amount Paid</span><span style="font-weight:900;font-size:18px;color:#7B1D2A">RM'+gwState.total.toFixed(2)+'</span></div></div>'+
+    '<button style="background:#7B1D2A;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;padding:14px;cursor:pointer;width:calc(100% - 40px);margin:0 20px 16px;font-family:\'Lato\',sans-serif" onmouseover="this.style.background=\'#5E1520\'" onmouseout="this.style.background=\'#7B1D2A\'" onclick="closeGateway();processPaymentNow()">DONE</button>';
+}
+
+function fpxShowLogin(){
+  if(document.getElementById('fpxAgreePolicy') && !document.getElementById('fpxAgreePolicy').checked) return;
+  gwState.step = 'login';
+  var bankName = '';
+  for(var i=0;i<gwBanks.length;i++){ if(gwBanks[i].id === gwState.bank){ bankName = gwBanks[i].name; break; } }
+  var m2uLogo = 'assets/banks/m2u_logo.png';
+  var imgSeed = Math.floor(Math.random() * 1000);
+  var securityImgs = ['🏔️','🌅','🌴','🌸','🐅','🦋','🌈','⛵','🏖️','🌺'];
+  var securityPhrases = ['Seaside Sunset', 'Mountain Escape', 'Tropical Paradise', 'Garden Bliss', 'Wild Spirit', 'Butterfly Meadow', 'Rainbow Valley', 'Ocean Cruise', 'Island Breeze', 'Lotus Garden'];
+  var idx = Math.floor(Math.random() * securityImgs.length);
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* Black header bar — real M2U style */
+    '<div style="background:#000;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:16px 28px;display:flex;align-items:center;gap:12px">'+
+    '<img src="'+m2uLogo+'" style="height:36px;width:auto" alt="Maybank2u" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:15px;font-weight:700;font-family:\'Lato\',sans-serif;letter-spacing:-0.02em">maybank2u.com</span>'+
+    '<span style="margin-left:auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);padding:4px 14px;border-radius:20px;font-size:11px;color:rgba(255,255,255,0.8);font-family:\'Lato\',sans-serif">🔒 Secure</span></div>'+
+    /* Amount bar */
+    '<div style="background:#f5f5f5;padding:10px 28px;margin:0 -32px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#333;font-family:\'Lato\',sans-serif">'+
+    '<span>Payment Amount</span><span style="font-weight:900;font-size:20px;color:#000">RM'+gwState.total.toFixed(2)+'</span></div>'+
+    /* Two-column body */
+    '<div style="display:flex;gap:24px;padding:24px 0 8px">'+
+    /* Left column — login form */
+    '<div style="flex:1;min-width:0">'+
+    /* Username step */
+    '<div id="fpxLoginStepUser">'+
+    '<div style="font-size:16px;font-weight:700;color:#000;margin-bottom:2px;font-family:\'Lato\',sans-serif">Enter your Username</div>'+
+    '<div style="font-size:12px;color:#666;margin-bottom:16px;font-family:\'Lato\',sans-serif">Login to Maybank2u to complete payment</div>'+
+    '<div style="margin-bottom:14px">'+
+    '<label style="font-size:13px;font-weight:700;color:#000;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif">Username</label>'+
+    '<input type="text" id="gwUser" placeholder="Enter username" style="width:100%;padding:12px 14px;border:1px solid #ccc;border-radius:6px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;transition:border-color 0.2s" onfocus="this.style.borderColor=\'#FC0\'" onblur="this.style.borderColor=\'#ccc\'">'+
+    '</div>'+
+    '<button style="background:#FC0;color:#000;border:none;border-radius:6px;font-size:15px;font-weight:700;padding:12px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'#FFC000\'" onmouseout="this.style.background=\'#FC0\'" onclick="fpxStepPassword()">Next →</button>'+
+    '</div>'+
+    /* Password step (hidden initially) */
+    '<div id="fpxLoginStepPass" style="display:none">'+
+    '<div style="background:#f9f9f9;border:1px solid #e8e8e8;border-radius:10px;padding:16px;text-align:center;margin-bottom:16px">'+
+    '<div style="font-size:40px;margin-bottom:4px">'+securityImgs[idx]+'</div>'+
+    '<div style="color:#000;font-size:14px;font-weight:600;font-family:\'Lato\',sans-serif">'+securityPhrases[idx]+'</div>'+
+    '<div style="color:#888;font-size:11px;font-family:\'Lato\',sans-serif;margin-top:2px">Your Security Phrase</div></div>'+
+    '<div style="margin-bottom:14px">'+
+    '<label style="font-size:13px;font-weight:700;color:#000;display:block;margin-bottom:5px;font-family:\'Lato\',sans-serif">Password</label>'+
+    '<input type="password" id="gwPass" placeholder="Enter password" style="width:100%;padding:12px 14px;border:1px solid #ccc;border-radius:6px;font-size:14px;font-family:\'Lato\',sans-serif;outline:none;background:#fff;transition:border-color 0.2s" onfocus="this.style.borderColor=\'#FC0\'" onblur="this.style.borderColor=\'#ccc\'">'+
+    '</div>'+
+    '<button style="background:#FC0;color:#000;border:none;border-radius:6px;font-size:15px;font-weight:700;padding:12px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'#FFC000\'" onmouseout="this.style.background=\'#FC0\'" onclick="fpxLogin()">Login</button>'+
+    '<div style="margin-top:10px;text-align:center">'+
+    '<button style="background:none;border:none;color:#999;font-size:12px;cursor:pointer;font-family:\'Lato\',sans-serif;padding:4px" onclick="fpxStepUsername()">← Back to Username</button></div>'+
+    '</div></div>'+
+    /* Right column — security tips */
+    '<div style="width:180px;flex-shrink:0;background:#faf9f5;border-radius:10px;padding:16px;border:1px solid #f0ede4">'+
+    '<div style="color:#FC0;font-size:10px;font-weight:800;margin-bottom:10px;font-family:\'Lato\',sans-serif;letter-spacing:0.08em;text-transform:uppercase">⚑ Security Tips</div>'+
+    '<div style="font-size:11px;line-height:1.7;color:#666;font-family:\'Lato\',sans-serif">'+
+    '<strong style="color:#000">1. Verify Security Phrase</strong><br>Only enter your password if your correct security image and phrase are displayed.<br><br>'+
+    '<strong style="color:#000">2. Check the URL</strong><br>Always type maybank2u.com.my directly.<br><br>'+
+    '<strong style="color:#000">3. Keep Password Private</strong><br>Never share your password. Maybank will never ask for it.'+
+    '</div></div></div>'+
+    /* Footer */
+    '<div style="text-align:center;padding:0 0 4px;font-size:11px;color:#aaa;font-family:\'Lato\',sans-serif;border-top:1px solid #f0f0f0;padding-top:12px;margin:0 -32px">'+
+    '© Maybank2u — You are in a secured site</div>';
+  document.getElementById('gwOverlay').classList.add('open', 'gw-m2u', 'gw-white');
+}
+
+function fpxStepPassword(){
+  var user = document.getElementById('gwUser');
+  if(!user || !user.value.trim()){
+    user.style.borderColor = '#E53E3E';
+    return;
+  }
+  document.getElementById('fpxLoginStepUser').style.display = 'none';
+  document.getElementById('fpxLoginStepPass').style.display = 'block';
+}
+
+function fpxStepUsername(){
+  document.getElementById('fpxLoginStepPass').style.display = 'none';
+  document.getElementById('fpxLoginStepUser').style.display = 'block';
+}
+
+function fpxLogin(){
+  if(!gwState.bank){ return; }
+  gwState.step = 'processing';
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    '<div style="background:#000;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:16px 28px;display:flex;align-items:center;gap:12px">'+
+    '<img src="assets/banks/m2u_logo.png" style="height:32px;width:auto" alt="Maybank2u" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:14px;font-weight:700;font-family:\'Lato\',sans-serif;letter-spacing:-0.02em">maybank2u.com</span>'+
+    '<span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.6);font-family:\'Lato\',sans-serif">Processing...</span></div>'+
+    '<div style="padding:60px 24px 40px;text-align:center">'+
+    '<div style="width:56px;height:56px;margin:0 auto 16px;border:4px solid #f0f0f0;border-top-color:#FC0;border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:15px;font-weight:600;color:#000;margin-bottom:6px;font-family:\'Lato\',sans-serif">Authorizing Payment</div>'+
+    '<div style="font-size:12px;color:#666;font-family:\'Lato\',sans-serif">Please do not close this window</div></div>';
+  setTimeout(function(){
+    var tid = 'FPX'+Date.now().toString(36).toUpperCase();
+    gwState.tid = tid;
+    gwState.step = 'done';
+    fpxShowSuccess(tid);
+  }, 2500);
+}
+
+function fpxShowSuccess(tid){
+  var bankName = '';
+  for(var i=0;i<gwBanks.length;i++){ if(gwBanks[i].id === gwState.bank){ bankName = gwBanks[i].name; break; } }
+  var d = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var dateStr = String(d.getDate()).padStart(2,'0')+' '+months[d.getMonth()]+' '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  var h = document.getElementById('gwHtml');
+  h.innerHTML =
+    /* M2U black header with success check */
+    '<div style="background:#000;border-radius:16px 16px 0 0;margin:-32px -32px 0;padding:16px 24px;display:flex;align-items:center;gap:12px">'+
+    '<img src="assets/banks/m2u_logo.png" style="height:30px;width:auto" alt="Maybank2u" onerror="this.style.display=\'none\'">'+
+    '<span style="color:#fff;font-size:13px;font-weight:700;font-family:\'Lato\',sans-serif;letter-spacing:-0.02em">maybank2u.com</span>'+
+    '<span style="margin-left:auto;display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;background:#0B8A6F;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex-shrink:0">✓</span>'+
+    '<span style="color:#fff;font-size:14px;font-weight:600;font-family:\'Lato\',sans-serif">Payment Successful</span>'+
+    '<span style="font-size:11px;color:rgba(255,255,255,0.5);font-family:\'Lato\',sans-serif;margin-left:4px">'+dateStr+'</span></span></div>'+
+    /* Confirmation card */
+    '<div style="padding:24px 24px 12px">'+
+    '<div style="background:#F9F8F6;border-radius:12px;border:1px solid #E8E4DC;padding:18px;margin-bottom:16px">'+
+    '<div style="text-align:center;margin-bottom:16px">'+
+    '<div style="font-size:11px;color:#7A7A72;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;font-family:\'Lato\',sans-serif">Transaction Reference</div>'+
+    '<div style="font-size:16px;font-weight:800;color:#1A1A18;font-family:monospace;letter-spacing:0.06em">'+tid+'</div></div>'+
+    '<div style="border-top:1px solid #E8E4DC;padding-top:14px">'+
+    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px"><span style="color:#7A7A72;font-family:\'Lato\',sans-serif">Merchant</span><span style="font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">Merchang Glamping Park</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px"><span style="color:#7A7A72;font-family:\'Lato\',sans-serif">Bank</span><span style="font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">'+bankName+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px"><span style="color:#7A7A72;font-family:\'Lato\',sans-serif">Payment Method</span><span style="font-weight:600;color:#1A1A18;font-family:\'Lato\',sans-serif">Online Banking (FPX)</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-top:1px dashed #E8E4DC;margin-top:5px;padding-top:10px">'+
+    '<span style="color:#7A7A72;font-family:\'Lato\',sans-serif">Amount Paid</span><span style="font-weight:900;font-size:18px;color:#000;font-family:\'Lato\',sans-serif">RM'+gwState.total.toFixed(2)+'</span></div></div></div>'+
+    /* Fee info */
+    '<div style="text-align:center;font-size:11px;color:#999;margin-bottom:16px;line-height:1.5;font-family:\'Lato\',sans-serif">Transaction fee: <strong>RM0.00</strong> &nbsp;·&nbsp; Total charged: <strong>RM'+gwState.total.toFixed(2)+'</strong><br>🔒 This is a secure transaction</div>'+
+    '<button style="background:#FC0;color:#000;border:none;border-radius:6px;font-size:15px;font-weight:700;padding:12px;cursor:pointer;width:100%;font-family:\'Lato\',sans-serif;transition:background 0.2s" onmouseover="this.style.background=\'#FFC000\'" onmouseout="this.style.background=\'#FC0\'" onclick="closeGateway();processPaymentNow()">✅ Confirm & Continue</button>';
+}
+
+function openTnG(total){
+  gwState = {total:total, method:'E-Wallet', step:'loading'};
+  /* Show loading overlay directly on dark background (no white card) */
+  var gwOverlay = document.getElementById('gwOverlay');
+  gwOverlay.classList.add('gw-loading');
+  document.getElementById('gwHtml').innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;min-height:200px;width:100%">'+
+    '<div style="text-align:center;padding:40px">'+
+    '<div style="width:48px;height:48px;margin:0 auto 20px;border:4px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:6px">Connecting to Touch \'n Go</div>'+
+    '<div style="font-size:12px;color:rgba(255,255,255,0.6)">Please wait...</div></div></div>';
+  gwOverlay.classList.add('open');
+
+  /* After loading, restore modal and show PIN entry */
+  setTimeout(function(){
+    gwState.step = 'tng';
+    gwOverlay.classList.remove('gw-loading');
+    var pinHtml =
+    '<div style="position:relative">'+
+    '<button type="button" onclick="closeGateway()" style="position:absolute;top:10px;left:14px;width:28px;height:28px;border:none;border-radius:50%;background:#f0f0f0;color:#666;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;line-height:1">✕</button>'+
+    /* TnG logo */
+    '<div style="text-align:center;padding:20px 20px 8px">'+
+    '<img src="assets/tng-logo.png" style="height:38px;width:auto" alt="Touch \'n Go">'+
+    '</div>'+
+    /* Payment details area */
+    '<div style="padding:8px 24px 16px;text-align:center">'+
+    '<div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Payment</div>'+
+    '<div style="font-size:14px;font-weight:600;color:#333;margin-bottom:2px">Merchang Glamping Park</div>'+
+    '<div style="font-size:26px;font-weight:800;color:#004B87;margin-top:4px">RM '+total.toFixed(2)+'</div>'+
+    '</div>'+
+    /* Divider */
+    '<div style="height:6px;background:#f5f5f5;margin:0"></div>'+
+    /* PIN entry */
+    '<div style="padding:16px 24px 20px;text-align:center">'+
+    '<div style="font-size:13px;font-weight:600;color:#333;margin-bottom:14px">Enter your 6-digit PIN</div>'+
+    /* 6 square PIN boxes */
+    '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:20px">'+
+    '<input id="tngBox1" class="tng-pin-box" maxlength="1" type="password" inputmode="numeric" autocomplete="off" readonly onfocus="this.blur()" style="width:38px;height:44px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid #ccc;border-radius:6px;outline:none;background:#fff;color:#333;caret-color:transparent;cursor:default">'+
+    '<input id="tngBox2" class="tng-pin-box" maxlength="1" type="password" inputmode="numeric" autocomplete="off" readonly onfocus="this.blur()" style="width:38px;height:44px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid #ccc;border-radius:6px;outline:none;background:#fff;color:#333;caret-color:transparent;cursor:default">'+
+    '<input id="tngBox3" class="tng-pin-box" maxlength="1" type="password" inputmode="numeric" autocomplete="off" readonly onfocus="this.blur()" style="width:38px;height:44px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid #ccc;border-radius:6px;outline:none;background:#fff;color:#333;caret-color:transparent;cursor:default">'+
+    '<input id="tngBox4" class="tng-pin-box" maxlength="1" type="password" inputmode="numeric" autocomplete="off" readonly onfocus="this.blur()" style="width:38px;height:44px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid #ccc;border-radius:6px;outline:none;background:#fff;color:#333;caret-color:transparent;cursor:default">'+
+    '<input id="tngBox5" class="tng-pin-box" maxlength="1" type="password" inputmode="numeric" autocomplete="off" readonly onfocus="this.blur()" style="width:38px;height:44px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid #ccc;border-radius:6px;outline:none;background:#fff;color:#333;caret-color:transparent;cursor:default">'+
+    '<input id="tngBox6" class="tng-pin-box" maxlength="1" type="password" inputmode="numeric" autocomplete="off" readonly onfocus="this.blur()" style="width:38px;height:44px;text-align:center;font-size:18px;font-weight:700;border:1.5px solid #ccc;border-radius:6px;outline:none;background:#fff;color:#333;caret-color:transparent;cursor:default">'+
+    '</div>'+
+    '<div id="gwPinErr" style="color:#e74c3c;font-size:12px;display:none;margin-bottom:10px">Invalid PIN. Please try again.</div>'+
+    /* Numeric keypad */
+    '<div style="max-width:220px;margin:0 auto">'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">'+
+    '<button type="button" class="tng-key" onclick="tngPress(1)">1</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(2)">2</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(3)">3</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(4)">4</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(5)">5</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(6)">6</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(7)">7</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(8)">8</button>'+
+    '<button type="button" class="tng-key" onclick="tngPress(9)">9</button></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+
+    '<div></div>'+
+    '<button type="button" class="tng-key" onclick="tngPress(0)">0</button>'+
+    '<button type="button" class="tng-key tng-key-bksp" onclick="tngPress(-1)">⌫</button></div></div>'+
+    /* Security message */
+    '<div style="margin-top:16px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#999">🔒 Your payment is processed in a safe and secured environment</div>'+
+    /* Pay button */
+    '<button type="button" id="tngPayBtn" class="gw-btn" style="margin-top:16px;background:#004B87;color:#fff;border-radius:50px;font-size:15px;font-weight:700;padding:14px;width:100%;cursor:pointer;border:none;transition:background 0.2s" onclick="tngConfirm()">Confirm Payment</button>'+
+    '</div></div>';
+    document.getElementById('gwHtml').innerHTML = pinHtml;
+    tngPin = [];
+    tngRender();
+  }, 1500);
+}
+
+/* TnG state */
+var tngPin = [];
+function tngPress(d){
+  if(d >= 0 && tngPin.length < 6){
+    tngPin.push(d);
+    tngRender();
+    if(tngPin.length === 6){
+      var btn = document.getElementById('tngPayBtn');
+      if(btn) btn.style.background = '#002d5a';
+    }
+  } else if(d === -1 && tngPin.length > 0){
+    tngPin.pop();
+    tngRender();
+    var btn = document.getElementById('tngPayBtn');
+    if(btn) btn.style.background = '#004B87';
+  }
+}
+function tngRender(){
+  for(var i=1;i<=6;i++){
+    var el = document.getElementById('tngBox'+i);
+    if(el){
+      if(i <= tngPin.length){
+        el.value = '●';
+        el.style.borderColor = '#004B87';
+        el.style.background = '#f0f7ff';
+      } else {
+        el.value = '';
+        el.style.borderColor = '#ccc';
+        el.style.background = '#fff';
+      }
+      if(i === tngPin.length + 1){
+        el.style.borderColor = '#004B87';
+        el.style.background = '#fff';
+      }
+    }
+  }
+}
+function tngConfirm(){
+  if(tngPin.length < 6){
+    var e = document.getElementById('gwPinErr');
+    if(e) e.style.display = 'block';
+    return;
+  }
+  gwState.step = 'processing';
+  var d = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var timeStr = d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('gwHtml').innerHTML =
+    '<div style="text-align:center;padding:60px 24px 40px">'+
+    '<div style="width:56px;height:56px;margin:0 auto 16px;border:4px solid #e8ecf0;border-top-color:#004B87;border-radius:50%;animation:gwSpin .8s linear infinite"></div>'+
+    '<div style="font-size:15px;font-weight:600;color:#333;margin-bottom:4px">Processing Payment</div>'+
+    '<div style="font-size:12px;color:#999">Please wait while we process your payment</div></div>';
+  setTimeout(function(){
+    gwState.tid = 'TNG'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.'+Math.floor(1000+Math.random()*9000);
+    gwState.step = 'done';
+    document.getElementById('gwHtml').innerHTML =
+      '<div style="text-align:center;padding:28px 24px 0">'+
+      '<div style="width:52px;height:52px;border-radius:50%;background:#0B8A6F;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;margin:0 auto 12px">✓</div>'+
+      '<div style="font-size:18px;font-weight:700;color:#333">Payment Successful</div>'+
+      '<div style="font-size:12px;color:#999;margin:2px 0 20px">Touch \'n Go eWallet</div></div>'+
+      '<div style="background:#f9f9f9;border-radius:10px;padding:14px 16px;margin:0 20px">'+
+      '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px">'+
+      '<span style="color:#888">Receiver</span><span style="font-weight:600;color:#333">Merchang Glamping Park</span></div>'+
+      '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px">'+
+      '<span style="color:#888">Amount Paid</span><span style="font-weight:800;color:#004B87;font-size:16px">RM '+gwState.total.toFixed(2)+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px">'+
+      '<span style="color:#888">Date & Time</span><span style="font-weight:600;color:#333">'+timeStr+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px">'+
+      '<span style="color:#888">Reference</span><span style="font-weight:600;font-family:monospace;font-size:11px;color:#333">'+gwState.tid+'</span></div>'+
+      '<div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px">'+
+      '<span style="color:#888">Payment Method</span><span style="font-weight:600;color:#333">eWallet Balance</span></div></div>'+
+      '<button class="gw-btn" style="width:calc(100% - 40px);margin:16px 20px;background:#004B87;color:#fff;border-radius:50px;font-size:15px;font-weight:700;padding:14px;cursor:pointer;border:none" onclick="processPaymentNow()">Done</button>';
+  }, 2000);
+}
+
+/* TnG state handled by tngPress/tngRender/tngConfirm above */
+
+function processPaymentNow(){
+  document.getElementById('gwOverlay').classList.remove('open', 'gw-m2u', 'gw-white');
+  var formData = new FormData(document.getElementById('paymentForm'));
+  var x = new XMLHttpRequest();
+  x.open('POST', 'payment.html', true);
+  x.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+  x.onload = function(){
+    if(x.status === 200){
+      try {
+        var r = JSON.parse(x.responseText);
+        if(r.success) window.location.href = 'payment-receipt.html';
+        else alert(r.error || 'Payment processing failed');
+      } catch(e){ alert('Payment processing error.'); }
+    } else {
+      alert('Payment processing error. Please try again.');
+    }
+  };
+  x.onerror = function(){ alert('Network error.'); };
+  x.send(formData);
+}
+
+function closeGateway(){
+  document.getElementById('gwOverlay').classList.remove('open', 'gw-m2u', 'gw-white');
+}
+
+</script>
+
+<div class="gw-overlay" id="gwOverlay">
+  <div class="gw-modal" id="gwHtml"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<style>
+.toast{position:fixed;top:90px;right:24px;background:var(--green-dark);color:var(--white);padding:14px 24px;border-radius:12px;font-size:14px;font-weight:500;z-index:1000;transform:translateX(120%);transition:transform 0.3s;box-shadow:0 8px 24px rgba(0,0,0,0.15)}
+.toast.show{transform:translateX(0)}
+/* Gateway simulation modals */
+.gw-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.gw-overlay.open{display:flex}
+.gw-modal{background:#fff;border-radius:20px;max-width:440px;width:90%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);padding:32px;animation:gwSlideUp 0.3s ease}
+.gw-overlay.gw-loading .gw-modal{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+@keyframes gwSlideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.gw-logo{text-align:center;margin-bottom:16px}
+.gw-logo img{height:40px}
+.gw-title{font-size:18px;font-weight:700;color:#1A1A18;text-align:center;margin-bottom:4px}
+.gw-sub{font-size:13px;color:#7A7A72;text-align:center;margin-bottom:20px}
+.gw-divider{height:1px;background:#F0EDE6;margin:16px 0}
+.gw-bank-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.gw-bank{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1.5px solid #E8E4DC;border-radius:12px;cursor:pointer;transition:all 0.2s;background:#fff}
+.gw-bank:hover{border-color:#004B87;background:rgba(0,75,135,0.03);box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.gw-bank.selected{border-color:#004B87;background:rgba(0,75,135,0.06);box-shadow:0 0 0 1px #004B87}
+.gw-bank-icon{height:28px;width:auto;max-width:60px;object-fit:contain;border-radius:4px;margin-bottom:2px}
+.gw-bank-name{font-size:10px;font-weight:600;color:#1A1A18;text-align:center;line-height:1.2}
+.gw-field{margin-bottom:14px}
+.gw-field label{display:block;font-size:12px;font-weight:600;color:#1A1A18;margin-bottom:4px}
+.gw-field input{width:100%;padding:12px 14px;border:1.5px solid #D0CCC4;border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;background:#F8F6F3}
+.gw-field input:focus{border-color:#2D6A4F;background:#fff}
+.gw-field input.error{border-color:#E63946}
+.gw-btn{width:100%;padding:14px;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.gw-btn-primary{background:#1B4332;color:#fff}
+.gw-btn-primary:hover{background:#2D6A4F;transform:translateY(-1px)}
+.gw-btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.gw-btn-outline{background:transparent;border:1.5px solid #D0CCC4;color:#1A1A18}
+.gw-btn-outline:hover{border-color:#1A1A18}
+.gw-amount{text-align:center;padding:16px;background:#F5F3EF;border-radius:12px;margin-bottom:16px}
+.gw-amount-label{font-size:12px;color:#7A7A72}
+.gw-amount-value{font-size:28px;font-weight:800;color:#1B4332;margin-top:4px}
+.gw-step{display:none}
+.gw-step.active{display:block}
+.gw-loading{text-align:center;padding:40px 0}
+.gw-loading-spinner{width:48px;height:48px;border:4px solid #F0EDE6;border-top-color:#1B4332;border-radius:50%;animation:gwSpin 0.8s linear infinite;margin:0 auto 16px}
+@keyframes gwSpin{to{transform:rotate(360deg)}}
+.gw-success-icon{width:64px;height:64px;border-radius:50%;background:#0B8A6F;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;margin:0 auto 16px}
+.gw-tid{background:#F5F3EF;border-radius:8px;padding:10px;text-align:center;font-size:13px;color:#3A3A38;margin:12px 0}
+.gw-tid strong{color:#1A1A18;font-family:monospace;letter-spacing:0.05em}
+.gw-tng-qr{width:200px;height:200px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #E8E4DC;border-radius:16px;padding:16px}
+.gw-tng-qr img{width:100%;height:100%;object-fit:contain}
+
+.tng-key{width:100%;aspect-ratio:1.2;border:none;border-radius:12px;background:#F5F7FA;font-size:22px;font-weight:600;color:#1A1A18;cursor:pointer}
+.tng-key:active{background:#E0E2E6}
+.tng-key-bksp{font-size:18px;color:#7A7A72}
+.gw-m2u .gw-modal{max-width:580px}
+.gw-m2u-btn{background:#FC0;color:#000;border:none;border-radius:6px;font-size:15px;font-weight:700;padding:12px;cursor:pointer;width:100%;font-family:'Lato',sans-serif;transition:background 0.2s}
+.gw-m2u-btn:hover{background:#FFC000}
+.gw-overlay.gw-white{background:#fff;backdrop-filter:none}
+.gw-overlay.gw-white .gw-modal{box-shadow:0 0 0 1px rgba(0,0,0,0.05),0 4px 20px rgba(0,0,0,0.08)}
+</style>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCartSidebar()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cs-header">
+    <div class="cs-title">🛒 Booking Cart</div>
+    <button class="cs-close" onclick="closeCartSidebar()">✕</button>
+  </div>
+  <div class="cs-body" id="cartItems">
+    <div class="cs-empty">
+      <div class="cs-empty-icon">⛺</div>
+      <p>Your booking cart is empty.<br>Browse services and add items.</p>
+    </div>
+  </div>
+  <div class="cs-totals" id="cartTotals" style="display:none">
+    <div class="cs-total-row"><span>Services</span><span id="cartSubtotal">RM0.00</span></div>
+    <div class="cs-total-row grand"><span>Total</span><span id="cartGrandTotal">RM0.00</span></div>
+  </div>
+  <div class="cs-footer" id="cartFooter">
+    <button class="cs-checkout-btn" onclick="proceedCheckout()">✅ Proceed to Checkout</button>
+    <a href="profile.html" class="cs-profile-btn">👤 View My Bookings</a>
+  </div>
+</div>
+
+<style>
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:900;display:none;backdrop-filter:blur(2px)}
+.cart-overlay.open{display:block}
+.cart-sidebar{position:fixed;right:0;top:0;bottom:0;width:400px;background:var(--white,#fff);z-index:950;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-4px 0 30px rgba(0,0,0,.15)}
+.cart-sidebar.open{transform:translateX(0)}
+.cs-header{padding:20px 24px;border-bottom:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cs-title{font-size:18px;font-weight:700;color:var(--charcoal,#1A1A18)}
+.cs-close{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(0,0,0,.1);background:transparent;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--charcoal,#1A1A18);transition:all .15s}
+.cs-close:hover{background:#E53E3E;color:#fff;border-color:#E53E3E}
+.cs-body{flex:1;overflow-y:auto;padding:16px 24px}
+.cs-item{display:flex;align-items:flex-start;gap:14px;background:var(--cream,#F0EDE6);border-radius:14px;padding:14px;margin-bottom:10px}
+.cs-item.confirmed{background:#f0fdf4;border:1px solid var(--green-light,#40916C)}
+.cs-item-icon{width:44px;height:44px;border-radius:10px;background:var(--green-dark,#1B4332);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0}
+.cs-item-info{flex:1;min-width:0}
+.cs-item-name{font-size:14px;font-weight:600;color:var(--charcoal,#1A1A18);margin-bottom:2px}
+.cs-item-meta{font-size:12px;color:var(--text-muted,#7A7A72);margin-top:2px}
+.cs-item-details{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--green-mid,#2D6A4F);font-weight:500}
+.cs-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cs-item-price{font-size:14px;font-weight:700;color:var(--green-dark,#1B4332);white-space:nowrap}
+.cs-item-ctrl{display:flex;align-items:center;gap:6px}
+.cs-qty-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);background:var(--white,#fff);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:600;transition:all .15s;color:var(--charcoal,#1A1A18)}
+.cs-qty-btn:hover{background:var(--green-dark,#1B4332);color:#fff;border-color:var(--green-dark,#1B4332)}
+.cs-qty-val{font-size:14px;font-weight:700;color:var(--charcoal,#1A1A18);min-width:18px;text-align:center}
+.cs-del{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(229,62,62,.2);background:transparent;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:#E53E3E;transition:all .15s}
+.cs-del:hover{background:#E53E3E;color:#fff}
+.cs-confirmed-badge{font-size:11px;font-weight:700;color:var(--green-mid,#2D6A4F);background:var(--green-pale,#B7E4C7);padding:4px 10px;border-radius:50px}
+.cs-empty{text-align:center;padding:60px 20px;color:var(--text-muted,#7A7A72)}
+.cs-empty-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.cs-empty p{font-size:14px;line-height:1.5}
+.cs-footer{padding:20px 24px;border-top:1px solid rgba(0,0,0,.07);flex-shrink:0}
+.cs-totals{padding:0 24px;margin-bottom:12px}
+.cs-total-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted,#7A7A72);margin-bottom:6px}
+.cs-total-row.grand{font-size:18px;font-weight:700;color:var(--charcoal,#1A1A18);border-top:1px solid rgba(0,0,0,.08);padding-top:10px;margin-top:8px}
+.cs-checkout-btn{width:100%;background:var(--green-dark,#1B4332);color:#fff;border:none;border-radius:50px;padding:16px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.cs-checkout-btn:hover{background:var(--green-mid,#2D6A4F)}
+.cs-profile-btn{display:block;text-align:center;background:transparent;border:1.5px solid rgba(0,0,0,.15);color:var(--text-body,#3A3A38);border-radius:50px;padding:13px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;text-decoration:none;margin-top:10px}
+.cs-profile-btn:hover{border-color:var(--charcoal,#1A1A18);color:var(--charcoal,#1A1A18)}
+@media(max-width:768px){.cart-sidebar{width:100%}}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="index.html">Customer</a><a href="staff/dashboard.html">Staff</a><a href="admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='payment-receipt.html';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

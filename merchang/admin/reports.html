@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports & Analytics - Merchang Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#F0EDE6;color:#1A1A18}
+.ad-nav{position:fixed;top:0;left:0;right:0;height:60px;background:#0b6a48;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.ad-nav-brand{color:#fff;font-family:'Playfair Display',serif;font-size:20px;font-weight:800;text-decoration:none}
+.ad-nav-brand span{color:#C9922A}
+.ad-nav-right{display:flex;align-items:center;gap:16px;color:#fff}
+.ad-nav-user{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.1);border-radius:50px;padding:8px 16px}
+.ad-nav-avatar{width:32px;height:32px;border-radius:50%;background:#C9922A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#1B4332}
+.ad-nav-name{font-size:13px;font-weight:600}
+.ad-nav-logout{background:rgba(229,62,62,0.2);color:#E63946;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;text-decoration:none}
+.ad-nav-logout:hover{background:#E63946;color:#fff}
+.ad-sidebar{position:fixed;top:60px;left:0;bottom:0;width:240px;background:#fff;border-right:1px solid rgba(0,0,0,0.08);z-index:90;overflow-y:auto;padding:20px 0}
+.ad-sidebar-label{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#9A9A92;padding:12px 20px 6px}
+.ad-sidebar-link{display:flex;align-items:center;gap:12px;padding:12px 20px;text-decoration:none;color:#3A3A38;font-size:14px;font-weight:500;transition:all 0.15s;border-left:3px solid transparent}
+.ad-sidebar-link:hover{background:rgba(11,106,72,0.04);color:#0b6a48}
+.ad-sidebar-link.active{background:rgba(11,106,72,0.06);color:#0b6a48;border-left-color:#0b6a48;font-weight:600}
+.ad-sidebar-link svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.ad-content{margin-left:240px;margin-top:60px;padding:24px;min-height:calc(100vh - 60px)}
+.ad-page-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:#1A1A18;margin-bottom:4px}
+.ad-page-sub{font-size:14px;color:#7A7A72;margin-bottom:24px}
+
+/* Cards */
+.card{background:#fff;border-radius:16px;padding:24px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:20px;transition:box-shadow 0.3s}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.1)}
+.card-title{font-size:16px;font-weight:700;color:#1A1A18;margin-bottom:4px}
+.card-sub{font-size:13px;color:#7A7A72;margin-bottom:16px}
+
+/* Stats row */
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat{background:#fff;border-radius:14px;padding:20px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 2px 8px rgba(0,0,0,0.06);position:relative;overflow:hidden;transition:transform 0.2s}
+.stat:hover{transform:translateY(-2px)}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.stat.green::after{background:#0b6a48}
+.stat.gold::after{background:#C9922A}
+.stat.blue::after{background:#40916C}
+.stat.purple::after{background:#7C3AED}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.stat-icon.green{background:rgba(11,106,72,0.1);color:#0b6a48}
+.stat-icon.gold{background:rgba(201,146,42,0.12);color:#C9922A}
+.stat-icon.blue{background:rgba(64,145,108,0.12);color:#40916C}
+.stat-icon.purple{background:rgba(124,58,237,0.1);color:#7C3AED}
+.stat-value{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;color:#1A1A18;margin-bottom:2px}
+.stat-label{font-size:12px;color:#7A7A72}
+
+/* Layout */
+.grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+@media(max-width:1100px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* Table */
+.ad-table{width:100%;border-collapse:collapse;font-size:13px}
+.ad-table th{text-align:left;padding:10px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7A7A72;border-bottom:2px solid #E8E4DC;background:#F0EDE6}
+.ad-table td{padding:12px 14px;border-bottom:1px solid #F0EDE6}
+.ad-table tbody tr{transition:background 0.15s}
+.ad-table tbody tr:hover{background:rgba(11,106,72,0.03)}
+
+/* Status bar */
+.status-bar{display:flex;gap:4px;height:24px;border-radius:12px;overflow:hidden;margin:8px 0}
+.status-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;min-width:20px;transition:width 0.5s}
+.status-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.status-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#3A3A38}
+.status-dot{width:10px;height:10px;border-radius:50%}
+
+/* Charts */
+.chart-wrap{position:relative;width:100%}
+.chart-wrap canvas{width:100%!important;height:auto!important;max-height:280px}
+
+/* Heatmap — compact */
+.heatmap-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:6px auto 0;max-width:400px}
+.heatmap-day-label{font-size:8px;font-weight:700;color:#7A7A72;text-align:center;padding:2px 0;text-transform:uppercase}
+.heatmap-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;min-height:22px;transition:transform 0.15s,box-shadow 0.15s;cursor:default;position:relative}
+.heatmap-cell:hover{transform:scale(1.2);box-shadow:0 2px 8px rgba(0,0,0,0.15);z-index:2}
+.heatmap-cell.empty{background:#F0EDE6;color:#B8B4AA;font-size:8px}
+.heatmap-cell.low{background:rgba(234,88,12,0.15);color:#C2410C}
+.heatmap-cell.medium{background:rgba(64,145,108,0.2);color:#2D6A4F}
+.heatmap-cell.high{background:rgba(11,106,72,0.35);color:#0b6a48}
+.heatmap-cell.peak{background:#0b6a48;color:#fff}
+.heatmap-legend{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.heatmap-legend-item{display:flex;align-items:center;gap:4px;font-size:9px;color:#7A7A72}
+.heatmap-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* Forecast card */
+.forecast-card{background:linear-gradient(135deg,#0b6a48,#0a5c3e);color:#fff;border-radius:14px;padding:20px;margin-bottom:16px}
+.forecast-label{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;opacity:0.75;margin-bottom:4px}
+.forecast-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;margin-bottom:2px}
+.forecast-sub{font-size:13px;opacity:0.85;margin-bottom:12px}
+.forecast-stat{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,0.15)}
+.forecast-stat-label{font-size:12px;opacity:0.8}
+.forecast-stat-value{font-size:14px;font-weight:700}
+.trend-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:50px;font-size:11px;font-weight:700}
+.trend-up{background:rgba(255,255,255,0.2);color:#fff}
+.trend-down{background:rgba(255,255,255,0.15);color:#FCA5A5}
+.trend-stable{background:rgba(255,255,255,0.15);color:#FDE68A}
+
+/* Weekly comparison */
+.week-compare{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#7A7A72}
+.week-compare-value{font-size:20px;font-weight:700;color:#1A1A18}
+.week-arrow{font-size:14px;font-weight:700;display:inline-flex;align-items:center}
+.week-arrow.up{color:#0b6a48}
+.week-arrow.down{color:#E63946}
+.week-arrow.stable{color:#C9922A}
+.week-pct{font-size:12px;font-weight:600}
+
+/* Insight panel */
+.insight-card{background:linear-gradient(135deg,#f8faf8,#f0f5f0);border-left:3px solid #0b6a48;border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:6px;transition:transform 0.2s}
+.insight-card:hover{transform:translateX(4px)}
+.insight-icon{font-size:15px;margin-bottom:3px;display:inline}
+.insight-text{font-size:12px;color:#3A3A38;line-height:1.4}
+.insight-tag{display:inline-block;padding:1px 7px;border-radius:50px;font-size:9px;font-weight:700;margin-bottom:3px}
+.insight-tag.insight{background:rgba(11,106,72,0.1);color:#0b6a48}
+.insight-tag.warning{background:rgba(234,88,12,0.12);color:#C2410C}
+.insight-tag.success{background:rgba(64,145,108,0.15);color:#2D6A4F}
+
+/* Misc */
+.flex-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.mb-0{margin-bottom:0}
+.mt-8{margin-top:8px}
+.text-muted{color:#7A7A72;font-size:12px}
+@media(max-width:768px){.ad-sidebar{position:relative;width:100%;top:0}.ad-content{margin-left:0;padding:16px}.stat-cards{grid-template-columns:1fr 1fr}.heatmap-cell{min-height:28px;font-size:9px}}
+.ad-notif-btn{position:relative;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background 0.2s}
+.ad-notif-btn:hover{background:rgba(255,255,255,0.2)}
+.ad-notif-icon{width:18px;height:18px;fill:#fff}
+.ad-notif-badge{position:absolute;top:-4px;right:-4px;background:#E63946;color:#fff;font-size:9px;font-weight:700;min-width:18px;height:18px;border-radius:50px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #1B4332}
+.ad-notif-dropdown{position:absolute;top:100%;right:0;margin-top:8px;width:340px;max-height:400px;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.15);border:1px solid rgba(0,0,0,0.06);z-index:300;display:none}
+.ad-notif-dropdown.show{display:block}
+.ad-notif-header{padding:14px 16px;font-size:13px;font-weight:700;color:#1A1A18;border-bottom:1px solid #F0EDE6;display:flex;justify-content:space-between;align-items:center}
+.ad-notif-header a{font-size:11px;font-weight:600;color:#1B4332;text-decoration:none;cursor:pointer}
+.ad-notif-item{padding:12px 16px;border-bottom:1px solid #F0EDE6;cursor:pointer;transition:background 0.15s;display:flex;align-items:flex-start;gap:10px}
+.ad-notif-item:hover{background:rgba(27,67,50,0.03)}
+.ad-notif-item.unread{background:rgba(27,67,50,0.05)}
+.ad-notif-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:#1B4332;margin-top:5px}
+.ad-notif-item.read .ad-notif-dot{background:transparent}
+.ad-notif-msg{font-size:13px;color:#1A1A18;line-height:1.4}
+.ad-notif-time{font-size:11px;color:#9A9A92;margin-top:2px}
+.ad-notif-empty{padding:30px;text-align:center;color:#9A9A92;font-size:13px}
+@media print{body *{visibility:hidden}.report-print,.report-print *{visibility:visible}.report-print{position:absolute;top:0;left:0;width:100%;padding:30px 40px;background:#fff;font-family:'DM Sans',sans-serif;color:#1A1A18}.no-print{display:none!important}}
+@media screen{.report-print{display:none}}
+</style>
+</head>
+<body>
+<div class="ad-nav">
+  <a href="dashboard.html" class="ad-nav-brand">Merchang<span>Admin</span></a>
+  <div class="ad-nav-right">
+    <div class="ad-nav-user">
+      <div class="ad-nav-avatar">A</div>
+      <span class="ad-nav-name">Admin</span>
+    </div>
+    <div style="position:relative">
+  <button class="ad-notif-btn" onclick="toggleNotif()" title="Notifications">
+    <svg class="ad-notif-icon" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span class="ad-notif-badge">2</span>
+      </button>
+  <div class="ad-notif-dropdown" id="notifDropdown">
+    <div class="ad-notif-header">
+      <span>Notifications</span>
+            <a onclick="markAllRead()">Mark all read</a>
+          </div>
+                <div class="ad-notif-item unread" onclick="markRead(6)">
+        <div class="ad-notif-dot"></div>
+        <div>
+          <div class="ad-notif-msg">New booking #134 - Nur Azura (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="ad-notif-time">10 Dec 02:35</div>
+        </div>
+      </div>
+            <div class="ad-notif-item unread" onclick="markRead(7)">
+        <div class="ad-notif-dot"></div>
+        <div>
+          <div class="ad-notif-msg">Payment received for booking #132</div>
+          <div class="ad-notif-time">09 Dec 16:30</div>
+        </div>
+      </div>
+            </div>
+</div>
+    <a href="login.html" class="ad-nav-logout">Logout</a>
+  </div>
+</div>
+<aside class="ad-sidebar">
+  <div class="ad-sidebar-label">Dashboard</div>
+  <a href="dashboard.html" class="ad-sidebar-link"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview</a>
+  <div class="ad-sidebar-label">Management</div>
+  <a href="staff.html" class="ad-sidebar-link"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Staff</a>
+  <a href="feedback.html" class="ad-sidebar-link"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>Feedback</a>
+  <div class="ad-sidebar-label">Analytics</div>
+  <a href="reports.html" class="ad-sidebar-link active"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Reports</a>
+</aside>
+<div class="ad-content">
+  <div class="flex-between">
+    <div>
+      <h1 class="ad-page-title">Reports &amp; Analytics</h1>
+      <p class="ad-page-sub">Business performance at a glance</p>
+    </div>
+    <button onclick="window.print()" class="no-print" style="background:#0b6a48;color:#fff;border:none;border-radius:50px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:background 0.2s" onmouseover="this.style.background='#084C34'" onmouseout="this.style.background='#0b6a48'">🖨️ Print Report</button>
+  </div>
+
+  <!-- ═══ STAT CARDS ═══ -->
+  <div class="stat-cards">
+    <div class="stat green">
+      <div class="stat-icon green">RM</div>
+      <div class="stat-value">RM 13,482.75</div>
+      <div class="stat-label">Total Revenue (Paid)</div>
+    </div>
+    <div class="stat gold">
+      <div class="stat-icon gold">&#128197;</div>
+      <div class="stat-value">60</div>
+      <div class="stat-label">Total Bookings</div>
+    </div>
+    <div class="stat blue">
+      <div class="stat-icon blue">&#128722;</div>
+      <div class="stat-value">6</div>
+      <div class="stat-label">Add-on Items Sold</div>
+    </div>
+    <div class="stat purple">
+      <div class="stat-icon purple">&#128200;</div>
+      <div class="stat-value">RM 224.71</div>
+      <div class="stat-label">Avg Booking Value</div>
+    </div>
+  </div>
+
+  <!-- ═══ REVENUE CHART + FORECAST ═══ -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <div class="card-title">Revenue Performance &amp; Forecast</div>
+          <div class="card-sub">Last 12 months actual + next month prediction</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="revenueChart" height="260"></canvas>
+      </div>
+    </div>
+    <div>
+      <div class="forecast-card">
+        <div class="forecast-label">Next Month Forecast</div>
+        <div class="forecast-value">RM 3,450</div>
+        <div class="forecast-sub">Predicted revenue for January 2027</div>
+        <div class="forecast-stat">
+          <span class="forecast-stat-label">Expected Bookings</span>
+          <span class="forecast-stat-value">15 bookings</span>
+        </div>
+        <div class="forecast-stat">
+          <span class="forecast-stat-label">Trend Direction</span>
+          <span class="trend-badge trend-up">
+            &#8593; Increasing          </span>
+        </div>
+        <div class="forecast-stat">
+          <span class="forecast-stat-label">Avg Monthly Revenue</span>
+          <span class="forecast-stat-value">RM 1,124</span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title">Booking Status</div>
+        <div class="card-sub mb-0">Current distribution</div>
+        <div class="status-bar">
+                    <div class="status-seg" style="width:5%;background:#E63946">1</div>
+                    <div class="status-seg" style="width:5%;background:#7C3AED">1</div>
+                    <div class="status-seg" style="width:85%;background:#0b6a48">51</div>
+                    <div class="status-seg" style="width:5%;background:#999">1</div>
+                    <div class="status-seg" style="width:6.6666666666667%;background:#40916C">4</div>
+                    <div class="status-seg" style="width:5%;background:#C9922A">2</div>
+                  </div>
+        <div class="status-legend">
+                    <div class="status-legend-item"><div class="status-dot" style="background:#E63946"></div>Cancelled: 1</div>
+                    <div class="status-legend-item"><div class="status-dot" style="background:#7C3AED"></div>Checked In: 1</div>
+                    <div class="status-legend-item"><div class="status-dot" style="background:#0b6a48"></div>Completed: 51</div>
+                    <div class="status-legend-item"><div class="status-dot" style="background:#999"></div>Confirmed: 1</div>
+                    <div class="status-legend-item"><div class="status-dot" style="background:#40916C"></div>Paid: 4</div>
+                    <div class="status-legend-item"><div class="status-dot" style="background:#C9922A"></div>Pending: 2</div>
+                  </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HEATMAP + INSIGHTS ═══ -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Revenue Heatmap — December 2026</div>
+      <div class="card-sub">Daily revenue intensity (darker = higher revenue)</div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="heatmap-legend">
+        <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7A7A72">Revenue:</span>
+        <div class="heatmap-legend-item"><div class="heatmap-dot" style="background:#F0EDE6"></div>No data</div>
+        <div class="heatmap-legend-item"><div class="heatmap-dot" style="background:rgba(234,88,12,0.15);border:1px solid rgba(234,88,12,0.3)"></div>Low</div>
+        <div class="heatmap-legend-item"><div class="heatmap-dot" style="background:rgba(64,145,108,0.25)"></div>Moderate</div>
+        <div class="heatmap-legend-item"><div class="heatmap-dot" style="background:rgba(11,106,72,0.45)"></div>High</div>
+        <div class="heatmap-legend-item"><div class="heatmap-dot" style="background:#0b6a48"></div>Peak</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:16px">
+        <div class="card-title" style="font-size:14px">&#128161; Smart Insights</div>
+        <div class="card-sub" style="font-size:11px;margin-bottom:8px">Key observations &amp; recommendations</div>
+        <div class="insight-card">
+          <div class="insight-tag success">Top Performer</div>
+          <div class="insight-icon">&#127942;</div>
+          <div class="insight-text"><strong>Standard Comfort Glamping – Camel Tent</strong> is your top service with <strong>RM 4,587.75</strong> in revenue across <strong>16 bookings</strong>.</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-tag success">Peak Period</div>
+          <div class="insight-icon">&#128204;</div>
+          <div class="insight-text">Busiest month was <strong>Nov</strong> with <strong>RM 3,785</strong> revenue &mdash; 16 bookings.</div>
+        </div>
+                <div class="insight-card">
+          <div class="insight-tag success">Weekly Trend</div>
+          <div class="insight-icon">&#128200;</div>
+          <div class="insight-text">This week revenue <strong>increased by 165.1%</strong> compared to last week (RM 565 &rarr; RM 1,498).</div>
+        </div>
+                        <div class="insight-card">
+          <div class="insight-tag warning">Recommendation 1</div>
+          <div class="insight-icon">&#128161;</div>
+          <div class="insight-text">Rising revenue trend — consider expanding inventory for peak months ahead.</div>
+        </div>
+                <div class="insight-card">
+          <div class="insight-tag warning">Recommendation 2</div>
+          <div class="insight-icon">&#128161;</div>
+          <div class="insight-text">Heavy reliance on «Standard Comfort Glamping – Camel Tent» — diversify across other services to reduce risk.</div>
+        </div>
+                <div class="insight-card">
+          <div class="insight-tag insight">Recommendation 3</div>
+          <div class="insight-icon">&#128161;</div>
+          <div class="insight-text">Add-on sales ratio is low — bundle activities with bookings to increase average order value.</div>
+        </div>
+                <div class="insight-card">
+          <div class="insight-tag insight">Recommendation 4</div>
+          <div class="insight-icon">&#128161;</div>
+          <div class="insight-text">Review weekly check-in patterns to optimize staff scheduling during peak arrival days.</div>
+        </div>
+              </div>
+    </div>
+  </div>
+
+  <!-- ═══ WEEKLY PROGRESS ═══ -->
+  <div class="card">
+    <div class="flex-between">
+      <div>
+        <div class="card-title">Weekly Progress</div>
+        <div class="card-sub">Week-over-week comparison with trends</div>
+      </div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat green">
+        <div class="stat-icon green">RM</div>
+        <div class="week-compare">
+          <span class="week-compare-value">RM 1,497.75</span>
+        </div>
+        <div class="stat-label">This Week Revenue</div>
+      </div>
+      <div class="stat gold">
+        <div class="stat-icon gold">&#128197;</div>
+        <div class="week-compare">
+          <span class="week-compare-value">7</span>
+        </div>
+        <div class="stat-label">This Week Bookings</div>
+      </div>
+      <div class="stat blue">
+        <div class="stat-icon blue">&#128205;</div>
+        <div class="week-compare">
+          <span class="week-compare-value">7</span>
+        </div>
+        <div class="stat-label">Check-ins This Week</div>
+      </div>
+      <div class="stat purple">
+        <div class="stat-icon purple">&#128178;</div>
+        <div class="week-compare">
+          <span class="week-compare-value">5</span>
+        </div>
+        <div class="stat-label">Payments This Week</div>
+      </div>
+    </div>
+    <div class="chart-wrap" style="margin-top:8px">
+      <canvas id="weeklyChart" height="160"></canvas>
+    </div>
+  </div>
+
+  <!-- ═══ SERVICE PERFORMANCE TABLE ═══ -->
+  <div class="card">
+    <div class="card-title">Revenue by Service</div>
+    <div class="card-sub">Detailed breakdown of all services</div>
+    <div style="overflow-x:auto">
+      <table class="ad-table">
+        <thead><tr><th>Service</th><th>Type</th><th>Revenue</th><th>Bookings</th><th>Avg Guests</th><th>Avg Value</th></tr></thead>
+        <tbody>
+                    <tr>
+            <td><strong>Standard Comfort Glamping – Camel Tent</strong></td>
+            <td><span style="font-size:12px;color:#7A7A72">Glamping Package</span></td>
+            <td><strong>RM 4,587.75</strong></td>
+            <td>16</td>
+            <td>3.8</td>
+            <td>RM 286.73</td>
+          </tr>
+                    <tr>
+            <td><strong>Premium Glamping – Sweet House</strong></td>
+            <td><span style="font-size:12px;color:#7A7A72">Glamping Package</span></td>
+            <td><strong>RM 3,665.00</strong></td>
+            <td>10</td>
+            <td>3.6</td>
+            <td>RM 366.50</td>
+          </tr>
+                    <tr>
+            <td><strong>Premium Glamping – Elegant Tent</strong></td>
+            <td><span style="font-size:12px;color:#7A7A72">Glamping Package</span></td>
+            <td><strong>RM 2,835.00</strong></td>
+            <td>9</td>
+            <td>4.0</td>
+            <td>RM 315.00</td>
+          </tr>
+                    <tr>
+            <td><strong>Basic Eco Glamping – Bell Tent</strong></td>
+            <td><span style="font-size:12px;color:#7A7A72">Glamping Package</span></td>
+            <td><strong>RM 1,725.00</strong></td>
+            <td>16</td>
+            <td>3.4</td>
+            <td>RM 107.81</td>
+          </tr>
+                    <tr>
+            <td><strong>Bring Your Own Tent</strong></td>
+            <td><span style="font-size:12px;color:#7A7A72">Glamping Package</span></td>
+            <td><strong>RM 320.00</strong></td>
+            <td>5</td>
+            <td>3.4</td>
+            <td>RM 64.00</td>
+          </tr>
+                  </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRINT REPORT ===== -->
+<div class="report-print">
+  <div style="max-width:900px;margin:0 auto;padding:30px 36px;background:#fff">
+
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E8E4DC;padding-bottom:18px;margin-bottom:20px">
+      <div>
+        <div style="font-size:22px;font-weight:800;color:#1A1A18;letter-spacing:-0.3px">Merchang Glamping Park</div>
+        <div style="font-size:12px;color:#7A7A72;margin-top:4px">Kampung Merchang, Marang, Terengganu 21610</div>
+        <div style="font-size:12px;color:#7A7A72">Tel: +60 12-345 6789 | info@merchangglamping.my</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:24px;font-weight:800;color:#0b6a48;letter-spacing:0.5px">ANALYTICS REPORT</div>
+        <div style="font-size:11px;color:#7A7A72;margin-top:6px;line-height:1.6">
+          <strong style="color:#1A1A18">Report No:</strong> RPT-20261210-001<br>
+          <strong style="color:#1A1A18">Date:</strong> 10 Dec 2026<br>
+          <strong style="color:#1A1A18">Admin:</strong> Admin        </div>
+      </div>
+    </div>
+
+    <!-- Stats Summary -->
+    <div style="display:flex;gap:12px;margin-bottom:20px;padding:16px;background:#F8F6F2;border-radius:10px;text-align:center">
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Total Revenue</div><div style="font-size:20px;font-weight:700;color:#0b6a48">RM 13,482.75</div></div>
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Total Bookings</div><div style="font-size:20px;font-weight:700;color:#1A1A18">60</div></div>
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Avg Value</div><div style="font-size:20px;font-weight:700;color:#0b6a48">RM 224.71</div></div>
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Add-ons</div><div style="font-size:20px;font-weight:700;color:#1A1A18">6</div></div>
+    </div>
+
+    <!-- Monthly Revenue Table -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#0b6a48;margin-bottom:10px">Monthly Revenue (Last 12 Months)</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="border-bottom:2px solid #E8E4DC">
+            <th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Month</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Revenue</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Bookings</th>
+          </tr>
+        </thead>
+        <tbody>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Jan 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 0.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">0</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Feb 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 0.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">0</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Mar 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 0.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">0</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Apr 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 0.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">0</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">May 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 0.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">0</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Jun 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 620.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Jul 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 520.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Aug 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 2,120.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">9</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Sep 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 2,010.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">9</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Oct 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 2,365.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">9</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Nov 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 3,785.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">16</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Dec 2026</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 2,062.75</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">8</td>
+          </tr>
+                    <tr style="border-top:2px solid #E8E4DC;font-weight:700">
+            <td style="padding:6px 8px;color:#1A1A18">Forecast (Jan 2027)</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 3,450.17</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Booking Status Distribution -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#0b6a48;margin-bottom:10px">Booking Status Distribution</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="border-bottom:2px solid #E8E4DC">
+            <th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Status</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Count</th>
+          </tr>
+        </thead>
+        <tbody>
+                              <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;color:#1A1A18"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#E63946;margin-right:8px"></span>Cancelled</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">1</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;color:#1A1A18"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#7C3AED;margin-right:8px"></span>Checked In</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">1</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;color:#1A1A18"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0b6a48;margin-right:8px"></span>Completed</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">51</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;color:#1A1A18"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#999;margin-right:8px"></span>Confirmed</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">1</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;color:#1A1A18"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#40916C;margin-right:8px"></span>Paid</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">4</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;color:#1A1A18"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9922A;margin-right:8px"></span>Pending</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">2</td>
+          </tr>
+                  </tbody>
+      </table>
+    </div>
+
+    <!-- Service Performance -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#0b6a48;margin-bottom:10px">Service Performance</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="border-bottom:2px solid #E8E4DC">
+            <th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Service</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Bookings</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Revenue</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Avg Guests</th>
+          </tr>
+        </thead>
+        <tbody>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Standard Comfort Glamping – Camel Tent</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">16</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 4,587.75</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3.8</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Premium Glamping – Sweet House</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">10</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 3,665.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3.6</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Premium Glamping – Elegant Tent</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">9</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 2,835.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4.0</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Basic Eco Glamping – Bell Tent</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">16</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 1,725.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3.4</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Bring Your Own Tent</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">5</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 320.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3.4</td>
+          </tr>
+                  </tbody>
+      </table>
+    </div>
+
+    <!-- Weekly Summary -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#0b6a48;margin-bottom:10px">Weekly Summary (Last 8 Weeks)</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="border-bottom:2px solid #E8E4DC">
+            <th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Week</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Revenue</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Bookings</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Check-ins</th>
+            <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Payments</th>
+          </tr>
+        </thead>
+        <tbody>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">19 Oct - 25 Oct</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 1,060.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">1</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">26 Oct - 01 Nov</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 940.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">6</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">02 Nov - 08 Nov</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 845.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">1</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">09 Nov - 15 Nov</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 0.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">0</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">0</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">16 Nov - 22 Nov</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 1,505.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">7</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">7</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">23 Nov - 29 Nov</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 1,160.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">5</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">5</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">5</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">30 Nov - 06 Dec</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 565.00</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">4</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">3</td>
+          </tr>
+                    <tr style="border-bottom:1px solid #F0EDE6">
+            <td style="padding:6px 8px;font-weight:600;color:#1A1A18">07 Dec - 13 Dec</td>
+            <td style="padding:6px 8px;text-align:right;color:#0b6a48">RM 1,497.75</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">7</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">7</td>
+            <td style="padding:6px 8px;text-align:right;color:#1A1A18">5</td>
+          </tr>
+                  </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div style="margin-top:24px;padding-top:14px;border-top:1px solid #E8E4DC;font-size:11px;color:#7A7A72;display:flex;justify-content:space-between">
+      <span>Generated by Merchang Glamping Park Admin System &bull; 10 Dec 2026, 10:38 AM</span>
+      <div style="text-align:right;width:160px;border-top:1px solid #1A1A18;padding-top:4px">
+        <span style="font-weight:600;color:#1A1A18">Authorised Signature</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleNotif(){
+  var dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('show');
+}
+document.addEventListener('click', function(e){
+  var dd = document.getElementById('notifDropdown');
+  if(!e.target.closest('.ad-notif-btn') && !e.target.closest('.ad-notif-dropdown')){
+    dd.classList.remove('show');
+  }
+});
+function markRead(id){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?id=' + id, true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var item = document.querySelector('.ad-notif-item .ad-notif-dot');
+      if(item) item = item.closest('.ad-notif-item');
+      if(item){
+        item.classList.remove('unread');
+        item.classList.add('read');
+      }
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function markAllRead(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?all=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      document.querySelectorAll('.ad-notif-item.unread').forEach(function(el){
+        el.classList.remove('unread');
+        el.classList.add('read');
+      });
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function updateNotifCount(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?count=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var badge = document.querySelector('.ad-notif-badge');
+      var c = parseInt(xhr.responseText);
+      if(badge){
+        if(c > 0){
+          badge.textContent = c > 9 ? '9+' : c;
+        } else {
+          badge.remove();
+        }
+      } else if(c > 0) {
+        var btn = document.querySelector('.ad-notif-btn');
+        if(btn){
+          var b = document.createElement('span');
+          b.className = 'ad-notif-badge';
+          b.textContent = c > 9 ? '9+' : c;
+          btn.appendChild(b);
+        }
+      }
+    }
+  };
+  xhr.send();
+}
+</script>
+<script>
+// ── DATA ──
+var revData = [{"month":"Jan 2026","short":"Jan","rev":0,"cnt":0},{"month":"Feb 2026","short":"Feb","rev":0,"cnt":0},{"month":"Mar 2026","short":"Mar","rev":0,"cnt":0},{"month":"Apr 2026","short":"Apr","rev":0,"cnt":0},{"month":"May 2026","short":"May","rev":0,"cnt":0},{"month":"Jun 2026","short":"Jun","rev":620,"cnt":3},{"month":"Jul 2026","short":"Jul","rev":520,"cnt":3},{"month":"Aug 2026","short":"Aug","rev":2120,"cnt":9},{"month":"Sep 2026","short":"Sep","rev":2010,"cnt":9},{"month":"Oct 2026","short":"Oct","rev":2365,"cnt":9},{"month":"Nov 2026","short":"Nov","rev":3785,"cnt":16},{"month":"Dec 2026","short":"Dec","rev":2062.75,"cnt":8}];
+var forecastRev = 3450.1666666667;
+var peakThreshold = 1348.275;
+var lowThreshold = 898.85;
+var weeklyData = [{"week":"19 Oct - 25 Oct","label":"19\/10","rev":1060,"pay_cnt":4,"book_cnt":4,"checkin_cnt":1},{"week":"26 Oct - 01 Nov","label":"26\/10","rev":940,"pay_cnt":4,"book_cnt":4,"checkin_cnt":6},{"week":"02 Nov - 08 Nov","label":"02\/11","rev":845,"pay_cnt":3,"book_cnt":3,"checkin_cnt":1},{"week":"09 Nov - 15 Nov","label":"09\/11","rev":0,"pay_cnt":0,"book_cnt":0,"checkin_cnt":3},{"week":"16 Nov - 22 Nov","label":"16\/11","rev":1505,"pay_cnt":7,"book_cnt":7,"checkin_cnt":4},{"week":"23 Nov - 29 Nov","label":"23\/11","rev":1160,"pay_cnt":5,"book_cnt":5,"checkin_cnt":5},{"week":"30 Nov - 06 Dec","label":"Last Week","rev":565,"pay_cnt":3,"book_cnt":4,"checkin_cnt":4},{"week":"07 Dec - 13 Dec","label":"This Week","rev":1497.75,"pay_cnt":5,"book_cnt":7,"checkin_cnt":7}];
+var maxWeekRev = 1505;
+var dailyRevMap = {"2026-12-02":85,"2026-12-03":350,"2026-12-05":130,"2026-12-08":425,"2026-12-09":635,"2026-12-10":437.75};
+var maxDailyRev = 635;
+var svcData = [{"Service_ID":2,"Service_Name":"Standard Comfort Glamping \u2013 Camel Tent","Service_Type":"Glamping Package","total":"4587.75","cnt":16,"avg_guests":"3.8125"},{"Service_ID":3,"Service_Name":"Premium Glamping \u2013 Sweet House","Service_Type":"Glamping Package","total":3665,"cnt":10,"avg_guests":"3.6"},{"Service_ID":4,"Service_Name":"Premium Glamping \u2013 Elegant Tent","Service_Type":"Glamping Package","total":2835,"cnt":9,"avg_guests":"4"},{"Service_ID":1,"Service_Name":"Basic Eco Glamping \u2013 Bell Tent","Service_Type":"Glamping Package","total":1725,"cnt":16,"avg_guests":"3.4375"},{"Service_ID":5,"Service_Name":"Bring Your Own Tent","Service_Type":"Glamping Package","total":320,"cnt":5,"avg_guests":"3.4"}];
+var maxSvcRev = 4587.75;
+
+// ── REVENUE CHART (Canvas dual line + forecast) ──
+function drawRevenueChart(){
+  var c = document.getElementById('revenueChart');
+  if(!c){ setTimeout(drawRevenueChart,100); return; }
+  var rect = c.parentElement.getBoundingClientRect();
+  var w = rect.width - 20;
+  var h = 260;
+  c.width = w * 2; c.height = h * 2;
+  c.style.width = w+'px'; c.style.height = h+'px';
+  var ctx = c.getContext('2d');
+  ctx.scale(2,2);
+
+  var pad = {top:20, right:20, bottom:40, left:50};
+  var cw = w - pad.left - pad.right;
+  var ch = h - pad.top - pad.bottom;
+  var n = revData.length;
+  var allVals = revData.map(function(d){ return d.rev; });
+  allVals.push(forecastRev);
+  var maxVal = Math.max.apply(null, allVals) * 1.15;
+  var minVal = 0;
+
+  function xPos(i){ return pad.left + (i / (n)) * cw; }
+  function yPos(v){ return pad.top + ch - ((v - minVal) / (maxVal - minVal)) * ch; }
+
+  // Grid
+  ctx.strokeStyle = '#E8E4DC'; ctx.lineWidth = 0.5;
+  ctx.font = '10px DM Sans, sans-serif'; ctx.fillStyle = '#7A7A72'; ctx.textAlign = 'right';
+  var steps = 5;
+  for(var i=0;i<=steps;i++){
+    var v = minVal + (maxVal - minVal) * (i/steps);
+    var y = yPos(v);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w-pad.right, y); ctx.stroke();
+    ctx.fillText('RM '+Math.round(v/1000)+'k', pad.left-6, y+3);
+  }
+
+  // X labels
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7A7A72';
+  revData.forEach(function(d,i){
+    ctx.fillText(d.short, xPos(i + 0.5), h - pad.bottom + 18);
+  });
+  // Forecast label
+  ctx.fillStyle = '#7C3AED'; ctx.font = '10px DM Sans, sans-serif';
+  ctx.fillText('Forecast', xPos(n-0.5)+cw/(n*2), h - pad.bottom + 18);
+
+  // Background regions (peak/normal/low)
+  revData.forEach(function(d,i){
+    // Draw vertical strip for entire month
+    var x1 = xPos(i);
+    var x2 = xPos(i+1);
+    var y0 = yPos(0);
+    if(d.rev >= peakThreshold){
+      ctx.fillStyle = 'rgba(11,106,72,0.06)';
+    } else if(d.rev <= lowThreshold){
+      ctx.fillStyle = 'rgba(234,88,12,0.05)';
+    } else {
+      ctx.fillStyle = 'rgba(64,145,108,0.03)';
+    }
+    ctx.fillRect(x1, pad.top, x2-x1, ch);
+  });
+
+  // Dots + area fill for actual data
+  var dotPositions = [];
+  revData.forEach(function(d,i){
+    var x = xPos(i+0.5);
+    var y = yPos(d.rev);
+    dotPositions.push({x:x,y:y,rev:d.rev,month:d.short,idx:i});
+  });
+
+  // Gradient fill under actual line
+  var grad = ctx.createLinearGradient(0, pad.top, 0, pad.top+ch);
+  grad.addColorStop(0, 'rgba(11,106,72,0.15)');
+  grad.addColorStop(1, 'rgba(11,106,72,0.01)');
+  ctx.beginPath();
+  ctx.moveTo(dotPositions[0].x, pad.top+ch);
+  dotPositions.forEach(function(p){ ctx.lineTo(p.x, p.y); });
+  ctx.lineTo(dotPositions[dotPositions.length-1].x, pad.top+ch);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Solid line (actual)
+  ctx.beginPath();
+  dotPositions.forEach(function(p,i){
+    if(i===0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+  });
+  ctx.strokeStyle = '#0b6a48'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Forecast (dotted line)
+  var lastActual = dotPositions[dotPositions.length-1];
+  var fx = xPos(n + 0.5);
+  var fy = yPos(forecastRev);
+  ctx.beginPath();
+  ctx.setLineDash([5,4]);
+  ctx.moveTo(lastActual.x, lastActual.y);
+  ctx.lineTo(fx, fy);
+  ctx.strokeStyle = '#7C3AED'; ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Forecast dot
+  ctx.beginPath();
+  ctx.arc(fx, fy, 5, 0, Math.PI*2);
+  ctx.fillStyle = '#7C3AED';
+  ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Dots on actual line (color-coded)
+  dotPositions.forEach(function(p){
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI*2);
+    if(p.rev >= peakThreshold) ctx.fillStyle = '#0b6a48';
+    else if(p.rev <= lowThreshold) ctx.fillStyle = '#EA580C';
+    else ctx.fillStyle = '#40916C';
+    ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+
+  // Legend
+  var lx = pad.left + 10;
+  var ly = pad.top + 14;
+  ctx.font = '10px DM Sans, sans-serif';
+  var legends = [
+    {color:'#0b6a48', label:'Actual Revenue'},
+    {color:'#7C3AED', label:'Forecast'},
+    {color:'rgba(11,106,72,0.2)', label:'Peak (green)'},
+    {color:'rgba(234,88,12,0.2)', label:'Low (orange)'}
+  ];
+  legends.forEach(function(l){
+    ctx.fillStyle = l.color;
+    ctx.fillRect(lx, ly, 14, 10);
+    ctx.fillStyle = '#3A3A38';
+    ctx.textAlign = 'left';
+    ctx.fillText(l.label, lx+18, ly+9);
+    lx += ctx.measureText(l.label).width + 30;
+  });
+}
+
+// ── WEEKLY CHART ──
+function drawWeeklyChart(){
+  var c = document.getElementById('weeklyChart');
+  if(!c){ setTimeout(drawWeeklyChart,100); return; }
+  var rect = c.parentElement.getBoundingClientRect();
+  var w = rect.width - 20;
+  var h = 160;
+  c.width = w * 2; c.height = h * 2;
+  c.style.width = w+'px'; c.style.height = h+'px';
+  var ctx = c.getContext('2d');
+  ctx.scale(2,2);
+
+  var pad = {top:10, right:10, bottom:30, left:40};
+  var cw = w - pad.left - pad.right;
+  var ch = h - pad.top - pad.bottom;
+  var n = weeklyData.length;
+  var maxV = maxWeekRev * 1.2;
+
+  function xPos(i){ return pad.left + (i + 0.5) / n * cw; }
+  function yPos(v){ return pad.top + ch - (v / maxV) * ch; }
+
+  // Grid
+  ctx.strokeStyle = '#E8E4DC'; ctx.lineWidth = 0.5;
+  ctx.font = '9px DM Sans, sans-serif'; ctx.fillStyle = '#7A7A72'; ctx.textAlign = 'right';
+  for(var i=0;i<=3;i++){
+    var v = maxV * (i/3);
+    var y = yPos(v);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w-pad.right, y); ctx.stroke();
+    ctx.fillText('RM '+Math.round(v), pad.left-4, y+3);
+  }
+
+  // Bars
+  var barW = Math.min(cw/n * 0.55, 30);
+  weeklyData.forEach(function(d,i){
+    var x = xPos(i) - barW/2;
+    var y = yPos(d.rev);
+    var bh = ch * (d.rev / maxV);
+    // Gradient for current/last week
+    var clr;
+    if(i === n-1) clr = '#0b6a48';
+    else if(i === n-2) clr = '#40916C';
+    else clr = 'rgba(64,145,108,0.3)';
+    ctx.fillStyle = clr;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, bh, [3,3,0,0]);
+    ctx.fill();
+
+    // Value label
+    if(d.rev > 0 && (i === n-1 || i === n-2)){
+      ctx.fillStyle = '#1A1A18'; ctx.font = 'bold 9px DM Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RM '+Math.round(d.rev/1000)+'k', x+barW/2, y-4);
+    }
+
+    // X label
+    ctx.fillStyle = '#7A7A72'; ctx.font = '8px DM Sans, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(d.label, x+barW/2, h - pad.bottom + 14);
+  });
+}
+
+// roundRect polyfill for Canvas
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,rad){
+    var r = Array.isArray(rad) ? rad : [rad,rad,rad,rad];
+    this.moveTo(x+r[0], y);
+    this.lineTo(x+w-r[1], y);
+    this.quadraticCurveTo(x+w, y, x+w, y+r[1]);
+    this.lineTo(x+w, y+h-r[2]);
+    this.quadraticCurveTo(x+w, y+h, x+w-r[2], y+h);
+    this.lineTo(x+r[3], y+h);
+    this.quadraticCurveTo(x, y+h, x, y+h-r[3]);
+    this.lineTo(x, y+r[0]);
+    this.quadraticCurveTo(x, y, x+r[0], y);
+    this.closePath();
+    return this;
+  };
+}
+
+// ── RADAR CHART ──
+function drawRadarChart(){
+  var c = document.getElementById('radarChart');
+  if(!c){ setTimeout(drawRadarChart,100); return; }
+  // Use fixed canvas size from HTML attributes
+  var w = c.width, h = c.height;
+  if(w < 100) return;
+  var ctx = c.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+
+  var pad = 36;
+  var cx = w/2, cy = h/2 + 6;
+  var radius = Math.min(w,h)/2 - pad;
+
+  // Prepare normalized data
+  var labels = [], revNorm = [], bkNorm = [], dmNorm = [];
+  var maxG = 0;
+  svcData.forEach(function(s){
+    labels.push(s.Service_Name.length > 14 ? s.Service_Name.substring(0,12)+'..' : s.Service_Name);
+    revNorm.push(maxSvcRev > 0 ? s.total / maxSvcRev : 0);
+    bkNorm.push(Math.min(1, s.cnt / 20)); // cap at 20 bookings
+    dmNorm.push(Math.min(1, s.avg_guests / 8)); // cap at 8 avg guests
+    if(s.cnt > maxG) maxG = s.cnt;
+  });
+
+  // Normalize booking frequency properly
+  var maxBk = Math.max.apply(null, svcData.map(function(s){ return s.cnt; })) || 1;
+  svcData.forEach(function(s,i){
+    bkNorm[i] = s.cnt / maxBk;
+  });
+
+  var nMetrics = 3;
+  var angles = []; // [revenue, bookings, demand]
+  for(var i=0;i<nMetrics;i++){
+    angles.push(-Math.PI/2 + (i / nMetrics) * Math.PI * 2);
+  }
+
+  function polarX(angle, norm){ return cx + radius * norm * Math.cos(angle); }
+  function polarY(angle, norm){ return cy + radius * norm * Math.sin(angle); }
+
+  // Grid rings
+  var rings = [0.2, 0.4, 0.6, 0.8, 1.0];
+  ctx.strokeStyle = '#E0DDD6'; ctx.lineWidth = 0.8;
+  rings.forEach(function(r){
+    ctx.beginPath();
+    for(var a=0;a<=Math.PI*2;a+=0.05){
+      var x = cx + radius * r * Math.cos(a);
+      var y = cy + radius * r * Math.sin(a);
+      if(a===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath(); ctx.stroke();
+  });
+
+  // Axes
+  var axisLabels = ['Revenue','Bookings','Demand'];
+  ctx.strokeStyle = '#D0CCC4'; ctx.lineWidth = 1;
+  ctx.font = '11px DM Sans, sans-serif'; ctx.fillStyle = '#3A3A38'; ctx.textAlign = 'center';
+  angles.forEach(function(a,i){
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(polarX(a,1), polarY(a,1)); ctx.stroke();
+    var lx = polarX(a, 1.15), ly = polarY(a, 1.15);
+    ctx.fillStyle = '#3A3A38';
+    ctx.fillText(axisLabels[i], lx, ly+4);
+  });
+
+  // Service polygons
+  var svcColors = ['#0b6a48','#C9922A','#7C3AED','#40916C','#E63946','#EA580C','#0891B2'];
+  svcData.forEach(function(s,i){
+    var vals = [revNorm[i], bkNorm[i], dmNorm[i]];
+    var color = svcColors[i % svcColors.length];
+    ctx.beginPath();
+    angles.forEach(function(a,j){
+      var x = polarX(a, vals[j]);
+      var y = polarY(a, vals[j]);
+      if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = color.replace(')',',0.1)').replace('rgb','rgba');
+    if(ctx.fillStyle.indexOf('rgba') === -1) ctx.fillStyle = 'rgba(11,106,72,0.1)';
+    ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Dot at each vertex
+    angles.forEach(function(a,j){
+      var x = polarX(a, vals[j]);
+      var y = polarY(a, vals[j]);
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2);
+      ctx.fillStyle = color; ctx.fill();
+    });
+  });
+
+  // Legend
+  var lx = 20, ly = h - 10;
+  ctx.font = '10px DM Sans, sans-serif'; ctx.textAlign = 'left';
+  svcData.forEach(function(s,i){
+    var color = svcColors[i % svcColors.length];
+    ctx.fillStyle = color;
+    ctx.fillRect(lx, ly-7, 10, 10);
+    ctx.fillStyle = '#3A3A38';
+    ctx.fillText(s.Service_Name, lx+14, ly+2);
+    lx += ctx.measureText(s.Service_Name).width + 28;
+    if(lx > w - 60){ lx = 20; ly += 18; }
+  });
+}
+
+// ── HEATMAP ──
+function renderHeatmap(){
+  var grid = document.getElementById('heatmapGrid');
+  if(!grid) return;
+  var now = new Date();
+  var year = now.getFullYear();
+  var month = now.getMonth();
+  var daysInMonth = new Date(year, month+1, 0).getDate();
+  var firstDay = new Date(year, month, 1).getDay(); // 0=Sun
+
+  var dayLabels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var html = '';
+  dayLabels.forEach(function(l){
+    html += '<div class="heatmap-day-label">'+l+'</div>';
+  });
+
+  // Empty cells before first day
+  for(var i=0;i<firstDay;i++) html += '<div class="heatmap-cell empty"></div>';
+
+  for(var d=1;d<=daysInMonth;d++){
+    var dateStr = year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var rev = dailyRevMap[dateStr] || 0;
+    var cls = 'heatmap-cell';
+    var title = dateStr;
+    if(rev === 0){
+      cls += ' empty';
+      title += ' — No revenue';
+    } else {
+      var ratio = rev / maxDailyRev;
+      if(ratio >= 0.75) cls += ' peak';
+      else if(ratio >= 0.4) cls += ' high';
+      else if(ratio >= 0.15) cls += ' medium';
+      else cls += ' low';
+      title += ' — RM '+rev.toFixed(2);
+    }
+    html += '<div class="'+cls+'" title="'+title+'">'+d+'</div>';
+  }
+  grid.innerHTML = html;
+}
+
+// ── INIT ──
+window.addEventListener('load', function(){
+  drawRevenueChart();
+  drawWeeklyChart();
+  renderHeatmap();
+});
+
+window.addEventListener('resize', function(){
+  drawRevenueChart();
+  drawWeeklyChart();
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="../index.html">Customer</a><a href="../staff/dashboard.html">Staff</a><a href="../admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Merchang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#F0EDE6}
+.ad-nav{position:fixed;top:0;left:0;right:0;height:60px;background:#1B4332;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.ad-nav-brand{color:#fff;font-family:'Playfair Display',serif;font-size:20px;font-weight:800;text-decoration:none}
+.ad-nav-brand span{color:#C9922A}
+.ad-nav-right{display:flex;align-items:center;gap:16px;color:#fff}
+.ad-nav-user{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.1);border-radius:50px;padding:8px 16px}
+.ad-nav-avatar{width:32px;height:32px;border-radius:50%;background:#C9922A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#1B4332}
+.ad-nav-name{font-size:13px;font-weight:600}
+.ad-nav-logout{background:rgba(229,62,62,0.2);color:#E63946;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;text-decoration:none}
+.ad-nav-logout:hover{background:#E63946;color:#fff}
+.ad-sidebar{position:fixed;top:60px;left:0;bottom:0;width:240px;background:#fff;border-right:1px solid rgba(0,0,0,0.08);z-index:90;overflow-y:auto;padding:20px 0}
+.ad-sidebar-label{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#9A9A92;padding:12px 20px 6px}
+.ad-sidebar-link{display:flex;align-items:center;gap:12px;padding:12px 20px;text-decoration:none;color:#3A3A38;font-size:14px;font-weight:500;transition:all 0.15s;border-left:3px solid transparent}
+.ad-sidebar-link:hover{background:rgba(27,67,50,0.04);color:#1B4332}
+.ad-sidebar-link.active{background:rgba(27,67,50,0.06);color:#1B4332;border-left-color:#1B4332;font-weight:600}
+.ad-sidebar-link svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.ad-content{margin-left:240px;margin-top:60px;padding:24px;min-height:calc(100vh - 60px);background:#F0EDE6}
+.ad-page-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:#1A1A18;margin-bottom:4px}
+.ad-page-sub{font-size:14px;color:#7A7A72;margin-bottom:24px}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.ad-stat{background:#fff;border-radius:14px;padding:20px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:transform 0.2s}
+.ad-stat:hover{transform:translateY(-2px)}
+.ad-stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.ad-stat-icon.green{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.ad-stat-icon.gold{background:rgba(201,146,42,0.12);color:#C9922A}
+.ad-stat-icon.blue{background:rgba(64,145,108,0.12);color:#40916C}
+.ad-stat-icon.red{background:rgba(230,57,70,0.08);color:#E63946}
+.ad-stat-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:#1A1A18;margin-bottom:2px}
+.ad-stat-label{font-size:13px;color:#7A7A72}
+.ad-card{background:#fff;border-radius:16px;padding:24px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);margin-bottom:20px}
+.ad-card-title{font-size:18px;font-weight:700;color:#1A1A18;margin-bottom:4px}
+.ad-card-sub{font-size:13px;color:#7A7A72;margin-bottom:20px}
+.ad-table{width:100%;border-collapse:collapse;font-size:14px}
+.ad-table th{text-align:left;padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7A7A72;border-bottom:2px solid #E8E4DC;background:#F0EDE6}
+.ad-table td{padding:14px 16px;border-bottom:1px solid #F0EDE6;vertical-align:middle}
+.ad-table tr:hover td{background:rgba(45,106,79,0.02)}
+.ad-badge{display:inline-flex;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600}
+.ad-badge.pending{background:rgba(201,146,42,0.12);color:#C9922A}
+.ad-badge.paid{background:rgba(64,145,108,0.12);color:#40916C}
+.ad-badge.active,.ad-badge.confirmed,.ad-badge.completed{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.ad-badge.cancelled,.ad-badge.inactive{background:rgba(230,57,70,0.08);color:#E63946}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:1024px){.grid-2{grid-template-columns:1fr}}
+@media(max-width:768px){.ad-sidebar{width:100%;height:auto;position:relative;top:0}.ad-content{margin-left:0;padding:16px}.stat-cards{grid-template-columns:1fr 1fr}}
+/* calendar */
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:50px;border:1.5px solid rgba(0,0,0,0.1);background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:#1A1A18;text-decoration:none;transition:all 0.2s}
+.cal-nav-btn:hover{background:#1B4332;color:#fff;border-color:#1B4332}
+.cal-month-label{font-size:16px;font-weight:700;color:#1A1A18;min-width:160px;text-align:center}
+.cal-wrap{overflow-x:auto}
+.cal-table{border-collapse:collapse;font-size:12px;min-width:100%}
+.cal-table th{text-align:center;padding:6px 4px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7A7A72;border-bottom:2px solid #E8E4DC;background:#F0EDE6;min-width:32px}
+.cal-table th:first-child{text-align:left;padding-left:10px;min-width:120px;position:sticky;left:0;z-index:2;background:#F0EDE6}
+.cal-table td{text-align:center;padding:6px 2px;border-bottom:1px solid #F0EDE6;font-size:12px;font-weight:600}
+.cal-table td:first-child{text-align:left;padding-left:10px;font-weight:600;color:#1A1A18;position:sticky;left:0;z-index:1;background:#fff;white-space:nowrap}
+.cal-svc-type{font-size:9px;font-weight:500;color:#7A7A72;display:block}
+.cell-3{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(11,138,111,0.12);color:#0B8A6F;border-radius:6px;font-size:13px;font-weight:700}
+.cell-2{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(45,106,79,0.12);color:#2D6A4F;border-radius:6px;font-size:13px;font-weight:700}
+.cell-1{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(217,119,6,0.12);color:#D97706;border-radius:6px;font-size:13px;font-weight:700}
+.cell-full{display:inline-flex;height:26px;align-items:center;justify-content:center;padding:0 6px;background:rgba(230,57,70,0.08);color:#E63946;border-radius:6px;font-size:11px;font-weight:600}
+.cell-closed{color:#B8B4AA;font-size:9px;font-weight:500}
+.cell-click{cursor:pointer;transition:transform 0.1s}
+.cell-click:hover{transform:scale(1.1)}
+.cal-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 14px;background:#fff;border-radius:10px;border:1px solid rgba(0,0,0,0.05)}
+.cal-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#3A3A38}
+/* modal */
+.ad-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.ad-modal{background:#fff;border-radius:20px;max-width:600px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.ad-modal-header{padding:24px 28px 0;display:flex;justify-content:space-between;align-items:center}
+.ad-modal-title{font-size:20px;font-weight:700;color:#1A1A18}
+.ad-modal-close{width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,0.06);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:#1A1A18;text-decoration:none;transition:background 0.2s}
+.ad-modal-close:hover{background:rgba(0,0,0,0.1)}
+.ad-modal-body{padding:20px 28px 28px}
+.chart-wrap{position:relative;width:100%}
+.chart-wrap canvas{width:100%!important;height:auto!important}
+.ad-notif-btn{position:relative;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background 0.2s}
+.ad-notif-btn:hover{background:rgba(255,255,255,0.2)}
+.ad-notif-icon{width:18px;height:18px;fill:#fff}
+.ad-notif-badge{position:absolute;top:-4px;right:-4px;background:#E63946;color:#fff;font-size:9px;font-weight:700;min-width:18px;height:18px;border-radius:50px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #1B4332}
+.ad-notif-dropdown{position:absolute;top:100%;right:0;margin-top:8px;width:340px;max-height:400px;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.15);border:1px solid rgba(0,0,0,0.06);z-index:300;display:none}
+.ad-notif-dropdown.show{display:block}
+.ad-notif-header{padding:14px 16px;font-size:13px;font-weight:700;color:#1A1A18;border-bottom:1px solid #F0EDE6;display:flex;justify-content:space-between;align-items:center}
+.ad-notif-header a{font-size:11px;font-weight:600;color:#1B4332;text-decoration:none;cursor:pointer}
+.ad-notif-item{padding:12px 16px;border-bottom:1px solid #F0EDE6;cursor:pointer;transition:background 0.15s;display:flex;align-items:flex-start;gap:10px}
+.ad-notif-item:hover{background:rgba(27,67,50,0.03)}
+.ad-notif-item.unread{background:rgba(27,67,50,0.05)}
+.ad-notif-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:#1B4332;margin-top:5px}
+.ad-notif-item.read .ad-notif-dot{background:transparent}
+.ad-notif-msg{font-size:13px;color:#1A1A18;line-height:1.4}
+.ad-notif-time{font-size:11px;color:#9A9A92;margin-top:2px}
+.ad-notif-empty{padding:30px;text-align:center;color:#9A9A92;font-size:13px}
+</style>
+</head>
+<body>
+<div class="ad-nav">
+  <a href="dashboard.html" class="ad-nav-brand">Merchang<span>Admin</span></a>
+  <div class="ad-nav-right">
+    <div class="ad-nav-user">
+      <div class="ad-nav-avatar">A</div>
+      <span class="ad-nav-name">Admin</span>
+    </div>
+    <div style="position:relative">
+  <button class="ad-notif-btn" onclick="toggleNotif()" title="Notifications">
+    <svg class="ad-notif-icon" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span class="ad-notif-badge">2</span>
+      </button>
+  <div class="ad-notif-dropdown" id="notifDropdown">
+    <div class="ad-notif-header">
+      <span>Notifications</span>
+            <a onclick="markAllRead()">Mark all read</a>
+          </div>
+                <div class="ad-notif-item unread" onclick="markRead(6)">
+        <div class="ad-notif-dot"></div>
+        <div>
+          <div class="ad-notif-msg">New booking #134 - Nur Azura (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="ad-notif-time">10 Dec 02:35</div>
+        </div>
+      </div>
+            <div class="ad-notif-item unread" onclick="markRead(7)">
+        <div class="ad-notif-dot"></div>
+        <div>
+          <div class="ad-notif-msg">Payment received for booking #132</div>
+          <div class="ad-notif-time">09 Dec 16:30</div>
+        </div>
+      </div>
+            </div>
+</div>
+    <a href="login.html" class="ad-nav-logout">Logout</a>
+  </div>
+</div>
+<aside class="ad-sidebar">
+  <div class="ad-sidebar-label">Dashboard</div>
+  <a href="dashboard.html" class="ad-sidebar-link active">
+    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview
+  </a>
+  <div class="ad-sidebar-label">Management</div>
+  <a href="staff.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Staff
+  </a>
+  <a href="feedback.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>Feedback
+  </a>
+  <div class="ad-sidebar-label">Analytics</div>
+  <a href="reports.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Reports
+  </a>
+  <div class="ad-sidebar-label" style="margin-top:8px">System</div>
+  <a href="settings.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z"/></svg>Settings
+  </a>
+</aside>
+<div class="ad-content">
+  <h1 class="ad-page-title">Dashboard Overview</h1>
+  <p class="ad-page-sub">Welcome back, Admin. Here's your platform summary.</p>
+  <div class="stat-cards">
+    <div class="ad-stat">
+      <div class="ad-stat-icon green">&#128197;</div>
+      <div class="ad-stat-value">60</div>
+      <div class="ad-stat-label">Total Bookings</div>
+    </div>
+    <div class="ad-stat">
+      <div class="ad-stat-icon gold">&#128101;</div>
+      <div class="ad-stat-value">6</div>
+      <div class="ad-stat-label">Customers</div>
+    </div>
+    <div class="ad-stat">
+      <div class="ad-stat-icon blue">&#128105;&#8205;&#128188;</div>
+      <div class="ad-stat-value">2</div>
+      <div class="ad-stat-label">Staff Members</div>
+    </div>
+    <div class="ad-stat">
+      <div class="ad-stat-icon green">&#128176;</div>
+      <div class="ad-stat-value">RM 13,482.75</div>
+      <div class="ad-stat-label">Total Revenue</div>
+    </div>
+    <div class="ad-stat">
+      <div class="ad-stat-icon gold">&#9203;</div>
+      <div class="ad-stat-value">2</div>
+      <div class="ad-stat-label">Pending Bookings</div>
+    </div>
+    <div class="ad-stat">
+      <div class="ad-stat-icon red">&#9993;</div>
+      <div class="ad-stat-value">0</div>
+      <div class="ad-stat-label">Pending Feedback</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="ad-card">
+      <h3 class="ad-card-title">Daily Bookings (Last 14 Days)</h3>
+      <p class="ad-card-sub">Number of bookings created per day</p>
+      <div class="chart-wrap"><canvas id="dailyChart" height="140"></canvas></div>
+      <div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap">
+        <span style="font-size:12px;color:#7A7A72">Total: <strong style="color:#1A1A18">12</strong> bookings</span>
+        <span style="font-size:12px;color:#7A7A72">Average: <strong style="color:#1A1A18">0.9</strong>/day</span>
+      </div>
+    </div>
+    <div class="ad-card">
+      <h3 class="ad-card-title">Staff Activity Log</h3>
+      <p class="ad-card-sub">Recent staff login / logout activity</p>
+      <div style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px">
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border-radius:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(45,106,79,0.1);display:flex;align-items:center;justify-content:center;font-size:16px">🟢</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:#1A1A18">Nabilah</div>
+            <div style="font-size:12px;color:#7A7A72">Logged in · 10 Dec 2026, 03:10 PM</div>
+          </div>
+          <span style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:50px;background:rgba(45,106,79,0.1);color:#2D6A4F">Login</span>
+        </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#F9F8F4;border-radius:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(45,106,79,0.1);display:flex;align-items:center;justify-content:center;font-size:16px">🟢</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:#1A1A18">Nabilah</div>
+            <div style="font-size:12px;color:#7A7A72">Logged in · 09 Dec 2026, 04:26 PM</div>
+          </div>
+          <span style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:50px;background:rgba(45,106,79,0.1);color:#2D6A4F">Login</span>
+        </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border-radius:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(45,106,79,0.1);display:flex;align-items:center;justify-content:center;font-size:16px">🟢</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:#1A1A18">Nabilah</div>
+            <div style="font-size:12px;color:#7A7A72">Logged in · 08 Dec 2026, 05:07 PM</div>
+          </div>
+          <span style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:50px;background:rgba(45,106,79,0.1);color:#2D6A4F">Login</span>
+        </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#F9F8F4;border-radius:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(230,57,70,0.08);display:flex;align-items:center;justify-content:center;font-size:16px">🔴</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:#1A1A18">Sufian</div>
+            <div style="font-size:12px;color:#7A7A72">Logged out · 08 Dec 2026, 05:01 PM</div>
+          </div>
+          <span style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:50px;background:rgba(230,57,70,0.08);color:#E63946">Logout</span>
+        </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border-radius:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(45,106,79,0.1);display:flex;align-items:center;justify-content:center;font-size:16px">🟢</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:#1A1A18">Sufian</div>
+            <div style="font-size:12px;color:#7A7A72">Logged in · 08 Dec 2026, 09:02 AM</div>
+          </div>
+          <span style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:50px;background:rgba(45,106,79,0.1);color:#2D6A4F">Login</span>
+        </div>
+              </div>
+    </div>
+  </div>
+
+  <div class="ad-card">
+    <h3 class="ad-card-title">Weekly Booking Trend (Last 8 Weeks)</h3>
+    <p class="ad-card-sub">Bookings created per week</p>
+    <div class="chart-wrap"><canvas id="weeklyChart" height="140"></canvas></div>
+  </div>
+</div>
+
+<script>
+function toggleNotif(){
+  var dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('show');
+}
+document.addEventListener('click', function(e){
+  var dd = document.getElementById('notifDropdown');
+  if(!e.target.closest('.ad-notif-btn') && !e.target.closest('.ad-notif-dropdown')){
+    dd.classList.remove('show');
+  }
+});
+function markRead(id){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?id=' + id, true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var item = document.querySelector('.ad-notif-item .ad-notif-dot');
+      if(item) item = item.closest('.ad-notif-item');
+      if(item){
+        item.classList.remove('unread');
+        item.classList.add('read');
+      }
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function markAllRead(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?all=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      document.querySelectorAll('.ad-notif-item.unread').forEach(function(el){
+        el.classList.remove('unread');
+        el.classList.add('read');
+      });
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function updateNotifCount(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?count=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var badge = document.querySelector('.ad-notif-badge');
+      var c = parseInt(xhr.responseText);
+      if(badge){
+        if(c > 0){
+          badge.textContent = c > 9 ? '9+' : c;
+        } else {
+          badge.remove();
+        }
+      } else if(c > 0) {
+        var btn = document.querySelector('.ad-notif-btn');
+        if(btn){
+          var b = document.createElement('span');
+          b.className = 'ad-notif-badge';
+          b.textContent = c > 9 ? '9+' : c;
+          btn.appendChild(b);
+        }
+      }
+    }
+  };
+  xhr.send();
+}
+</script>
+<script>
+function drawLineChart(canvasId, data, labels, color, label) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.clientWidth || 600;
+  const H = 140;
+  canvas.width = W * 2; canvas.height = H * 2;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.scale(2, 2);
+
+  const pad = { t: 8, r: 12, b: 28, l: 28 };
+  const w = W - pad.l - pad.r;
+  const h = H - pad.t - pad.b;
+  const maxVal = Math.max(...data, 1);
+  const roundUp = Math.ceil(maxVal / Math.max(1, Math.pow(10, Math.floor(Math.log10(maxVal))-1))) * Math.pow(10, Math.floor(Math.log10(maxVal))-1);
+  const yMax = Math.max(roundUp, maxVal * 1.15);
+  const points = data.map((v, i) => ({ x: pad.l + (i / (data.length - 1 || 1)) * w, y: pad.t + h - (v / yMax) * h }));
+
+  // grid lines
+  for (let i = 0; i <= 3; i++) {
+    const y = pad.t + (h * i) / 3;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y);
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#9A9A92'; ctx.font = '9px DM Sans,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(yMax - (yMax * i) / 3), pad.l - 4, y + 3);
+  }
+
+  // gradient fill
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + h);
+  grad.addColorStop(0, color.replace('1)', '0.25)'));
+  grad.addColorStop(1, color.replace('1)', '0.02)'));
+  ctx.beginPath(); points.forEach((p, i) => { i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
+  ctx.lineTo(points[points.length - 1].x, pad.t + h); ctx.lineTo(points[0].x, pad.t + h); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  // line
+  ctx.beginPath(); points.forEach((p, i) => { i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // dots + labels
+  points.forEach((p, i) => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = '#1A1A18'; ctx.font = 'bold 8px DM Sans,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(data[i], p.x, p.y - 8);
+
+    ctx.fillStyle = '#9A9A92'; ctx.font = '8px DM Sans,sans-serif'; ctx.textAlign = 'center';
+    ctx.save(); ctx.translate(p.x, pad.t + h + 14); ctx.rotate(-0.4);
+    ctx.fillText(labels[i], 0, 0); ctx.restore();
+  });
+}
+document.addEventListener('DOMContentLoaded', function() {
+  drawLineChart('dailyChart', [1,0,0,0,0,1,1,1,1,0,1,2,2,2], ['27 Nov','28 Nov','29 Nov','30 Nov','01 Dec','02 Dec','03 Dec','04 Dec','05 Dec','06 Dec','07 Dec','08 Dec','09 Dec','10 Dec'], 'rgba(27,67,50,1)', 'Bookings');
+  drawLineChart('weeklyChart', [4,4,3,0,7,5,4,7], ['19/10','26/10','02/11','09/11','16/11','23/11','30/11','07/12'], 'rgba(201,146,42,1)', 'Bookings');
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="../index.html">Customer</a><a href="../staff/dashboard.html">Staff</a><a href="../admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Standard Comfort Glamping – Camel Tent — Merchang Glamping</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#C9922A;--gold-light:#E8B84B;--green-dark:#1B4332;--green-mid:#2D6A4F;--green-light:#40916C;--green-pale:#B7E4C7;--cream:#F0EDE6;--cream-dark:#E8E4DC;--charcoal:#1A1A18;--text-body:#3A3A38;--text-muted:#7A7A72;--white:#FFFFFF;--red:#E53E3E}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-body);min-height:100vh}
+.bk-hero{position:relative;height:200px;display:flex;align-items:flex-end;overflow:hidden;margin-top:70px}
+.bk-hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--green-dark),var(--green-mid))}
+.bk-hero-content{position:relative;z-index:2;padding:0 60px 28px}
+.bk-hero-content h1{font-family:'Playfair Display',serif;font-size:32px;font-weight:800;color:#fff;margin-bottom:6px}
+.bk-hero-content p{font-size:14px;color:rgba(255,255,255,0.7)}
+.service-bar{background:var(--white);border-bottom:1px solid rgba(0,0,0,0.06);padding:16px 60px;display:flex;align-items:center;gap:20px}
+.sb-icon{width:52px;height:52px;border-radius:14px;background:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
+.sb-info{flex:1}
+.sb-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--charcoal)}
+.sb-meta{font-size:13px;color:var(--text-muted);margin-top:2px}
+.sb-price{font-size:22px;font-weight:700;color:var(--green-dark)}
+.sb-price span{font-size:13px;font-weight:400;color:var(--text-muted)}
+.sb-back{color:var(--green-mid);font-size:13px;font-weight:600;text-decoration:none;border:1.5px solid rgba(45,106,79,0.2);border-radius:50px;padding:8px 16px;transition:all 0.2s}
+.sb-back:hover{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+.page-body{max-width:1000px;margin:0 auto;padding:32px 40px 60px}
+.card{background:var(--white);border-radius:20px;padding:28px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);margin-bottom:24px}
+.card-title{font-size:18px;font-weight:700;color:var(--charcoal);margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--text-muted);margin-bottom:22px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.cal-months{display:flex;align-items:center;gap:12px}
+.cal-nav-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.1);background:transparent;cursor:pointer;font-size:16px;color:var(--charcoal);transition:all 0.2s;font-weight:700}
+.cal-nav-btn:hover{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+.cal-month-lbl{font-size:14px;font-weight:700;color:var(--charcoal);min-width:150px;text-align:center}
+.two-months{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mg-title{font-size:13px;font-weight:700;color:var(--charcoal);text-align:center;margin-bottom:10px}
+.mg-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.mg-dow-cell{text-align:center;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);padding:4px 0}
+.mg-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.day{height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--text-body);cursor:pointer;transition:all 0.12s;position:relative;user-select:none}
+.day:hover:not(.past):not(.empty){background:rgba(27,67,50,0.08);color:var(--green-dark)}
+.day.empty{cursor:default;pointer-events:none}
+.day.past{color:rgba(0,0,0,0.15);cursor:not-allowed;pointer-events:none}
+.day.today{font-weight:700;color:var(--green-mid)}
+.day.today::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--green-mid)}
+.day.sel-start{background:var(--green-dark)!important;color:#fff!important;font-weight:700}
+.day.sel-end{background:var(--green-mid)!important;color:#fff!important;font-weight:700}
+.day.in-range{background:rgba(27,67,50,0.08)!important;color:var(--green-dark)!important}
+.dates-display{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-top:22px;padding-top:22px;border-top:1px solid rgba(0,0,0,0.06)}
+.dd-box{background:var(--cream);border-radius:14px;padding:16px;text-align:center}
+.dd-label{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.dd-date{font-size:16px;font-weight:700;color:var(--charcoal)}
+.dd-day{font-size:11px;color:var(--text-muted);margin-top:2px}
+.dd-arrow{font-size:22px;color:var(--green-mid);font-weight:700}
+.nights-pill{text-align:center;margin-top:14px}
+.nights-pill span{display:inline-flex;align-items:center;gap:6px;background:rgba(27,67,50,0.07);color:var(--green-dark);border-radius:50px;padding:6px 18px;font-size:13px;font-weight:600}
+.guest-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(0,0,0,0.05)}
+.guest-row:last-of-type{border-bottom:none;padding-bottom:0}
+.gr-lbl{font-size:14px;font-weight:500;color:var(--charcoal)}
+.gr-sub{font-size:11px;color:var(--text-muted)}
+.qty-ctrl{display:flex;align-items:center;gap:12px}
+.qty-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.1);background:transparent;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--charcoal);transition:all 0.15s}
+.qty-btn:hover{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+.qty-btn:disabled{opacity:0.25;cursor:not-allowed}
+.qty-val{font-size:18px;font-weight:700;color:var(--charcoal);min-width:28px;text-align:center}
+.pax-limit{background:rgba(201,146,42,0.08);border:1px solid rgba(201,146,42,0.2);border-radius:10px;padding:10px 14px;font-size:12px;color:#8B6914;margin-top:14px;display:flex;align-items:center;gap:8px}
+.entry-bar{background:rgba(27,67,50,0.05);border:1px solid rgba(27,67,50,0.1);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--green-dark);margin-top:12px;line-height:1.5}
+.sr-textarea{width:100%;background:var(--cream);border:1.5px solid rgba(0,0,0,0.08);border-radius:12px;padding:14px;font-size:14px;color:var(--charcoal);outline:none;resize:vertical;min-height:90px;font-family:'DM Sans',sans-serif;line-height:1.6}
+.sr-textarea:focus{border-color:var(--green-mid);background:var(--white)}
+.sr-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sr-tag{background:var(--cream);border:1.5px solid rgba(0,0,0,0.08);color:var(--text-body);border-radius:50px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.sr-tag:hover,.sr-tag.active{background:rgba(27,67,50,0.07);border-color:var(--green-mid);color:var(--green-dark)}
+.sr-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sr-reset{font-size:12px;color:var(--text-muted);cursor:pointer;background:none;border:1.5px solid rgba(0,0,0,0.1);border-radius:50px;padding:5px 14px;transition:all 0.15s;font-family:'DM Sans',sans-serif;font-weight:500}
+.sr-reset:hover{border-color:var(--red);color:var(--red)}
+.summary-box{background:var(--white);border-radius:20px;padding:24px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);position:sticky;top:100px}
+.sc-title{font-size:16px;font-weight:700;color:var(--charcoal);margin-bottom:18px}
+.sum-preview{display:flex;gap:12px;align-items:center;background:var(--cream);border-radius:14px;padding:14px;margin-bottom:18px}
+.sum-prev-icon{width:48px;height:48px;border-radius:12px;background:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+.sum-prev-name{font-size:14px;font-weight:600;color:var(--charcoal)}
+.sum-prev-type{font-size:11px;color:var(--text-muted);margin-top:2px}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted);margin-bottom:10px}
+.sum-row span:last-child{font-weight:600;color:var(--text-body)}
+.sum-row.total{font-size:17px;font-weight:700;color:var(--charcoal);border-top:1px solid rgba(0,0,0,0.08);padding-top:12px;margin-top:8px}
+.sum-row.total span:last-child{color:var(--charcoal)}
+.avail-badge{text-align:center;border-radius:12px;padding:10px;font-size:13px;font-weight:600;margin-bottom:14px}
+.avail-badge.ok{background:rgba(27,67,50,0.07);color:var(--green-dark)}
+.avail-badge.warn{background:rgba(221,107,32,0.08);color:#B8860B}
+.btn-confirm{width:100%;background:var(--green-dark);color:#fff;border:none;border-radius:50px;padding:17px;font-size:15px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;box-shadow:0 4px 16px rgba(27,67,50,0.2)}
+.btn-confirm:hover:not(:disabled){background:var(--green-mid);transform:translateY(-1px)}
+.btn-confirm:disabled{opacity:0.35;cursor:not-allowed}
+.secure-note{text-align:center;font-size:11px;color:var(--text-muted);margin-top:10px}
+.cart-items-summary{background:var(--cream);border-radius:12px;padding:14px;margin-bottom:14px}
+.cart-item-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-body);padding:4px 0}
+.cart-item-row span:first-child{color:var(--text-muted)}
+.summary-grid{display:grid;grid-template-columns:1fr 360px;gap:28px}
+@media(max-width:900px){.summary-grid{grid-template-columns:1fr}.page-body,.service-bar{padding-left:20px;padding-right:20px}.two-months{grid-template-columns:1fr}}
+@media(max-width:600px){.nav-right{gap:8px}.bk-hero-content{padding-left:20px;padding-right:20px}}
+</style>
+</head>
+<body>
+
+
+<link rel="stylesheet" href="chatbot.css">
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;background:rgba(26,26,24,0.85);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:28px;height:28px}
+.logo-text{font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white, #fff);letter-spacing:0.02em}
+.logo-text span{color:var(--gold, #C9922A)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-link{text-decoration:none;color:rgba(255,255,255,0.85);font-size:13px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s}
+.nav-link:hover{color:var(--gold-light, #E8B84B)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.cart-btn{position:relative;background:var(--green-dark, #1B4332);color:var(--white, #fff);padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s;display:flex;align-items:center;gap:8px}
+.cart-btn:hover{background:var(--green-mid, #2D6A4F)}
+.cart-count{background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.profile-wrapper{position:relative}
+.profile-box{display:flex;align-items:center;gap:8px;background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);padding:8px 16px;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px}
+.profile-dropdown{position:absolute;top:55px;right:0;background:white;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.15);width:160px;display:none;overflow:hidden;z-index:300}
+.profile-dropdown a{display:block;padding:12px 16px;text-decoration:none;color:#333;font-size:14px;transition:background 0.2s}
+.profile-dropdown a:hover{background:#F3E5AB}
+.profile-dropdown a.logout{color:var(--red, #E53E3E)}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;position:relative;overflow:hidden;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+.nav-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,0.2) 50%,transparent 70%);transform:translateX(-100%);transition:transform 0.6s}
+.nav-btn:hover::after{transform:translateX(100%)}
+.nav-btn-book{background:linear-gradient(135deg,#1B4332,#2D6A4F);color:#fff;box-shadow:0 4px 16px rgba(27,67,50,0.35)}
+.nav-btn-book:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(27,67,50,0.5)}
+.nav-btn-signup{background:linear-gradient(135deg,#C9922A,#E8B84B);color:var(--charcoal,#1A1A18);padding:8px 16px;box-shadow:0 4px 16px rgba(201,146,42,0.35);animation:signupPulse 2s ease-in-out infinite}
+.nav-btn-signup:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(201,146,42,0.55);animation:none}
+@keyframes signupPulse{0%,100%{box-shadow:0 4px 16px rgba(201,146,42,0.35);transform:scale(1)}50%{box-shadow:0 6px 28px rgba(201,146,42,0.55);transform:scale(1.04)}}
+</style>
+
+<nav>
+  <a href="index.html" class="logo">
+    <svg class="logo-icon" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+      <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    </svg>
+    <span class="logo-text">Merchang<span>Glamping</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#packages" class="nav-link">Packages</a></li>
+    <li><a href="service.html" class="nav-link">Services</a></li>
+    <li><a href="index.html#activities" class="nav-link">Activities</a></li>
+    <li><a href="index.html#location" class="nav-link">Location</a></li>
+  </ul>
+  <div class="nav-right">
+            <button class="cart-btn" onclick="openCartSidebar()">
+      Book <span class="cart-count" id="cartBadge">1</span>
+    </button>
+        <div class="profile-wrapper">
+      <div class="profile-box" onclick="toggleProfileMenu()">
+        <span style="font-size:16px">&#x1F464;</span> Nur Azura      </div>
+      <div class="profile-dropdown" id="profileMenu">
+        <a href="profile.html">&#x1F464; My Profile</a>
+        <a href="index.html" class="logout">&#x1F6AA; Logout</a>
+      </div>
+    </div>
+      </div>
+</nav>
+
+<script>
+function toggleProfileMenu(){
+  var m = document.getElementById("profileMenu");
+  if(m) m.style.display = (m.style.display === "block") ? "none" : "block";
+}
+window.onclick = function(e){
+  if(!e.target.closest('.profile-wrapper')){
+    var m = document.getElementById("profileMenu");
+    if(m) m.style.display = "none";
+  }
+}
+
+function openModal(){ window.location.href='index.html'; }
+function getCart(){
+  try { return JSON.parse(localStorage.getItem('merchang_cart')||'{}'); } catch(e){ return {}; }
+}
+function saveCart(c){
+  try { localStorage.setItem('merchang_cart', JSON.stringify(c)); } catch(e){}
+}
+function getEntryPax(){
+  try { return parseInt(localStorage.getItem('merchang_entry_pax'))||2; } catch(e){ return 2; }
+}
+function saveEntryPax(n){
+  try { localStorage.setItem('merchang_entry_pax', n.toString()); } catch(e){}
+}
+
+function syncCartBadge(){
+  var c = getCart();
+  var count = Object.keys(c).length;
+  var el = document.getElementById('cartBadge');
+  if(el) el.textContent = count;
+}
+
+function renderCartSidebar(){
+  var c = getCart();
+  var items = Object.values(c);
+  var container = document.getElementById('cartItems');
+  var footer = document.getElementById('cartFooter');
+  if(!container) return;
+
+  if(items.length===0){
+    container.innerHTML='<div class="cs-empty"><div class="cs-empty-icon">⛺</div><p>Your booking cart is empty.<br>Browse services and add items.</p></div>';
+    if(footer) footer.style.display='none';
+    return;
+  }
+  if(footer) footer.style.display='block';
+
+  var html = items.map(function(item){
+    var price = item.totalPrice || (item.price * (item.qty||1));
+    var isConfirmed = item.type==='confirmed';
+    var meta = '';
+    if(isConfirmed){
+      meta='<div class="cs-item-details">📅 '+item.checkin+' → '+item.checkout+'</div><div class="cs-item-details">👥 '+item.adults+'A '+(item.children||0)+'C · 🏷 '+item.status+'</div>';
+    } else if(item.type==='food'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'</div>'+dtMeta;
+    } else if(item.type==='activity'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+(item.itemTime?' · '+item.itemTime:'')+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/pax</div>'+dtMeta;
+    } else {
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/night</div>';
+    }
+
+    return '<div class="cs-item'+(isConfirmed?' confirmed':'')+'">'+
+      '<div class="cs-item-icon">'+(item.icon||'📦')+'</div>'+
+      '<div class="cs-item-info">'+
+        '<div class="cs-item-name">'+item.name+'</div>'+meta+
+      '</div>'+
+      '<div class="cs-item-right">'+
+        '<span class="cs-item-price">RM'+price.toFixed(2)+'</span>'+
+        (isConfirmed ?
+          '<div class="cs-item-ctrl"><button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove from cart">✕</button><span class="cs-confirmed-badge">Confirmed</span></div>' :
+          '<div class="cs-item-ctrl">'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',-1)">−</button>'+
+            '<span class="cs-qty-val">'+(item.qty||1)+'</span>'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',1)">+</button>'+
+            '<button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove">✕</button>'+
+          '</div>'
+        )+
+      '</div>'+
+    '</div>';
+  }).join('');
+  container.innerHTML = html;
+  cartUpdateTotals();
+  syncCartBadge();
+}
+
+function openCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.add('open');
+  if(ov) ov.classList.add('open');
+  renderCartSidebar();
+}
+
+function closeCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.remove('open');
+  if(ov) ov.classList.remove('open');
+}
+
+function removeFromCartSidebar(id){
+  cartItemRemove(id);
+}
+
+function cartQtyChange(id, dir){
+  var c = getCart();
+  if(!c[id]) return;
+  c[id].qty = Math.max(1, (c[id].qty||1)+dir);
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function cartItemRemove(id){
+  var c = getCart();
+  delete c[id];
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function changeCartEntry(dir){
+  var n = Math.max(1, getEntryPax()+dir);
+  saveEntryPax(n);
+  var el = document.getElementById('cartEntryPax');
+  if(el) el.textContent = n;
+  cartUpdateTotals();
+}
+
+function cartUpdateTotals(){
+  var c = getCart();
+  var items = Object.values(c);
+  var subtotal = 0;
+  items.forEach(function(item){
+    subtotal += item.totalPrice || ((item.price||0) * (item.qty||1));
+  });
+  var subtotalEl = document.getElementById('cartSubtotal');
+  var grandTotalEl = document.getElementById('cartGrandTotal');
+  if(subtotalEl) subtotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  if(grandTotalEl) grandTotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  var totalsEl = document.getElementById('cartTotals');
+  if(totalsEl) totalsEl.style.display = items.length>0 ? 'block' : 'none';
+}
+
+function proceedCheckout(){
+  var c = getCart();
+  var items = Object.values(c);
+  if(items.length===0){
+    alert('Your cart is empty!');
+    return;
+  }
+  closeCartSidebar();
+  var ids = [];
+  items.forEach(function(item){ if(item.type==='confirmed' && item.bookId) ids.push(item.bookId); });
+  if(ids.length === 0){
+    alert('No confirmed bookings to checkout. Please book a service first.');
+    return;
+  }
+  var x = new XMLHttpRequest();
+  x.open('POST', 'confirm_checkout.php', true);
+  x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  x.onload = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.onerror = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.send('book_ids=' + ids.join(','));
+}
+
+function addToCart(id, name, price, icon, type, imgUrl, itemDate, itemTime){
+  var c = getCart();
+  var prefix = type === 'food' ? 'food_' : type === 'activity' ? 'act_' : 'svc_';
+  var key = prefix + id;
+  if(c[key]){
+    c[key].qty = (c[key].qty||1) + 1;
+  } else {
+    c[key] = {id:key, name:name, price:parseFloat(price), icon:icon, type:type, img:imgUrl||'', qty:1, itemDate:itemDate||'', itemTime:itemTime||''};
+  }
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+  openCartSidebar();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  var currentCustId = 1;
+  var storedCustId = localStorage.getItem('merchang_cust_id');
+  if(currentCustId && storedCustId && storedCustId !== String(currentCustId)){
+    localStorage.removeItem('merchang_cart');
+    localStorage.removeItem('merchang_cust_id');
+  }
+  if(currentCustId){
+    localStorage.setItem('merchang_cust_id', String(currentCustId));
+  }
+  syncCartBadge();
+});
+</script>
+
+<!-- Chatbot Widget -->
+<div id="cb-overlay" onclick="closeChat()"></div>
+<button id="cb-btn" title="Chat with us">
+  <svg viewBox="0 0 36 36" fill="none" id="cb-btn-icon">
+    <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+    <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    <circle cx="18" cy="20" r="3" fill="#fff" opacity="0.9"/>
+  </svg>
+  <span class="cb-badge" id="cb-badge"></span>
+</button>
+<div id="cb-window">
+  <div id="cb-header">
+    <div id="cb-avatar">⛺</div>
+    <div id="cb-header-info">
+      <div id="cb-header-name">Merchang Glamping</div>
+      <div id="cb-header-status">Online · Ask us anything!</div>
+    </div>
+    <button id="cb-close" onclick="closeChat()">✕</button>
+  </div>
+  <div id="cb-messages"></div>
+  <div id="cb-input-area">
+    <input type="text" id="cb-input" placeholder="Type a message...">
+    <button id="cb-send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+<script src="chatbot.js"></script>
+
+<div class="bk-hero">
+  <div class="bk-hero-bg"></div>
+  <div class="bk-hero-content">
+    <h1>Book Standard Comfort Glamping – Camel Tent</h1>
+    <p>Secure your glamping escape in just a few steps</p>
+  </div>
+</div>
+
+<div class="service-bar">
+  <div class="sb-icon">⛺</div>
+  <div class="sb-info">
+    <div class="sb-name">Standard Comfort Glamping – Camel Tent</div>
+    <div class="sb-meta">Glamping Package · 1–6 pax · Max 6 pax</div>
+  </div>
+  <div class="sb-price"><span>from</span> RM245 <span>/night</span></div>
+  <a href="service.html" class="sb-back">← Change</a>
+</div>
+
+
+<div class="page-body">
+  <div class="summary-grid">
+    <div class="left-col">
+
+      <div class="card">
+        <div class="card">
+          <div class="cal-nav">
+            <div class="card-title">📅 Select Dates</div>
+            <div class="cal-months">
+              <button class="cal-nav-btn" onclick="prevMonth()">‹</button>
+              <div class="cal-month-lbl" id="calMonthLbl"></div>
+              <button class="cal-nav-btn" onclick="nextMonth()">›</button>
+            </div>
+          </div>
+          <div class="two-months">
+            <div id="cal1"></div>
+            <div id="cal2"></div>
+          </div>
+          <div class="dates-display">
+            <div class="dd-box"><div class="dd-label">Check-in</div><div class="dd-date" id="ddStart">Select</div><div class="dd-day" id="ddStartDay"></div></div>
+            <div class="dd-arrow">→</div>
+            <div class="dd-box"><div class="dd-label">Check-out</div><div class="dd-date" id="ddEnd">Select</div><div class="dd-day" id="ddEndDay"></div></div>
+          </div>
+          <div class="nights-pill" id="nightsPill" style="display:none">
+            <span>🌙 <span id="nightsNum">1</span> night(s) selected</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👥 Number of Guests</div>
+        <div class="card-sub">Maximum 6 pax for Standard Comfort Glamping – Camel Tent</div>
+        <div class="guest-row">
+          <div><div class="gr-lbl">Adults</div><div class="gr-sub">Age 13 and above</div></div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" id="adultMinus" onclick="changeGuest('adult',-1)">−</button>
+            <span class="qty-val" id="adultVal">1</span>
+            <button class="qty-btn" id="adultPlus" onclick="changeGuest('adult',1)">+</button>
+          </div>
+        </div>
+        <div class="guest-row">
+          <div><div class="gr-lbl">Children</div><div class="gr-sub">Age 2–12 (RM10/child)</div></div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" id="childMinus" onclick="changeGuest('child',-1)">−</button>
+            <span class="qty-val" id="childVal">0</span>
+            <button class="qty-btn" id="childPlus" onclick="changeGuest('child',1)">+</button>
+          </div>
+        </div>
+        <div class="pax-limit">
+          📣 <strong>Max 6 pax</strong> · Current: <strong id="paxCurrent">1</strong> / 6        </div>
+        <div class="entry-bar">ℹ️ RM245/night · Adult surcharge RM15/person · Child RM10/child. Below 3 FREE.</div>
+      </div>
+
+      <div class="card">
+        <div class="sr-header">
+          <div>
+            <div class="card-title" style="margin-bottom:0">💬 Special Requests <span style="font-size:12px;font-weight:400;color:var(--text-muted)">(Optional)</span></div>
+          </div>
+          <button class="sr-reset" onclick="resetSR()">↩ Reset</button>
+        </div>
+        <textarea class="sr-textarea" id="specialReq" placeholder="Any dietary needs, celebrations, arrival time..."></textarea>
+        <div class="sr-tags">
+          <button class="sr-tag" type="button" data-tag="Birthday celebration" onclick="toggleTag(this)">🎂 Birthday</button>
+          <button class="sr-tag" type="button" data-tag="Anniversary" onclick="toggleTag(this)">💍 Anniversary</button>
+          <button class="sr-tag" type="button" data-tag="Vegetarian meals" onclick="toggleTag(this)">🌱 Vegetarian</button>
+          <button class="sr-tag" type="button" data-tag="Early check-in" onclick="toggleTag(this)">⏰ Early Check-in</button>
+          <button class="sr-tag" type="button" data-tag="Extra equipment needed" onclick="toggleTag(this)">🏕 Extra Equipment</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="right-col">
+      <div class="summary-box">
+        <div class="sc-title">🧾 Booking Summary</div>
+        <div class="sum-preview">
+          <div class="sum-prev-icon">⛺</div>
+          <div>
+            <div class="sum-prev-name">Standard Comfort Glamping – Camel Tent</div>
+            <div class="sum-prev-type">Glamping Package</div>
+          </div>
+        </div>
+
+        <div id="cartItemsSummary" class="cart-items-summary" style="display:none">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--green-mid);margin-bottom:8px">Cart Add-ons</div>
+          <div id="cartItemsList"></div>
+        </div>
+
+        <div class="avail-badge warn" id="availBadge">⚠ Please select dates</div>
+        <div id="sumRows">
+          <div class="sum-row"><span id="sumServiceLbl">Package</span><span id="sumServiceAmt"></span></div>
+          <div class="sum-row" id="sumAdultRow"><span id="sumAdultLbl">Adults</span><span id="sumAdultAmt">RM0.00</span></div>
+          <div class="sum-row" id="sumChildRow"><span id="sumChildLbl">Children</span><span id="sumChildAmt">RM0.00</span></div>
+          <div class="sum-row" id="sumAddonsRow" style="display:none"><span>Add-ons</span><span id="sumAddonsAmt">RM0.00</span></div>
+          <div class="sum-row total"><span>Total</span><span id="sumTotal"></span></div>
+        </div>
+
+        <form method="POST" id="bookingForm" onsubmit="updateSummary()" style="margin-top:16px">
+          <input type="hidden" name="confirm_booking" value="1">
+          <input type="hidden" name="checkin" id="hiddenCheckin" value="">
+          <input type="hidden" name="checkout" id="hiddenCheckout" value="">
+          <input type="hidden" name="adults" id="hiddenAdults" value="1">
+          <input type="hidden" name="children" id="hiddenChildren" value="0">
+          <input type="hidden" name="special_requests" id="hiddenSpecial" value="">
+          <input type="hidden" name="cart_items" id="hiddenCartItems" value="">
+          <button type="submit" class="btn-confirm" id="confirmBtn" disabled>✅ Confirm Booking</button>
+        </form>
+        <div class="secure-note">🔒 Secure booking · Free cancellation up to 48hrs before</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var selStart=null,selEnd=null,curYear=new Date().getFullYear(),curMonth=new Date().getMonth(),adults=1,children=0,maxPax=6,pricePerPerson=245,adultCharge=15,childCharge=10,serviceName="Standard Comfort Glamping – Camel Tent",isFlatRate=serviceName.indexOf('BYOT')>=0,isFamilyPackage=false;
+var DAYS=["Su","Mo","Tu","We","Th","Fr","Sa"],MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var cartAddons = [];
+
+function getCart(){
+  try { return JSON.parse(localStorage.getItem('merchang_cart')||'{}'); } catch(e){ return {}; }
+}
+
+function loadCartAddons(){
+  var c = getCart();
+  cartAddons = [];
+  var items = Object.values(c);
+  items.forEach(function(item){
+    if(item.type === 'activity' || item.type === 'food'){
+      var p = isFamilyPackage ? 0 : parseFloat(item.price);
+      cartAddons.push({type:item.type, ref_id:parseInt(item.id.split('_')[1]), name:item.name, price:p, qty:item.qty||1, itemDate:item.itemDate||'', itemTime:item.itemTime||''});
+    }
+  });
+  renderCartAddons();
+  updateSummary();
+}
+
+function renderCartAddons(){
+  var el = document.getElementById('cartItemsSummary');
+  var list = document.getElementById('cartItemsList');
+  if(cartAddons.length === 0){
+    el.style.display = 'none';
+    return;
+  }
+  el.style.display = 'block';
+  var html = '';
+  cartAddons.forEach(function(item){
+    var icon = item.type === 'activity' ? '🎯' : '🍽';
+    var sub = item.price * item.qty;
+    var amt = isFamilyPackage ? 'Included' : 'RM'+sub.toFixed(2);
+    html += '<div class="cart-item-row"><span>'+icon+' '+item.name+(item.qty>1?' ×'+item.qty:'')+'</span><span>'+amt+'</span></div>';
+  });
+  list.innerHTML = html;
+}
+
+function getToday(){var t=new Date();t.setHours(0,0,0,0);return t}
+function isPast(d){return d<getToday()}
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+function buildMonth(year,month,containerId){
+  var el=document.getElementById(containerId),firstDay=new Date(year,month,1).getDay(),daysInMonth=new Date(year,month+1,0).getDate();
+  var html='<div class="mg-title">'+MONTHS[month]+" "+year+'</div><div class="mg-dow">';
+  for(var i=0;i<7;i++) html+='<div class="mg-dow-cell">'+DAYS[i]+'</div>';
+  html+='</div><div class="mg-days">';
+  for(var i=0;i<firstDay;i++) html+='<div class="day empty"></div>';
+  for(var d=1;d<=daysInMonth;d++){
+    var date=new Date(year,month,d);date.setHours(0,0,0,0);
+    var cls="day";
+    if(isPast(date)){cls+=" past"}
+    else{
+      var ts=date.getTime(),sTs=selStart?selStart.getTime():null,eTs=selEnd?selEnd.getTime():null;
+      if(date.getTime()===getToday().getTime()) cls+=" today";
+      if(sTs&&ts===sTs) cls+=" sel-start";
+      else if(eTs&&ts===eTs) cls+=" sel-end";
+      else if(sTs&&eTs&&ts>sTs&&ts<eTs) cls+=" in-range";
+      html+='<div class="'+cls+'" onclick="_pickDay('+ts+')">'+d+'</div>';
+      continue;
+    }
+    html+='<div class="'+cls+'">'+d+'</div>';
+  }
+  html+='</div>';el.innerHTML=html;
+}
+
+function renderCals(){
+  var m2=curMonth===11?0:curMonth+1,y2=curMonth===11?curYear+1:curYear;
+  document.getElementById("calMonthLbl").textContent=MONTHS[curMonth].substring(0,3)+" – "+MONTHS[m2].substring(0,3)+" "+y2;
+  buildMonth(curYear,curMonth,"cal1");buildMonth(y2,m2,"cal2");updateDates();updateSummary();
+}
+
+function _pickDay(ts){
+  var d=new Date(ts);d.setHours(0,0,0,0);
+  if(!selStart||(selStart&&selEnd)){selStart=d;selEnd=null}
+  else{if(d<=selStart){selStart=d;selEnd=null}else{selEnd=d}}
+  renderCals();
+}
+
+function prevMonth(){var n=new Date();if(curYear===n.getFullYear()&&curMonth<=n.getMonth())return;if(curMonth===0){curMonth=11;curYear--}else{curMonth--}renderCals()}
+function nextMonth(){if(curMonth===11){curMonth=0;curYear++}else{curMonth++}renderCals()}
+
+function updateDates(){
+  var opts={month:"short",day:"numeric",year:"numeric"},dayOpts={weekday:"long"};
+  if(selStart){document.getElementById("ddStart").textContent=selStart.toLocaleDateString("en-MY",opts);document.getElementById("ddStartDay").textContent=selStart.toLocaleDateString("en-MY",dayOpts)}
+  else{document.getElementById("ddStart").textContent="Select";document.getElementById("ddStartDay").textContent=""}
+  if(selEnd){document.getElementById("ddEnd").textContent=selEnd.toLocaleDateString("en-MY",opts);document.getElementById("ddEndDay").textContent=selEnd.toLocaleDateString("en-MY",dayOpts);
+    var nights=Math.round((selEnd-selStart)/(1000*60*60*24));document.getElementById("nightsNum").textContent=nights;document.getElementById("nightsPill").style.display="block"
+  }
+  else{document.getElementById("ddEnd").textContent="Select";document.getElementById("ddEndDay").textContent="";document.getElementById("nightsPill").style.display="none"}
+}
+
+function updateSummary(){
+  var nights=(selStart&&selEnd)?Math.round((selEnd-selStart)/(1000*60*60*24)):0;
+  var serviceAmt = (isFlatRate || isFamilyPackage) ? pricePerPerson : pricePerPerson * nights;
+  var adultAmt = isFamilyPackage ? 0 : adults * adultCharge;
+  var childAmt = isFamilyPackage ? 0 : children * childCharge;
+  var addonsAmt = 0;
+  cartAddons.forEach(function(item){ addonsAmt += item.price * item.qty; });
+  var total = serviceAmt + adultAmt + childAmt + addonsAmt;
+  document.getElementById("sumServiceLbl").textContent = isFamilyPackage ? serviceName + " (package)" : isFlatRate ? serviceName + " (campsite)" : serviceName + " × " + nights + " night" + (nights !== 1 ? "s" : "");
+  document.getElementById("sumServiceAmt").textContent="RM"+serviceAmt.toFixed(2);
+  if(isFamilyPackage){
+    document.getElementById("sumAdultRow").style.display="none";
+    document.getElementById("sumChildRow").style.display="none";
+  } else {
+    document.getElementById("sumAdultRow").style.display="flex";
+    document.getElementById("sumChildRow").style.display="flex";
+    document.getElementById("sumAdultLbl").textContent="Adults ("+adults+") × RM"+adultCharge.toFixed(2);
+    document.getElementById("sumAdultAmt").textContent="RM"+adultAmt.toFixed(2);
+    document.getElementById("sumChildLbl").textContent="Children ("+children+") × RM"+childCharge.toFixed(2);
+    document.getElementById("sumChildAmt").textContent="RM"+childAmt.toFixed(2);
+  }
+  document.getElementById("sumTotal").textContent="RM"+total.toFixed(2);
+  var addonsRow = document.getElementById('sumAddonsRow');
+  var addonsAmtEl = document.getElementById('sumAddonsAmt');
+  if(addonsAmt > 0){
+    addonsRow.style.display = 'flex';
+    addonsAmtEl.textContent = 'RM'+addonsAmt.toFixed(2);
+  } else {
+    addonsRow.style.display = 'none';
+  }
+  var badge=document.getElementById("availBadge"),btn=document.getElementById("confirmBtn");
+  if(!selStart){badge.className="avail-badge warn";badge.textContent="⚠ Please select dates";btn.disabled=true}
+  else if(!selEnd){badge.className="avail-badge warn";badge.textContent="⚠ Select check-out date";btn.disabled=true}
+  else{badge.className="avail-badge ok";badge.textContent="✅ Select dates and guests to see total";btn.disabled=false}
+  document.getElementById("hiddenCheckin").value=selStart?fmt(selStart):"";
+  document.getElementById("hiddenCheckout").value=selEnd?fmt(selEnd):"";
+  document.getElementById("hiddenAdults").value=adults;document.getElementById("hiddenChildren").value=children;
+  document.getElementById("hiddenSpecial").value=document.getElementById("specialReq").value.trim();
+  document.getElementById("hiddenCartItems").value = JSON.stringify(cartAddons);
+}
+
+function updatePax(){
+  var t=adults+children;document.getElementById("paxCurrent").textContent=t;
+  document.getElementById("adultPlus").disabled=(t>=maxPax);document.getElementById("childPlus").disabled=(t>=maxPax);
+  document.getElementById("adultMinus").disabled=(adults<=1);document.getElementById("childMinus").disabled=(children<=0);
+}
+
+function changeGuest(type,dir){
+  var t=adults+children;
+  if(type==="adult"){var n=adults+dir;if(n<1||t+dir>maxPax)return;adults=n}
+  else{var n=children+dir;if(n<0||t+dir>maxPax)return;children=n}
+  document.getElementById("adultVal").textContent=adults;document.getElementById("childVal").textContent=children;updatePax();updateSummary();
+}
+
+function resetSR(){document.getElementById("specialReq").value="";document.querySelectorAll(".sr-tag").forEach(t=>t.classList.remove("active"));updateSummary()}
+function toggleTag(el){
+  var tag=el.getAttribute("data-tag");el.classList.toggle("active");
+  var ta=document.getElementById("specialReq"),lines=ta.value.split("\n").filter(l=>l.trim()!=="");
+  if(el.classList.contains("active")){if(lines.indexOf(tag)===-1)lines.push(tag)}
+  else{lines=lines.filter(l=>l!==tag)}
+  ta.value=lines.join("\n");updateSummary();
+}
+
+(function(){
+  try {
+    var c = JSON.parse(localStorage.getItem('merchang_cart')||'{}');
+    var dirty = false;
+    for(var k in c){
+      if(k.indexOf('confirmed_')===0 || k.indexOf('svc_')===0){ delete c[k]; dirty=true; }
+    }
+    if(dirty) localStorage.setItem('merchang_cart', JSON.stringify(c));
+  } catch(e){}
+})();
+renderCals();updatePax();loadCartAddons();
+
+// Prevent double-submit
+(function(){
+  var submitted = false;
+  document.getElementById('bookingForm').addEventListener('submit', function(e){
+    if(submitted){ e.preventDefault(); return; }
+    submitted = true;
+    setTimeout(function(){
+      var btn = document.getElementById('confirmBtn');
+      if(btn){ btn.textContent = '⏳ Processing...'; btn.disabled = true; }
+    }, 50);
+  });
+})();
+</script>
+
+<link rel="stylesheet" href="chatbot.css">
+<!-- Chatbot Widget -->
+<div id="cb-overlay" onclick="closeChat()"></div>
+<button id="cb-btn" title="Chat with us">
+  <svg viewBox="0 0 36 36" fill="none" id="cb-btn-icon">
+    <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+    <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    <circle cx="18" cy="20" r="3" fill="#fff" opacity="0.9"/>
+  </svg>
+  <span class="cb-badge" id="cb-badge"></span>
+</button>
+<div id="cb-window">
+  <div id="cb-header">
+    <div id="cb-avatar">⛺</div>
+    <div id="cb-header-info">
+      <div id="cb-header-name">Merchang Glamping</div>
+      <div id="cb-header-status">Online · Ask us anything!</div>
+    </div>
+    <button id="cb-close" onclick="closeChat()">✕</button>
+  </div>
+  <div id="cb-messages"></div>
+  <div id="cb-input-area">
+    <input type="text" id="cb-input" placeholder="Type a message...">
+    <button id="cb-send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+<script src="chatbot.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="index.html">Customer</a><a href="staff/dashboard.html">Staff</a><a href="admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='payment.html';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

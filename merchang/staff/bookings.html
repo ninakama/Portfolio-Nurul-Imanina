@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bookings - Merchang Staff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#F0EDE6}
+.st-nav{position:fixed;top:0;left:0;right:0;height:60px;background:#2D6A4F;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.st-nav-brand{color:#fff;font-family:'Playfair Display',serif;font-size:20px;font-weight:800;text-decoration:none}
+.st-nav-brand span{color:#C9922A}
+.st-nav-right{display:flex;align-items:center;gap:16px;color:#fff}
+.st-nav-user{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.1);border-radius:50px;padding:8px 16px}
+.st-nav-avatar{width:32px;height:32px;border-radius:50%;background:#C9922A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#1B4332}
+.st-nav-info{display:flex;flex-direction:column}
+.st-nav-name{font-size:13px;font-weight:600}
+.st-nav-role{font-size:11px;opacity:0.75}
+.st-nav-logout{background:rgba(229,62,62,0.2);color:#E63946;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;text-decoration:none}
+.st-nav-logout:hover{background:#E63946;color:#fff}
+.st-sidebar{position:fixed;top:60px;left:0;bottom:0;width:240px;background:#fff;border-right:1px solid rgba(0,0,0,0.08);z-index:90;overflow-y:auto;padding:20px 0}
+.st-sidebar-label{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#9A9A92;padding:12px 20px 6px}
+.st-sidebar-link{display:flex;align-items:center;gap:12px;padding:12px 20px;text-decoration:none;color:#3A3A38;font-size:14px;font-weight:500;transition:all 0.15s;border-left:3px solid transparent}
+.st-sidebar-link:hover{background:rgba(45,106,79,0.04);color:#2D6A4F}
+.st-sidebar-link.active{background:rgba(45,106,79,0.06);color:#2D6A4F;border-left-color:#2D6A4F;font-weight:600}
+.st-sidebar-link svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.st-content{margin-left:240px;margin-top:60px;padding:24px;min-height:calc(100vh - 60px)}
+.st-page-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:#1A1A18;margin-bottom:4px}
+.st-page-sub{font-size:14px;color:#7A7A72;margin-bottom:24px}
+.st-card{background:#fff;border-radius:16px;padding:24px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);margin-bottom:20px}
+.st-card-title{font-size:18px;font-weight:700;color:#1A1A18;margin-bottom:4px}
+.st-card-sub{font-size:13px;color:#7A7A72;margin-bottom:20px}
+.st-table{width:100%;border-collapse:collapse;font-size:14px}
+.st-table th{text-align:left;padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7A7A72;border-bottom:2px solid #E8E4DC;background:#F0EDE6}
+.st-table td{padding:14px 16px;border-bottom:1px solid #F0EDE6;vertical-align:middle}
+.st-table tr:hover td{background:rgba(45,106,79,0.02)}
+.st-badge{display:inline-flex;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600}
+.st-badge.pending{background:rgba(201,146,42,0.12);color:#C9922A}
+.st-badge.paid{background:rgba(64,145,108,0.12);color:#40916C}
+.st-badge.confirmed,.st-badge.completed{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.st-badge.cancelled{background:rgba(230,57,70,0.08);color:#E63946}
+.st-badge.cancellation-requested{background:rgba(230,57,70,0.12);color:#C0392B;border:1px solid rgba(230,57,70,0.2)}
+.st-badge.no-show{background:rgba(80,40,20,0.12);color:#6B3A2A;border:1px solid rgba(80,40,20,0.15)}
+.st-btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:50px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;text-decoration:none}
+.st-btn-primary{background:#2D6A4F;color:#fff}.st-btn-primary:hover{background:#1B4332}
+.st-btn-outline{background:transparent;border:1.5px solid rgba(0,0,0,0.12);color:#3A3A38}.st-btn-outline:hover{border-color:#1A1A18}
+.st-btn-gold{background:#C9922A;color:#1A1A18}.st-btn-gold:hover{background:#E8B84B}
+.st-btn-sm{padding:6px 12px;font-size:12px}
+.st-action-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.st-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:none;border-radius:50px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;line-height:1}
+.st-action-btn:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,0.12)}
+.st-action-checkin{background:#2D6A4F;color:#fff}
+.st-action-checkin:hover{background:#1B4332}
+.st-action-complete{background:#40916C;color:#fff}
+.st-action-complete:hover{background:#2D6A4F}
+.st-action-cancel{width:28px;height:28px;border-radius:50%;background:rgba(230,57,70,0.1);color:#E63946;border:none;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;transition:all 0.2s;line-height:1}
+.st-action-cancel:hover{background:#E63946;color:#fff}
+.ad-filter{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.ad-filter-btn{padding:8px 16px;border-radius:50px;border:1.5px solid rgba(0,0,0,0.1);background:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:#3A3A38;text-decoration:none;transition:all 0.2s}
+.ad-filter-btn:hover,.ad-filter-btn.active{background:#2D6A4F;color:#fff;border-color:#2D6A4F}
+.st-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.st-modal{background:#fff;border-radius:20px;max-width:450px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.st-modal-header{padding:24px 28px 0;display:flex;justify-content:space-between;align-items:center}
+.st-modal-title{font-size:20px;font-weight:700;color:#1A1A18}
+.st-modal-close{width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,0.06);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:#1A1A18;text-decoration:none}
+.st-modal-body{padding:20px 28px 28px}
+.ad-form-group{margin-bottom:14px}
+.ad-form-label{font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#1A1A18;margin-bottom:6px;display:block}
+.ad-select{width:100%;background:#F0EDE6;border:1.5px solid rgba(0,0,0,0.08);border-radius:12px;padding:12px 14px;font-size:14px;color:#1A1A18;outline:none;font-family:'DM Sans',sans-serif}
+@media(max-width:768px){.st-sidebar{width:100%;height:auto;position:relative;top:0}.st-content{margin-left:0;padding:16px}}
+.st-notif-btn{position:relative;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background 0.2s}
+.st-notif-btn:hover{background:rgba(255,255,255,0.2)}
+.st-notif-icon{width:18px;height:18px;fill:#fff}
+.st-notif-badge{position:absolute;top:-4px;right:-4px;background:#E63946;color:#fff;font-size:9px;font-weight:700;min-width:18px;height:18px;border-radius:50px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #2D6A4F}
+.st-notif-dropdown{position:absolute;top:100%;right:0;margin-top:8px;width:340px;max-height:400px;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.15);border:1px solid rgba(0,0,0,0.06);z-index:300;display:none}
+.st-notif-dropdown.show{display:block}
+.st-notif-header{padding:14px 16px;font-size:13px;font-weight:700;color:#1A1A18;border-bottom:1px solid #F0EDE6;display:flex;justify-content:space-between;align-items:center}
+.st-notif-header a{font-size:11px;font-weight:600;color:#2D6A4F;text-decoration:none;cursor:pointer}
+.st-notif-item{padding:12px 16px;border-bottom:1px solid #F0EDE6;cursor:pointer;transition:background 0.15s;display:flex;align-items:flex-start;gap:10px}
+.st-notif-item:hover{background:rgba(45,106,79,0.03)}
+.st-notif-item.unread{background:rgba(45,106,79,0.05)}
+.st-notif-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:#2D6A4F;margin-top:5px}
+.st-notif-item.read .st-notif-dot{background:transparent}
+.st-notif-msg{font-size:13px;color:#1A1A18;line-height:1.4}
+.st-notif-time{font-size:11px;color:#9A9A92;margin-top:2px}
+.st-notif-empty{padding:30px;text-align:center;color:#9A9A92;font-size:13px}
+</style>
+</head>
+<body>
+<div class="st-nav">
+  <a href="dashboard.html" class="st-nav-brand">Merchang<span>Staff</span></a>
+  <div class="st-nav-right">
+    <div class="st-nav-user">
+      <div class="st-nav-avatar">N</div>
+      <div class="st-nav-info"><span class="st-nav-name">Nabilah</span><span class="st-nav-role">Front Desk</span></div>
+    </div>
+    <div style="position:relative">
+  <button class="st-notif-btn" onclick="toggleNotif()" title="Notifications">
+    <svg class="st-notif-icon" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span class="st-notif-badge">3</span>
+      </button>
+  <div class="st-notif-dropdown" id="notifDropdown">
+    <div class="st-notif-header">
+      <span>Notifications</span>
+            <a onclick="markAllRead()">Mark all read</a>
+          </div>
+                <div class="st-notif-item unread" onclick="markRead(5)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #134 - Nur Azura (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="st-notif-time">10 Dec 02:35</div>
+        </div>
+      </div>
+            <div class="st-notif-item unread" onclick="markRead(4)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #132 - Nur Azura (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="st-notif-time">09 Dec 16:23</div>
+        </div>
+      </div>
+            <div class="st-notif-item unread" onclick="markRead(3)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #131 - Iman Hakim (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="st-notif-time">09 Dec 16:05</div>
+        </div>
+      </div>
+            <div class="st-notif-item read" onclick="markRead(2)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #130 - Sarah Nasuha (Basic Eco Glamping – Bell Tent)</div>
+          <div class="st-notif-time">08 Dec 16:52</div>
+        </div>
+      </div>
+            <div class="st-notif-item read" onclick="markRead(1)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #129 - Sarah Nasuha (Premium Glamping – Elegant Tent)</div>
+          <div class="st-notif-time">08 Dec 16:51</div>
+        </div>
+      </div>
+            </div>
+</div>
+    <a href="login.html" class="st-nav-logout">Logout</a>
+  </div>
+</div>
+<aside class="st-sidebar">
+  <div class="st-sidebar-label">Dashboard</div>
+  <a href="dashboard.html" class="st-sidebar-link"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview</a>
+  <div class="st-sidebar-label">Operations</div>
+  <a href="bookings.html" class="st-sidebar-link active"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>Bookings</a>
+  <a href="availability.html" class="st-sidebar-link"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>Availability</a>
+  <a href="services.html" class="st-sidebar-link"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.489.489 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z"/></svg>Services</a>
+  <a href="payments.html" class="st-sidebar-link"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>Payments</a>
+  <a href="feedback.html" class="st-sidebar-link"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>Reviews</a>
+</aside>
+<div class="st-content">
+  <h1 class="st-page-title">Booking Management</h1>
+  <p class="st-page-sub">Manage guest check-ins, status updates, and assignments</p>
+  <div class="ad-filter">
+    <a href="bookings.html" class="ad-filter-btn active">All</a>
+    <a href="bookings.html" class="ad-filter-btn ">Upcoming</a>
+    <a href="bookings.html" class="ad-filter-btn ">Pending</a>
+    <a href="bookings.html" class="ad-filter-btn ">Paid</a>
+    <a href="bookings.html" class="ad-filter-btn ">Completed</a>
+    <a href="bookings.html Requested" class="ad-filter-btn ">Cancel Requests</a>
+    <a href="bookings.html" class="ad-filter-btn ">Cancelled</a>
+  </div>
+      <div class="st-card" style="overflow-x:auto">
+    <table class="st-table">
+      <thead><tr><th>Payment</th><th>Guest</th><th>Service</th><th>Check-In</th><th>Check-Out</th><th>Guests</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+              <tr>
+          <td><strong>#P2</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Dec 10, 2026</td>
+          <td>Dec 11, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 135.00</strong></td>
+          <td><span class="st-badge paid">Paid</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(2, true)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P3</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Dec 10, 2026</td>
+          <td>Dec 11, 2026</td>
+          <td>2A / 4C</td>
+          <td><strong>RM 315.00</strong></td>
+          <td><span class="st-badge paid">Paid</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(3, true)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P5</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Dec 10, 2026</td>
+          <td>Dec 11, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 130.00</strong></td>
+          <td><span class="st-badge checked-in">Checked In</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(133, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><span style="color:#aaa">-</span></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Dec 10, 2026</td>
+          <td>Dec 11, 2026</td>
+          <td>4A / 2C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge cancelled">Cancelled</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(135, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P1</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Dec 12, 2026</td>
+          <td>Dec 13, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge paid">Paid</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(1, true)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><span style="color:#aaa">-</span></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Bring Your Own Tent</td>
+          <td>Dec 13, 2026</td>
+          <td>Dec 14, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 80.00</strong></td>
+          <td><span class="st-badge pending">Pending</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(137, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P7</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Dec 17, 2026</td>
+          <td>Dec 18, 2026</td>
+          <td>5A / 2C</td>
+          <td><strong>RM 350.00</strong></td>
+          <td><span class="st-badge confirmed">Confirmed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(136, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P6</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Dec 23, 2026</td>
+          <td>Dec 24, 2026</td>
+          <td>2A / 4C</td>
+          <td><strong>RM 437.75</strong></td>
+          <td><span class="st-badge paid">Paid</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(6, true)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><span style="color:#aaa">-</span></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Dec 30, 2026</td>
+          <td>Dec 31, 2026</td>
+          <td>2A / 4C</td>
+          <td><strong>RM 315.00</strong></td>
+          <td><span class="st-badge pending">Pending</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(138, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P13</strong></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Jun 22, 2026</td>
+          <td>Jun 23, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(61, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P14</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Jun 29, 2026</td>
+          <td>Jun 30, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 85.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(62, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P15</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Jul 01, 2026</td>
+          <td>Jul 02, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 245.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(63, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P16</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Bring Your Own Tent</td>
+          <td>Jul 06, 2026</td>
+          <td>Jul 07, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 40.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(64, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P17</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Jul 20, 2026</td>
+          <td>Jul 21, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 100.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(65, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P21</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Aug 02, 2026</td>
+          <td>Aug 03, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 380.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(69, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P18</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Aug 06, 2026</td>
+          <td>Aug 07, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 115.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(66, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P20</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Aug 07, 2026</td>
+          <td>Aug 08, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 100.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(68, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P19</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Aug 08, 2026</td>
+          <td>Aug 09, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 365.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(67, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P28</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Aug 19, 2026</td>
+          <td>Aug 20, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 395.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(76, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P25</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Aug 27, 2026</td>
+          <td>Aug 28, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 335.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(73, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P27</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Aug 28, 2026</td>
+          <td>Aug 29, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 320.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(75, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P24</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Aug 31, 2026</td>
+          <td>Sep 01, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 130.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(72, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P26</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Aug 31, 2026</td>
+          <td>Sep 01, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 245.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(74, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P22</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Sep 03, 2026</td>
+          <td>Sep 04, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 115.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(70, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P23</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Sep 04, 2026</td>
+          <td>Sep 05, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 245.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(71, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P33</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Sep 16, 2026</td>
+          <td>Sep 17, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 260.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(81, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P35</strong></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Sep 19, 2026</td>
+          <td>Sep 20, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(83, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P37</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Sep 19, 2026</td>
+          <td>Sep 20, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 85.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(85, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P36</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Sep 22, 2026</td>
+          <td>Sep 23, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 130.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(84, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P29</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Sep 23, 2026</td>
+          <td>Sep 24, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 335.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(77, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P32</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Sep 23, 2026</td>
+          <td>Sep 24, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 100.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(80, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P30</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Sep 28, 2026</td>
+          <td>Sep 29, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 275.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(78, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P34</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Oct 02, 2026</td>
+          <td>Oct 03, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(82, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P31</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Oct 07, 2026</td>
+          <td>Oct 08, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(79, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P38</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Oct 16, 2026</td>
+          <td>Oct 17, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 350.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(86, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P43</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Oct 24, 2026</td>
+          <td>Oct 25, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 320.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(91, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P41</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Oct 26, 2026</td>
+          <td>Oct 27, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 320.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(89, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P42</strong></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Oct 27, 2026</td>
+          <td>Oct 28, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 365.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(90, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P45</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Bring Your Own Tent</td>
+          <td>Oct 28, 2026</td>
+          <td>Oct 29, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 55.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(93, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P47</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Oct 30, 2026</td>
+          <td>Oct 31, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 275.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(95, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P40</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Oct 31, 2026</td>
+          <td>Nov 01, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(88, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P48</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Oct 31, 2026</td>
+          <td>Nov 01, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 100.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(96, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P39</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Nov 04, 2026</td>
+          <td>Nov 05, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 275.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(87, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P44</strong></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Nov 09, 2026</td>
+          <td>Nov 10, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 380.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(92, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P46</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Nov 10, 2026</td>
+          <td>Nov 11, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 115.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(94, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P49</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Nov 11, 2026</td>
+          <td>Nov 12, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 350.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(97, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P52</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Nov 16, 2026</td>
+          <td>Nov 17, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 100.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(100, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P54</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Nov 20, 2026</td>
+          <td>Nov 21, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 350.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(102, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P50</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Nov 22, 2026</td>
+          <td>Nov 23, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(98, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P55</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Bring Your Own Tent</td>
+          <td>Nov 22, 2026</td>
+          <td>Nov 23, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 55.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(103, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P56</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Nov 23, 2026</td>
+          <td>Nov 24, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 380.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(104, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P57</strong></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Nov 27, 2026</td>
+          <td>Nov 28, 2026</td>
+          <td>2A / 3C</td>
+          <td><strong>RM 335.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(105, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P51</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Bring Your Own Tent</td>
+          <td>Nov 28, 2026</td>
+          <td>Nov 29, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 85.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(99, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P8</strong></td>
+          <td>Hafiz Rahman<br><span style="font-size:12px;color:#7A7A72">011-2345678</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Nov 28, 2026</td>
+          <td>Nov 29, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 85.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(120, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P9</strong></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Nov 29, 2026</td>
+          <td>Nov 30, 2026</td>
+          <td>4A / 0C</td>
+          <td><strong>RM 245.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(121, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P12</strong></td>
+          <td>Sarah Nasuha<br><span style="font-size:12px;color:#7A7A72">019-8887766</span></td>
+          <td>Basic Eco Glamping – Bell Tent</td>
+          <td>Dec 04, 2026</td>
+          <td>Dec 05, 2026</td>
+          <td>2A / 1C</td>
+          <td><strong>RM 100.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(124, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P53</strong></td>
+          <td>Aisyah Karim<br><span style="font-size:12px;color:#7A7A72">014-9988776</span></td>
+          <td>Bring Your Own Tent</td>
+          <td>Dec 05, 2026</td>
+          <td>Dec 06, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 85.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(101, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P10</strong></td>
+          <td>Athira Zain<br><span style="font-size:12px;color:#7A7A72">017-5556677</span></td>
+          <td>Premium Glamping – Sweet House</td>
+          <td>Dec 05, 2026</td>
+          <td>Dec 06, 2026</td>
+          <td>6A / 1C</td>
+          <td><strong>RM 350.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(122, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P11</strong></td>
+          <td>Iman Hakim<br><span style="font-size:12px;color:#7A7A72">013-2223344</span></td>
+          <td>Premium Glamping – Elegant Tent</td>
+          <td>Dec 06, 2026</td>
+          <td>Dec 07, 2026</td>
+          <td>2A / 0C</td>
+          <td><strong>RM 290.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(123, false)">Invoice</button>
+                      </td>
+        </tr>
+              <tr>
+          <td><strong>#P4</strong></td>
+          <td>Nur Azura<br><span style="font-size:12px;color:#7A7A72">012-3456789</span></td>
+          <td>Standard Comfort Glamping – Camel Tent</td>
+          <td>Dec 09, 2026</td>
+          <td>Dec 10, 2026</td>
+          <td>2A / 2C</td>
+          <td><strong>RM 320.00</strong></td>
+          <td><span class="st-badge completed">Completed</span></td>
+          <td style="white-space:nowrap">
+                        <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(132, false)">Invoice</button>
+                      </td>
+        </tr>
+            </tbody>
+    </table>
+  </div>
+</div>
+<div id="assignModal" class="st-modal-overlay" style="display:none">
+  <div class="st-modal">
+    <div class="st-modal-header">
+      <h2 class="st-modal-title">Assign Staff</h2>
+      <a href="#" class="st-modal-close" onclick="document.getElementById('assignModal').style.display='none'">&times;</a>
+    </div>
+    <div class="st-modal-body">
+      <form method="POST">
+        <input type="hidden" name="book_id" id="assign_book_id">
+        <div class="ad-form-group"><label class="ad-form-label">Staff Member</label>
+          <select class="ad-select" name="staff_id" id="assign_staff_id">
+                          <option value="1" selected>Nabilah</option>
+                          <option value="2" >Sufian</option>
+                      </select>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+          <button type="button" class="st-btn st-btn-outline" onclick="document.getElementById('assignModal').style.display='none'">Cancel</button>
+          <button type="submit" name="assign_staff" class="st-btn st-btn-primary">Assign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE MODAL -->
+<div id="invoiceModal" class="st-modal-overlay" style="display:none">
+  <div class="st-modal" style="max-width:600px">
+    <div class="st-modal-header">
+      <h2 class="st-modal-title">Invoice Details</h2>
+      <a href="#" class="st-modal-close" onclick="document.getElementById('invoiceModal').style.display='none'">&times;</a>
+    </div>
+    <div class="st-modal-body" id="invoiceBody"></div>
+  </div>
+</div>
+
+
+<script>
+var invData = {"130":{"id":130,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-12-10","checkout":"2026-12-11","adults":2,"children":1,"price":85,"adultCharge":15,"childCharge":10,"base_total":135,"paid_total":135,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-12-08","items":[],"payment_id":2},"131":{"id":131,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-12-10","checkout":"2026-12-11","adults":2,"children":4,"price":245,"adultCharge":15,"childCharge":10,"base_total":315,"paid_total":315,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-12-09","items":[{"Item_ID":3,"Book_ID":131,"Item_Type":"activity","Item_Ref_ID":1,"Item_Name":"Kayaking (Per Pax)","Item_Price":15,"Item_Qty":2,"Item_Subtotal":30,"Item_Date":"2026-12-10","Item_Time":"09:00 AM"}],"payment_id":3},"133":{"id":133,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-12-10","checkout":"2026-12-11","adults":2,"children":0,"price":85,"adultCharge":15,"childCharge":10,"base_total":130,"paid_total":130,"method":"Public Bank","discount":0,"promo":"","pay_date":"2026-12-05","items":[],"payment_id":5},"135":{"id":135,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-12-10","checkout":"2026-12-11","adults":4,"children":2,"price":350,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"","discount":0,"promo":"","pay_date":"","items":[],"payment_id":null},"129":{"id":129,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-12-12","checkout":"2026-12-13","adults":2,"children":0,"price":290,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-12-08","items":[],"payment_id":1},"137":{"id":137,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Bring Your Own Tent","checkin":"2026-12-13","checkout":"2026-12-14","adults":2,"children":0,"price":40,"adultCharge":15,"childCharge":10,"base_total":80,"paid_total":80,"method":"","discount":0,"promo":"","pay_date":"","items":[],"payment_id":null},"136":{"id":136,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-12-17","checkout":"2026-12-18","adults":5,"children":2,"price":350,"adultCharge":15,"childCharge":10,"base_total":350,"paid_total":350,"method":"RHB","discount":0,"promo":"","pay_date":"2026-12-03","items":[{"Item_ID":4,"Book_ID":136,"Item_Type":"food","Item_Ref_ID":1,"Item_Name":"Set Tenong Pagi","Item_Price":60,"Item_Qty":1,"Item_Subtotal":60,"Item_Date":"2026-12-18","Item_Time":null}],"payment_id":7},"134":{"id":134,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-12-23","checkout":"2026-12-24","adults":2,"children":4,"price":245,"adultCharge":15,"childCharge":10,"base_total":437.75,"paid_total":437.75,"method":"Maybank2u","discount":21.25,"promo":"","pay_date":"2026-12-10","items":[{"Item_ID":1,"Book_ID":134,"Item_Type":"food","Item_Ref_ID":2,"Item_Name":"Set Tenong Tengah Hari","Item_Price":90,"Item_Qty":1,"Item_Subtotal":90,"Item_Date":"2026-12-24","Item_Time":null},{"Item_ID":2,"Book_ID":134,"Item_Type":"activity","Item_Ref_ID":2,"Item_Name":"Kayaking (Per Unit)","Item_Price":20,"Item_Qty":1,"Item_Subtotal":20,"Item_Date":"2026-12-23","Item_Time":"05:00 PM"}],"payment_id":6},"138":{"id":138,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-12-30","checkout":"2026-12-31","adults":2,"children":4,"price":245,"adultCharge":15,"childCharge":10,"base_total":315,"paid_total":315,"method":"","discount":0,"promo":"","pay_date":"","items":[{"Item_ID":5,"Book_ID":138,"Item_Type":"food","Item_Ref_ID":2,"Item_Name":"Set Tenong Tengah Hari","Item_Price":90,"Item_Qty":1,"Item_Subtotal":90,"Item_Date":"2026-12-31","Item_Time":null},{"Item_ID":6,"Book_ID":138,"Item_Type":"activity","Item_Ref_ID":2,"Item_Name":"Kayaking (Per Unit)","Item_Price":20,"Item_Qty":1,"Item_Subtotal":20,"Item_Date":"2026-12-30","Item_Time":"05:00 PM"}],"payment_id":null},"61":{"id":61,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-06-22","checkout":"2026-06-23","adults":2,"children":0,"price":245,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"RHB","discount":0,"promo":"","pay_date":"2026-06-19","items":[],"payment_id":13},"62":{"id":62,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-06-29","checkout":"2026-06-30","adults":2,"children":1,"price":85,"adultCharge":15,"childCharge":10,"base_total":85,"paid_total":85,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-06-26","items":[],"payment_id":14},"63":{"id":63,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-07-01","checkout":"2026-07-02","adults":2,"children":0,"price":245,"adultCharge":15,"childCharge":10,"base_total":245,"paid_total":245,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-06-28","items":[],"payment_id":15},"64":{"id":64,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Bring Your Own Tent","checkin":"2026-07-06","checkout":"2026-07-07","adults":2,"children":0,"price":40,"adultCharge":15,"childCharge":10,"base_total":40,"paid_total":40,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-07-03","items":[],"payment_id":16},"65":{"id":65,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-07-20","checkout":"2026-07-21","adults":2,"children":3,"price":85,"adultCharge":15,"childCharge":10,"base_total":100,"paid_total":100,"method":"RHB","discount":0,"promo":"","pay_date":"2026-07-19","items":[],"payment_id":17},"69":{"id":69,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-08-02","checkout":"2026-08-03","adults":2,"children":1,"price":350,"adultCharge":15,"childCharge":10,"base_total":380,"paid_total":380,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-07-30","items":[],"payment_id":21},"66":{"id":66,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-08-06","checkout":"2026-08-07","adults":2,"children":1,"price":85,"adultCharge":15,"childCharge":10,"base_total":115,"paid_total":115,"method":"RHB","discount":0,"promo":"","pay_date":"2026-08-03","items":[],"payment_id":18},"68":{"id":68,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-08-07","checkout":"2026-08-08","adults":2,"children":3,"price":85,"adultCharge":15,"childCharge":10,"base_total":100,"paid_total":100,"method":"Public Bank","discount":0,"promo":"","pay_date":"2026-08-04","items":[],"payment_id":20},"67":{"id":67,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-08-08","checkout":"2026-08-09","adults":2,"children":0,"price":350,"adultCharge":15,"childCharge":10,"base_total":365,"paid_total":365,"method":"RHB","discount":0,"promo":"","pay_date":"2026-08-05","items":[],"payment_id":19},"76":{"id":76,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-08-19","checkout":"2026-08-20","adults":2,"children":1,"price":350,"adultCharge":15,"childCharge":10,"base_total":395,"paid_total":395,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-08-16","items":[],"payment_id":28},"73":{"id":73,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-08-27","checkout":"2026-08-28","adults":2,"children":3,"price":290,"adultCharge":15,"childCharge":10,"base_total":335,"paid_total":335,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-08-24","items":[],"payment_id":25},"75":{"id":75,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-08-28","checkout":"2026-08-29","adults":2,"children":3,"price":290,"adultCharge":15,"childCharge":10,"base_total":320,"paid_total":320,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-08-25","items":[],"payment_id":27},"72":{"id":72,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-08-31","checkout":"2026-09-01","adults":2,"children":0,"price":85,"adultCharge":15,"childCharge":10,"base_total":130,"paid_total":130,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-08-28","items":[],"payment_id":24},"74":{"id":74,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-08-31","checkout":"2026-09-01","adults":2,"children":2,"price":245,"adultCharge":15,"childCharge":10,"base_total":245,"paid_total":245,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-08-28","items":[],"payment_id":26},"70":{"id":70,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-09-03","checkout":"2026-09-04","adults":2,"children":3,"price":85,"adultCharge":15,"childCharge":10,"base_total":115,"paid_total":115,"method":"Public Bank","discount":0,"promo":"","pay_date":"2026-08-31","items":[],"payment_id":22},"71":{"id":71,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-09-04","checkout":"2026-09-05","adults":2,"children":3,"price":245,"adultCharge":15,"childCharge":10,"base_total":245,"paid_total":245,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-09-01","items":[],"payment_id":23},"81":{"id":81,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-09-16","checkout":"2026-09-17","adults":2,"children":2,"price":245,"adultCharge":15,"childCharge":10,"base_total":260,"paid_total":260,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-09-16","items":[],"payment_id":33},"83":{"id":83,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-09-19","checkout":"2026-09-20","adults":2,"children":3,"price":245,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-09-16","items":[],"payment_id":35},"85":{"id":85,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-09-19","checkout":"2026-09-20","adults":2,"children":1,"price":85,"adultCharge":15,"childCharge":10,"base_total":85,"paid_total":85,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-09-16","items":[],"payment_id":37},"84":{"id":84,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-09-22","checkout":"2026-09-23","adults":2,"children":0,"price":85,"adultCharge":15,"childCharge":10,"base_total":130,"paid_total":130,"method":"RHB","discount":0,"promo":"","pay_date":"2026-09-19","items":[],"payment_id":36},"77":{"id":77,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-09-23","checkout":"2026-09-24","adults":2,"children":3,"price":290,"adultCharge":15,"childCharge":10,"base_total":335,"paid_total":335,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-09-20","items":[],"payment_id":29},"80":{"id":80,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-09-23","checkout":"2026-09-24","adults":2,"children":3,"price":85,"adultCharge":15,"childCharge":10,"base_total":100,"paid_total":100,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-09-20","items":[],"payment_id":32},"78":{"id":78,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-09-28","checkout":"2026-09-29","adults":2,"children":3,"price":245,"adultCharge":15,"childCharge":10,"base_total":275,"paid_total":275,"method":"Public Bank","discount":0,"promo":"","pay_date":"2026-09-25","items":[],"payment_id":30},"82":{"id":82,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-10-02","checkout":"2026-10-03","adults":2,"children":3,"price":290,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"Public Bank","discount":0,"promo":"","pay_date":"2026-09-29","items":[],"payment_id":34},"79":{"id":79,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-10-07","checkout":"2026-10-08","adults":2,"children":1,"price":245,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-10-04","items":[],"payment_id":31},"86":{"id":86,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-10-16","checkout":"2026-10-17","adults":2,"children":3,"price":350,"adultCharge":15,"childCharge":10,"base_total":350,"paid_total":350,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-10-16","items":[],"payment_id":38},"91":{"id":91,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-10-24","checkout":"2026-10-25","adults":2,"children":2,"price":290,"adultCharge":15,"childCharge":10,"base_total":320,"paid_total":320,"method":"RHB","discount":0,"promo":"","pay_date":"2026-10-21","items":[],"payment_id":43},"89":{"id":89,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-10-26","checkout":"2026-10-27","adults":2,"children":1,"price":290,"adultCharge":15,"childCharge":10,"base_total":320,"paid_total":320,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-10-23","items":[],"payment_id":41},"90":{"id":90,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-10-27","checkout":"2026-10-28","adults":2,"children":0,"price":350,"adultCharge":15,"childCharge":10,"base_total":365,"paid_total":365,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-10-24","items":[],"payment_id":42},"93":{"id":93,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Bring Your Own Tent","checkin":"2026-10-28","checkout":"2026-10-29","adults":2,"children":3,"price":40,"adultCharge":15,"childCharge":10,"base_total":55,"paid_total":55,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-10-25","items":[],"payment_id":45},"95":{"id":95,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-10-30","checkout":"2026-10-31","adults":2,"children":0,"price":245,"adultCharge":15,"childCharge":10,"base_total":275,"paid_total":275,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-10-27","items":[],"payment_id":47},"88":{"id":88,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-10-31","checkout":"2026-11-01","adults":2,"children":0,"price":245,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-10-28","items":[],"payment_id":40},"96":{"id":96,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-10-31","checkout":"2026-11-01","adults":2,"children":1,"price":85,"adultCharge":15,"childCharge":10,"base_total":100,"paid_total":100,"method":"RHB","discount":0,"promo":"","pay_date":"2026-10-28","items":[],"payment_id":48},"87":{"id":87,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-11-04","checkout":"2026-11-05","adults":2,"children":0,"price":245,"adultCharge":15,"childCharge":10,"base_total":275,"paid_total":275,"method":"Public Bank","discount":0,"promo":"","pay_date":"2026-11-01","items":[],"payment_id":39},"92":{"id":92,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-11-09","checkout":"2026-11-10","adults":2,"children":1,"price":350,"adultCharge":15,"childCharge":10,"base_total":380,"paid_total":380,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-11-06","items":[],"payment_id":44},"94":{"id":94,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-11-10","checkout":"2026-11-11","adults":2,"children":2,"price":85,"adultCharge":15,"childCharge":10,"base_total":115,"paid_total":115,"method":"RHB","discount":0,"promo":"","pay_date":"2026-11-07","items":[],"payment_id":46},"97":{"id":97,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-11-11","checkout":"2026-11-12","adults":2,"children":2,"price":350,"adultCharge":15,"childCharge":10,"base_total":350,"paid_total":350,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-11-08","items":[],"payment_id":49},"100":{"id":100,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-11-16","checkout":"2026-11-17","adults":2,"children":3,"price":85,"adultCharge":15,"childCharge":10,"base_total":100,"paid_total":100,"method":"RHB","discount":0,"promo":"","pay_date":"2026-11-16","items":[],"payment_id":52},"102":{"id":102,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-11-20","checkout":"2026-11-21","adults":2,"children":0,"price":350,"adultCharge":15,"childCharge":10,"base_total":350,"paid_total":350,"method":"Public Bank","discount":0,"promo":"","pay_date":"2026-11-17","items":[],"payment_id":54},"98":{"id":98,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-11-22","checkout":"2026-11-23","adults":2,"children":3,"price":245,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-11-19","items":[],"payment_id":50},"103":{"id":103,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Bring Your Own Tent","checkin":"2026-11-22","checkout":"2026-11-23","adults":2,"children":2,"price":40,"adultCharge":15,"childCharge":10,"base_total":55,"paid_total":55,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-11-19","items":[],"payment_id":55},"104":{"id":104,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-11-23","checkout":"2026-11-24","adults":2,"children":3,"price":350,"adultCharge":15,"childCharge":10,"base_total":380,"paid_total":380,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-11-20","items":[],"payment_id":56},"105":{"id":105,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-11-27","checkout":"2026-11-28","adults":2,"children":3,"price":290,"adultCharge":15,"childCharge":10,"base_total":335,"paid_total":335,"method":"RHB","discount":0,"promo":"","pay_date":"2026-11-24","items":[],"payment_id":57},"99":{"id":99,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Bring Your Own Tent","checkin":"2026-11-28","checkout":"2026-11-29","adults":2,"children":0,"price":40,"adultCharge":15,"childCharge":10,"base_total":85,"paid_total":85,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-11-25","items":[],"payment_id":51},"120":{"id":120,"name":"Hafiz Rahman","phone":"011-2345678","email":"hafiz@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-11-28","checkout":"2026-11-29","adults":2,"children":0,"price":85,"adultCharge":15,"childCharge":10,"base_total":85,"paid_total":85,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-11-20","items":[],"payment_id":8},"121":{"id":121,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-11-29","checkout":"2026-11-30","adults":4,"children":0,"price":245,"adultCharge":15,"childCharge":10,"base_total":245,"paid_total":245,"method":"CIMB Clicks","discount":0,"promo":"","pay_date":"2026-11-21","items":[],"payment_id":9},"124":{"id":124,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-12-04","checkout":"2026-12-05","adults":2,"children":1,"price":85,"adultCharge":15,"childCharge":10,"base_total":100,"paid_total":100,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-11-27","items":[],"payment_id":12},"101":{"id":101,"name":"Aisyah Karim","phone":"014-9988776","email":"aisyah@demo.my","service":"Bring Your Own Tent","checkin":"2026-12-05","checkout":"2026-12-06","adults":2,"children":2,"price":40,"adultCharge":15,"childCharge":10,"base_total":85,"paid_total":85,"method":"RHB","discount":0,"promo":"","pay_date":"2026-12-02","items":[],"payment_id":53},"122":{"id":122,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-12-05","checkout":"2026-12-06","adults":6,"children":1,"price":350,"adultCharge":15,"childCharge":10,"base_total":350,"paid_total":350,"method":"Bank Islam","discount":0,"promo":"","pay_date":"2026-11-23","items":[],"payment_id":10},"123":{"id":123,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Premium Glamping \u2013 Elegant Tent","checkin":"2026-12-06","checkout":"2026-12-07","adults":2,"children":0,"price":290,"adultCharge":15,"childCharge":10,"base_total":290,"paid_total":290,"method":"Maybank2u","discount":0,"promo":"","pay_date":"2026-11-25","items":[],"payment_id":11},"132":{"id":132,"name":"Nur Azura","phone":"012-3456789","email":"azura@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-12-09","checkout":"2026-12-10","adults":2,"children":2,"price":245,"adultCharge":15,"childCharge":10,"base_total":320,"paid_total":320,"method":"Touch n Go","discount":0,"promo":"","pay_date":"2026-12-09","items":[],"payment_id":4}};
+var groupData = {"pay_2":{"Pay_ID":2,"Pay_Amount":135,"Pay_Method":"CIMB Clicks","Pay_Status":"Completed","Payment_Discount":0,"Pay_PromoCode":"","Pay_Date":"2026-12-08","Cust_Name":"Sarah Nasuha","Cust_PhoneNum":"019-8887766","Cust_Email":"sarah@demo.my","book_ids":[130]},"pay_3":{"Pay_ID":3,"Pay_Amount":315,"Pay_Method":"Maybank2u","Pay_Status":"Completed","Payment_Discount":0,"Pay_PromoCode":"","Pay_Date":"2026-12-09","Cust_Name":"Iman Hakim","Cust_PhoneNum":"013-2223344","Cust_Email":"iman@demo.my","book_ids":[131]},"pay_1":{"Pay_ID":1,"Pay_Amount":290,"Pay_Method":"Maybank2u","Pay_Status":"Completed","Payment_Discount":0,"Pay_PromoCode":"","Pay_Date":"2026-12-08","Cust_Name":"Sarah Nasuha","Cust_PhoneNum":"019-8887766","Cust_Email":"sarah@demo.my","book_ids":[129]},"pay_6":{"Pay_ID":6,"Pay_Amount":"437.75","Pay_Method":"Maybank2u","Pay_Status":"Completed","Payment_Discount":"21.25","Pay_PromoCode":"","Pay_Date":"2026-12-10","Cust_Name":"Nur Azura","Cust_PhoneNum":"012-3456789","Cust_Email":"azura@demo.my","book_ids":[134]}};
+
+function openAssignModal(id){
+  document.getElementById('assign_book_id').value = id;
+  document.getElementById('assignModal').style.display = 'flex';
+}
+
+function openInvoiceModal(id, isGroup){
+  if(isGroup){
+    var gd = groupData['pay_' + id];
+    if(!gd){ document.getElementById('invoiceBody').innerHTML = '<p style="color:#7A7A72">No data available.</p>'; document.getElementById('invoiceModal').style.display='flex'; return; }
+
+    var grandSubtotal = 0;
+    var allItemsHtml = '';
+    var tentRowsHtml = '';
+    gd.book_ids.forEach(function(bid){
+      var d = invData[bid];
+      if(!d) return;
+      var nights = Math.max(1, Math.round((new Date(d.checkout) - new Date(d.checkin)) / 86400000));
+      var isFlat = d.service.indexOf('BYOT') > -1 || d.service.indexOf('Family') > -1;
+      var ac = parseFloat(d.adultCharge) || 0;
+      var cc = parseFloat(d.childCharge) || 0;
+      var svcAmt = isFlat ? d.price : d.price * nights;
+      var adultAmt = isFlat ? 0 : d.adults * ac;
+      var childAmt = isFlat ? 0 : d.children * cc;
+      grandSubtotal += svcAmt + adultAmt + childAmt;
+
+      tentRowsHtml += '<div style="background:#F0EDE6;border-radius:12px;padding:14px;margin-bottom:10px">';
+      tentRowsHtml += '<div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>#'+d.id+'</strong><span style="color:#2D6A4F;font-weight:600">'+d.service+'</span></div>';
+      tentRowsHtml += '<div style="font-size:12px;color:#7A7A72">'+d.checkin+' → '+d.checkout+' &middot; '+d.adults+'A/'+d.children+'C</div>';
+      tentRowsHtml += '<div style="font-size:12px;color:#7A7A72;margin-top:4px">Service: RM'+svcAmt.toFixed(2)+(adultAmt>0?' + Adult: RM'+adultAmt.toFixed(2):'')+(childAmt>0?' + Child: RM'+childAmt.toFixed(2):'')+'</div>';
+
+      d.items.forEach(function(it){
+        var sub = parseFloat(it.Item_Subtotal);
+        grandSubtotal += sub;
+        var dtInfo = it.Item_Date ? '<br><span style="font-size:10px;color:#7A7A72">📅 '+it.Item_Date+(it.Item_Time?' · '+it.Item_Time:'')+'</span>' : '';
+        allItemsHtml += '<tr><td style="padding:6px 8px">'+it.Item_Name+' <span style="color:#7A7A72">(#'+d.id+')</span>'+dtInfo+'</td><td style="padding:6px 8px">'+it.Item_Qty+'</td><td style="text-align:right;padding:6px 8px">RM'+parseFloat(it.Item_Price).toFixed(2)+'</td><td style="text-align:right;padding:6px 8px">RM'+sub.toFixed(2)+'</td></tr>';
+      });
+      tentRowsHtml += '</div>';
+    });
+
+    var tax = grandSubtotal * 0.08;
+    var html = '';
+    html += '<div style="background:var(--green-dark);color:#fff;border-radius:14px;padding:16px;margin-bottom:16px">';
+    html += '<div style="font-size:12px;opacity:0.7;margin-bottom:4px">Payment #P'+gd.Pay_ID+'</div>';
+    html += '<div style="font-size:16px;font-weight:700">'+gd.Cust_Name+'</div>';
+    html += '<div style="font-size:12px;opacity:0.75">'+gd.Cust_PhoneNum+'</div>';
+    if(gd.Pay_Method) html += '<div style="font-size:12px;opacity:0.75;margin-top:4px">Paid via '+gd.Pay_Method+(gd.Pay_Date?' &middot; '+new Date(gd.Pay_Date).toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'')+'</div>';
+
+    html += '</div>';
+
+    html += '<div style="font-size:13px;font-weight:700;color:var(--green-mid);margin-bottom:10px">🏕 Tent Bookings ('+gd.book_ids.length+')</div>';
+    html += tentRowsHtml;
+
+    if(allItemsHtml){
+      html += '<div style="font-size:13px;font-weight:700;color:var(--green-mid);margin:16px 0 10px">🎯 Add-ons</div>';
+      html += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px">';
+      html += '<thead><tr style="border-bottom:2px solid #E8E4DC"><th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Item</th><th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Qty</th><th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Price</th><th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Subtotal</th></tr></thead>';
+      html += '<tbody>'+allItemsHtml+'</tbody></table>';
+    }
+
+    html += '<div style="border-top:1px solid #E8E4DC;padding-top:12px">';
+    html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px"><span>Subtotal</span><span>RM'+grandSubtotal.toFixed(2)+'</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px"><span>Tax (8%)</span><span>RM'+tax.toFixed(2)+'</span></div>';
+    if(gd.Payment_Discount > 0) html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#2D6A4F;margin-bottom:4px"><span>Discount ('+gd.Pay_PromoCode+')</span><span>-RM'+parseFloat(gd.Payment_Discount).toFixed(2)+'</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;color:#1A1A18;border-top:1px solid #E8E4DC;padding-top:10px;margin-top:6px"><span>Total Paid</span><span>RM'+parseFloat(gd.Pay_Amount).toFixed(2)+'</span></div>';
+    html += '</div>';
+
+    document.getElementById('invoiceBody').innerHTML = html;
+    document.getElementById('invoiceModal').style.display = 'flex';
+    return;
+  }
+
+  var d = invData[id];
+  if(!d){ document.getElementById('invoiceBody').innerHTML = '<p style="color:#7A7A72">No data available.</p>'; document.getElementById('invoiceModal').style.display='flex'; return; }
+
+  var nights = Math.max(1, Math.round((new Date(d.checkout) - new Date(d.checkin)) / 86400000));
+  var isFlat = d.service.indexOf('BYOT') > -1 || d.service.indexOf('Family') > -1;
+  var ac = parseFloat(d.adultCharge) || 0;
+  var cc = parseFloat(d.childCharge) || 0;
+  var svcAmt = isFlat ? d.price : d.price * nights;
+  var adultAmt = isFlat ? 0 : d.adults * ac;
+  var childAmt = isFlat ? 0 : d.children * cc;
+  var itemsTotal = 0;
+  var itemsHtml = '';
+  d.items.forEach(function(it){
+    var sub = parseFloat(it.Item_Subtotal);
+    itemsTotal += sub;
+    var dtInfo = it.Item_Date ? '<br><span style="font-size:10px;color:#7A7A72">📅 '+it.Item_Date+(it.Item_Time?' · '+it.Item_Time:'')+'</span>' : '';
+    itemsHtml += '<tr><td>'+it.Item_Name+dtInfo+'</td><td>'+it.Item_Qty+'</td><td style="text-align:right">RM'+parseFloat(it.Item_Price).toFixed(2)+'</td><td style="text-align:right">RM'+sub.toFixed(2)+'</td></tr>';
+  });
+  var subtotal = svcAmt + adultAmt + childAmt + itemsTotal;
+  var tax = subtotal * 0.08;
+
+  var html = '';
+  html += '<div style="background:#F0EDE6;border-radius:12px;padding:16px;margin-bottom:16px">';
+  html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>#'+d.id+'</strong><span style="color:#2D6A4F;font-weight:600">'+d.service+'</span></div>';
+  html += '<div style="font-size:13px;color:#7A7A72">'+d.name+' &middot; '+d.phone+'</div>';
+  html += '<div style="font-size:13px;color:#7A7A72">'+d.checkin+' → '+d.checkout+' &middot; '+d.adults+'A/'+d.children+'C</div>';
+  if(d.payment_id) html += '<div style="font-size:12px;color:#2D6A4F;font-weight:600;margin-top:4px">Payment #P'+d.payment_id+'</div>';
+  if(d.method) html += '<div style="font-size:13px;color:#7A7A72;margin-top:4px">Paid via '+d.method+(d.pay_date?' &middot; '+new Date(d.pay_date).toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'')+'</div>';
+  html += '</div>';
+
+  html += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px">';
+  html += '<thead><tr style="border-bottom:2px solid #E8E4DC"><th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Item</th><th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Qty</th><th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Price</th><th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Subtotal</th></tr></thead>';
+  html += '<tbody>';
+  var unitLabel = isFlat ? 'Package' : 'RM'+d.price.toFixed(2)+'/night';
+  html += '<tr><td style="padding:6px 8px">'+d.service+'</td><td style="padding:6px 8px">'+nights+' night'+(nights>1?'s':'')+'</td><td style="text-align:right;padding:6px 8px">'+unitLabel+'</td><td style="text-align:right;padding:6px 8px;font-weight:600">RM'+svcAmt.toFixed(2)+'</td></tr>';
+  if(d.adults > 0 && ac > 0 && !isFlat) html += '<tr><td style="padding:6px 8px">Adult surcharge ('+d.adults+')</td><td style="padding:6px 8px"></td><td style="text-align:right;padding:6px 8px">RM'+ac.toFixed(2)+'/person</td><td style="text-align:right;padding:6px 8px;font-weight:600">RM'+adultAmt.toFixed(2)+'</td></tr>';
+  if(d.children > 0 && cc > 0 && !isFlat) html += '<tr><td style="padding:6px 8px">Children ('+d.children+')</td><td style="padding:6px 8px"></td><td style="text-align:right;padding:6px 8px">RM'+cc.toFixed(2)+'/child</td><td style="text-align:right;padding:6px 8px;font-weight:600">RM'+childAmt.toFixed(2)+'</td></tr>';
+  html += itemsHtml;
+  html += '</tbody></table>';
+
+  html += '<div style="border-top:1px solid #E8E4DC;padding-top:12px">';
+  html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px"><span>Subtotal</span><span>RM'+subtotal.toFixed(2)+'</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px"><span>Tax (8%)</span><span>RM'+tax.toFixed(2)+'</span></div>';
+  if(d.discount > 0) html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#2D6A4F;margin-bottom:4px"><span>Discount ('+d.promo+')</span><span>-RM'+d.discount.toFixed(2)+'</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;color:#1A1A18;border-top:1px solid #E8E4DC;padding-top:10px;margin-top:6px"><span>Total Paid</span><span>RM'+d.paid_total.toFixed(2)+'</span></div>';
+  html += '</div>';
+
+  document.getElementById('invoiceBody').innerHTML = html;
+  document.getElementById('invoiceModal').style.display = 'flex';
+}
+</script>
+<script>
+function toggleNotif(){
+  var dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('show');
+}
+document.addEventListener('click', function(e){
+  var dd = document.getElementById('notifDropdown');
+  if(!e.target.closest('.st-notif-btn') && !e.target.closest('.st-notif-dropdown')){
+    dd.classList.remove('show');
+  }
+});
+function markRead(id){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?id=' + id, true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var item = document.querySelector('.st-notif-item .st-notif-dot');
+      if(item) item = item.closest('.st-notif-item');
+      if(item){
+        item.classList.remove('unread');
+        item.classList.add('read');
+      }
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function markAllRead(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?all=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      document.querySelectorAll('.st-notif-item.unread').forEach(function(el){
+        el.classList.remove('unread');
+        el.classList.add('read');
+      });
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function updateNotifCount(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?count=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var badge = document.querySelector('.st-notif-badge');
+      var c = parseInt(xhr.responseText);
+      if(badge){
+        if(c > 0){
+          badge.textContent = c > 9 ? '9+' : c;
+        } else {
+          badge.remove();
+        }
+      } else if(c > 0) {
+        var btn = document.querySelector('.st-notif-btn');
+        if(btn){
+          var b = document.createElement('span');
+          b.className = 'st-notif-badge';
+          b.textContent = c > 9 ? '9+' : c;
+          btn.appendChild(b);
+        }
+      }
+    }
+  };
+  xhr.send();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="../index.html">Customer</a><a href="../staff/dashboard.html">Staff</a><a href="../admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

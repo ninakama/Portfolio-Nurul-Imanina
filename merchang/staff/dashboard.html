@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Dashboard - Merchang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#F0EDE6}
+.st-nav{position:fixed;top:0;left:0;right:0;height:60px;background:#2D6A4F;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.st-nav-brand{color:#fff;font-family:'Playfair Display',serif;font-size:20px;font-weight:800;text-decoration:none}
+.st-nav-brand span{color:#C9922A}
+.st-nav-right{display:flex;align-items:center;gap:16px;color:#fff}
+.st-nav-user{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.1);border-radius:50px;padding:8px 16px}
+.st-nav-avatar{width:32px;height:32px;border-radius:50%;background:#C9922A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#1B4332}
+.st-nav-info{display:flex;flex-direction:column}
+.st-nav-name{font-size:13px;font-weight:600}
+.st-nav-role{font-size:11px;opacity:0.75}
+.st-nav-logout{background:rgba(229,62,62,0.2);color:#E63946;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;text-decoration:none}
+.st-nav-logout:hover{background:#E63946;color:#fff}
+.st-sidebar{position:fixed;top:60px;left:0;bottom:0;width:240px;background:#fff;border-right:1px solid rgba(0,0,0,0.08);z-index:90;overflow-y:auto;padding:20px 0}
+.st-sidebar-label{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#9A9A92;padding:12px 20px 6px}
+.st-sidebar-link{display:flex;align-items:center;gap:12px;padding:12px 20px;text-decoration:none;color:#3A3A38;font-size:14px;font-weight:500;transition:all 0.15s;border-left:3px solid transparent}
+.st-sidebar-link:hover{background:rgba(45,106,79,0.04);color:#2D6A4F}
+.st-sidebar-link.active{background:rgba(45,106,79,0.06);color:#2D6A4F;border-left-color:#2D6A4F;font-weight:600}
+.st-sidebar-link svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.st-content{margin-left:240px;margin-top:60px;padding:24px;min-height:calc(100vh - 60px)}
+.st-page-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:#1A1A18;margin-bottom:4px}
+.st-page-sub{font-size:14px;color:#7A7A72;margin-bottom:24px}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.st-stat{background:#fff;border-radius:14px;padding:20px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:transform 0.2s}
+.st-stat:hover{transform:translateY(-2px)}
+.st-stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.st-stat-icon.green{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.st-stat-icon.gold{background:rgba(201,146,42,0.12);color:#C9922A}
+.st-stat-icon.blue{background:rgba(64,145,108,0.12);color:#40916C}
+.st-stat-icon.red{background:rgba(230,57,70,0.08);color:#E63946}
+.st-stat-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:#1A1A18;margin-bottom:2px}
+.st-stat-label{font-size:13px;color:#7A7A72}
+.st-card{background:#fff;border-radius:16px;padding:24px;border:1px solid rgba(0,0,0,0.05);box-shadow:0 1px 3px rgba(0,0,0,0.04);margin-bottom:20px}
+.st-card-title{font-size:18px;font-weight:700;color:#1A1A18;margin-bottom:4px}
+.st-card-sub{font-size:13px;color:#7A7A72;margin-bottom:20px}
+.st-table{width:100%;border-collapse:collapse;font-size:14px}
+.st-table th{text-align:left;padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7A7A72;border-bottom:2px solid #E8E4DC;background:#F0EDE6}
+.st-table td{padding:14px 16px;border-bottom:1px solid #F0EDE6;vertical-align:middle}
+.st-table tr:hover td{background:rgba(45,106,79,0.02)}
+.st-badge{display:inline-flex;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600}
+.st-badge.pending{background:rgba(201,146,42,0.12);color:#C9922A}
+.st-badge.paid{background:rgba(64,145,108,0.12);color:#40916C}
+.st-badge.confirmed,.st-badge.completed{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.st-badge.cancelled{background:rgba(230,57,70,0.08);color:#E63946}
+.st-btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:50px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;text-decoration:none}
+.st-btn-primary{background:#2D6A4F;color:#fff}.st-btn-primary:hover{background:#1B4332}
+.st-btn-gold{background:#C9922A;color:#1A1A18}
+.st-btn-outline{background:transparent;border:1.5px solid rgba(0,0,0,0.12);color:#3A3A38}.st-btn-outline:hover{border-color:#1A1A18}
+.st-btn-sm{padding:6px 12px;font-size:12px}
+.st-action-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.st-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:none;border-radius:50px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;line-height:1}
+.st-action-btn:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,0.12)}
+.st-action-checkin{background:#2D6A4F;color:#fff}
+.st-action-checkin:hover{background:#1B4332}
+.st-action-complete{background:#40916C;color:#fff}
+.st-action-complete:hover{background:#2D6A4F}
+.st-action-cancel{width:28px;height:28px;border-radius:50%;background:rgba(230,57,70,0.1);color:#E63946;border:none;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;transition:all 0.2s;line-height:1}
+.st-action-cancel:hover{background:#E63946;color:#fff}
+.checkin-card{display:flex;align-items:center;gap:16px;padding:16px;background:#F0EDE6;border-radius:12px;margin-bottom:10px}
+.checkin-avatar{width:48px;height:48px;border-radius:50%;background:#2D6A4F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.checkin-info{flex:1}
+.checkin-name{font-weight:700;font-size:15px;color:#1A1A18}
+.checkin-detail{font-size:13px;color:#7A7A72}
+.checkin-action{margin-left:auto}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:1024px){.grid-2{grid-template-columns:1fr}}
+@media(max-width:768px){.st-sidebar{width:100%;height:auto;position:relative;top:0}.st-content{margin-left:0;padding:16px}.stat-cards{grid-template-columns:1fr 1fr}}
+/* calendar */
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:50px;border:1.5px solid rgba(0,0,0,0.1);background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:#1A1A18;text-decoration:none;transition:all 0.2s}
+.cal-nav-btn:hover{background:#2D6A4F;color:#fff;border-color:#2D6A4F}
+.cal-month-label{font-size:16px;font-weight:700;color:#1A1A18;min-width:160px;text-align:center}
+.cal-wrap{overflow-x:auto}
+.cal-table{border-collapse:collapse;font-size:12px;min-width:100%}
+.cal-table th{text-align:center;padding:6px 4px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7A7A72;border-bottom:2px solid #E8E4DC;background:#F0EDE6;min-width:32px}
+.cal-table th:first-child{text-align:left;padding-left:10px;min-width:120px;position:sticky;left:0;z-index:2;background:#F0EDE6}
+.cal-table td{text-align:center;padding:6px 2px;border-bottom:1px solid #F0EDE6;font-size:12px;font-weight:600}
+.cal-table td:first-child{text-align:left;padding-left:10px;font-weight:600;color:#1A1A18;position:sticky;left:0;z-index:1;background:#fff;white-space:nowrap}
+.cal-svc-type{font-size:9px;font-weight:500;color:#7A7A72;display:block}
+.cell-3{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(11,138,111,0.12);color:#0B8A6F;border-radius:6px;font-size:13px;font-weight:700}
+.cell-2{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(45,106,79,0.12);color:#2D6A4F;border-radius:6px;font-size:13px;font-weight:700}
+.cell-1{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(217,119,6,0.12);color:#D97706;border-radius:6px;font-size:13px;font-weight:700}
+.cell-full{display:inline-flex;height:26px;align-items:center;justify-content:center;padding:0 6px;background:rgba(230,57,70,0.08);color:#E63946;border-radius:6px;font-size:11px;font-weight:600}
+/* family package cells — pink */
+.cell-fam-3{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(244,114,182,0.15);color:#DB2777;border-radius:6px;font-size:13px;font-weight:700}
+.cell-fam-2{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(251,146,60,0.15);color:#EA580C;border-radius:6px;font-size:13px;font-weight:700}
+.cell-fam-1{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:rgba(239,68,68,0.12);color:#DC2626;border-radius:6px;font-size:13px;font-weight:700}
+.cell-fam-full{display:inline-flex;height:26px;align-items:center;justify-content:center;padding:0 6px;background:rgba(244,114,182,0.08);color:#DB2777;border-radius:6px;font-size:11px;font-weight:600}
+.cell-closed{color:#B8B4AA;font-size:9px;font-weight:500}
+.cell-today td{background:rgba(45,106,79,0.03)}
+.cell-click{cursor:pointer;transition:transform 0.1s}
+.cell-click:hover{transform:scale(1.1)}
+.cal-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 14px;background:#fff;border-radius:10px;border:1px solid rgba(0,0,0,0.05)}
+.cal-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#3A3A38}
+.cal-legend-dot{width:12px;height:12px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700}
+.cal-weekend th{color:#E63946}
+/* modal */
+.st-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.st-modal{background:#fff;border-radius:20px;max-width:600px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.st-modal-header{padding:24px 28px 0;display:flex;justify-content:space-between;align-items:center}
+.st-modal-title{font-size:20px;font-weight:700;color:#1A1A18}
+.st-modal-close{width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,0.06);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:#1A1A18;text-decoration:none;transition:background 0.2s}
+.st-modal-close:hover{background:rgba(0,0,0,0.1)}
+.st-modal-body{padding:20px 28px 28px}
+.st-notif-btn{position:relative;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background 0.2s}
+.st-notif-btn:hover{background:rgba(255,255,255,0.2)}
+.st-notif-icon{width:18px;height:18px;fill:#fff}
+.st-notif-badge{position:absolute;top:-4px;right:-4px;background:#E63946;color:#fff;font-size:9px;font-weight:700;min-width:18px;height:18px;border-radius:50px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #2D6A4F}
+.st-notif-dropdown{position:absolute;top:100%;right:0;margin-top:8px;width:340px;max-height:400px;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.15);border:1px solid rgba(0,0,0,0.06);z-index:300;display:none}
+.st-notif-dropdown.show{display:block}
+.st-notif-header{padding:14px 16px;font-size:13px;font-weight:700;color:#1A1A18;border-bottom:1px solid #F0EDE6;display:flex;justify-content:space-between;align-items:center}
+.st-notif-header a{font-size:11px;font-weight:600;color:#2D6A4F;text-decoration:none;cursor:pointer}
+.st-notif-item{padding:12px 16px;border-bottom:1px solid #F0EDE6;cursor:pointer;transition:background 0.15s;display:flex;align-items:flex-start;gap:10px}
+.st-notif-item:hover{background:rgba(45,106,79,0.03)}
+.st-notif-item.unread{background:rgba(45,106,79,0.05)}
+.st-notif-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:#2D6A4F;margin-top:5px}
+.st-notif-item.read .st-notif-dot{background:transparent}
+.st-notif-msg{font-size:13px;color:#1A1A18;line-height:1.4}
+.st-notif-time{font-size:11px;color:#9A9A92;margin-top:2px}
+.st-notif-empty{padding:30px;text-align:center;color:#9A9A92;font-size:13px}
+@media print{body *{visibility:hidden}.report-print,.report-print *{visibility:visible}.report-print{position:absolute;top:0;left:0;width:100%;padding:30px 40px;background:#fff;font-family:'DM Sans',sans-serif}.no-print{display:none!important}}
+@media screen{.report-print{display:none}}
+</style>
+</head>
+<body>
+<div class="st-nav">
+  <a href="dashboard.html" class="st-nav-brand">Merchang<span>Staff</span></a>
+  <div class="st-nav-right">
+    <div class="st-nav-user">
+      <div class="st-nav-avatar">N</div>
+      <div class="st-nav-info">
+        <span class="st-nav-name">Nabilah</span>
+        <span class="st-nav-role">Front Desk</span>
+      </div>
+    </div>
+    <div style="position:relative">
+  <button class="st-notif-btn" onclick="toggleNotif()" title="Notifications">
+    <svg class="st-notif-icon" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span class="st-notif-badge">3</span>
+      </button>
+  <div class="st-notif-dropdown" id="notifDropdown">
+    <div class="st-notif-header">
+      <span>Notifications</span>
+            <a onclick="markAllRead()">Mark all read</a>
+          </div>
+                <div class="st-notif-item unread" onclick="markRead(5)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #134 - Nur Azura (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="st-notif-time">10 Dec 02:35</div>
+        </div>
+      </div>
+            <div class="st-notif-item unread" onclick="markRead(4)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #132 - Nur Azura (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="st-notif-time">09 Dec 16:23</div>
+        </div>
+      </div>
+            <div class="st-notif-item unread" onclick="markRead(3)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #131 - Iman Hakim (Standard Comfort Glamping – Camel Tent)</div>
+          <div class="st-notif-time">09 Dec 16:05</div>
+        </div>
+      </div>
+            <div class="st-notif-item read" onclick="markRead(2)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #130 - Sarah Nasuha (Basic Eco Glamping – Bell Tent)</div>
+          <div class="st-notif-time">08 Dec 16:52</div>
+        </div>
+      </div>
+            <div class="st-notif-item read" onclick="markRead(1)">
+        <div class="st-notif-dot"></div>
+        <div>
+          <div class="st-notif-msg">New booking #129 - Sarah Nasuha (Premium Glamping – Elegant Tent)</div>
+          <div class="st-notif-time">08 Dec 16:51</div>
+        </div>
+      </div>
+            </div>
+</div>
+    <a href="login.html" class="st-nav-logout">Logout</a>
+  </div>
+</div>
+<aside class="st-sidebar">
+  <div class="st-sidebar-label">Dashboard</div>
+  <a href="dashboard.html" class="st-sidebar-link active">
+    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview
+  </a>
+  <div class="st-sidebar-label">Operations</div>
+  <a href="bookings.html" class="st-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>Bookings
+  </a>
+  <a href="services.html" class="st-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.489.489 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z"/></svg>Services
+  </a>
+  <a href="payments.html" class="st-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>Payments
+  </a>
+  <a href="feedback.html" class="st-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>Reviews
+  </a>
+</aside>
+<div class="st-content">
+  <h1 class="st-page-title">Staff Dashboard</h1>
+  <p class="st-page-sub">Welcome, Nabilah. Here's today's overview.</p>
+    <div class="stat-cards">
+    <div class="st-stat">
+      <div class="st-stat-icon green">&#128197;</div>
+      <div class="st-stat-value">4</div>
+      <div class="st-stat-label">Today's Check-ins</div>
+    </div>
+    <div class="st-stat">
+      <div class="st-stat-icon gold">&#128197;</div>
+      <div class="st-stat-value">2</div>
+      <div class="st-stat-label">Upcoming Bookings</div>
+    </div>
+    <div class="st-stat">
+      <div class="st-stat-icon blue">&#127960;</div>
+      <div class="st-stat-value">1</div>
+      <div class="st-stat-label">Currently Checked In</div>
+    </div>
+    <div class="st-stat">
+      <div class="st-stat-icon red">&#128176;</div>
+      <div class="st-stat-value">0</div>
+      <div class="st-stat-label">Pending Payments</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="st-card">
+      <h3 class="st-card-title">Today's Check-ins</h3>
+      <p class="st-card-sub">Guests arriving today</p>
+                      <div class="checkin-card">
+          <div class="checkin-avatar">S</div>
+          <div class="checkin-info">
+            <div class="checkin-name">Sarah Nasuha</div>
+            <div class="checkin-detail">Basic Eco Glamping – Bell Tent &bull; RM 135.00 &bull; Payment #2</div>
+          </div>
+          <div class="checkin-action">
+            <div class="st-action-group">
+              <span class="st-badge paid">Paid</span>
+                            <form method="POST" style="display:inline" onsubmit="return confirm('Check in this booking?')">
+                <input type="hidden" name="book_id" value="130">
+                <button type="submit" name="action_checkin" class="st-action-btn st-action-checkin">✓ Check-In</button>
+              </form>
+                                          <form method="POST" style="display:inline" onsubmit="return confirm('Cancel this booking permanently?')">
+                <input type="hidden" name="book_id" value="130">
+                <button type="submit" name="action_cancel" class="st-action-btn st-action-cancel" title="Cancel booking">✕</button>
+              </form>
+                            <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(130)">Invoice</button>
+            </div>
+          </div>
+        </div>
+                <div class="checkin-card">
+          <div class="checkin-avatar">I</div>
+          <div class="checkin-info">
+            <div class="checkin-name">Iman Hakim</div>
+            <div class="checkin-detail">Standard Comfort Glamping – Camel Tent &bull; RM 315.00 &bull; Payment #3</div>
+          </div>
+          <div class="checkin-action">
+            <div class="st-action-group">
+              <span class="st-badge paid">Paid</span>
+                            <form method="POST" style="display:inline" onsubmit="return confirm('Check in this booking?')">
+                <input type="hidden" name="book_id" value="131">
+                <button type="submit" name="action_checkin" class="st-action-btn st-action-checkin">✓ Check-In</button>
+              </form>
+                                          <form method="POST" style="display:inline" onsubmit="return confirm('Cancel this booking permanently?')">
+                <input type="hidden" name="book_id" value="131">
+                <button type="submit" name="action_cancel" class="st-action-btn st-action-cancel" title="Cancel booking">✕</button>
+              </form>
+                            <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(131)">Invoice</button>
+            </div>
+          </div>
+        </div>
+                <div class="checkin-card">
+          <div class="checkin-avatar">A</div>
+          <div class="checkin-info">
+            <div class="checkin-name">Athira Zain</div>
+            <div class="checkin-detail">Basic Eco Glamping – Bell Tent &bull; RM 130.00 &bull; Payment #5</div>
+          </div>
+          <div class="checkin-action">
+            <div class="st-action-group">
+              <span class="st-badge checked in">Checked In</span>
+                            <form method="POST" style="display:inline" onsubmit="return confirm('Complete this booking?')">
+                <input type="hidden" name="book_id" value="133">
+                <button type="submit" name="action_complete" class="st-action-btn st-action-complete">✓ Check-Out</button>
+              </form>
+                                          <form method="POST" style="display:inline" onsubmit="return confirm('Cancel this booking permanently?')">
+                <input type="hidden" name="book_id" value="133">
+                <button type="submit" name="action_cancel" class="st-action-btn st-action-cancel" title="Cancel booking">✕</button>
+              </form>
+                            <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(133)">Invoice</button>
+            </div>
+          </div>
+        </div>
+                <div class="checkin-card">
+          <div class="checkin-avatar">I</div>
+          <div class="checkin-info">
+            <div class="checkin-name">Iman Hakim</div>
+            <div class="checkin-detail">Premium Glamping – Sweet House &bull; RM 290.00 &bull; Payment #N/A</div>
+          </div>
+          <div class="checkin-action">
+            <div class="st-action-group">
+              <span class="st-badge cancelled">Cancelled</span>
+                                          <button class="st-btn st-btn-gold st-btn-sm" onclick="openInvoiceModal(135)">Invoice</button>
+            </div>
+          </div>
+        </div>
+                  </div>
+    <div class="st-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 class="st-card-title">Recent Bookings</h3>
+          <p class="st-card-sub">Latest booking activity</p>
+        </div>
+        <button onclick="window.print()" class="no-print" style="background:#2D6A4F;color:#fff;border:none;border-radius:50px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:background 0.2s" onmouseover="this.style.background='#1B4332'" onmouseout="this.style.background='#2D6A4F'">🖨️ Print Report</button>
+      </div>
+      <table class="st-table" id="printTable">
+        <thead><tr><th>Customer</th><th>Service</th><th>Status</th><th>Amount</th></tr></thead>
+        <tbody>
+                  <tr>
+            <td>Nur Azura</td>
+            <td>Standard Comfort Glamping – Camel Tent</td>
+            <td><span class="st-badge pending">Pending</span></td>
+            <td><strong>RM 315.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Aisyah Karim</td>
+            <td>Bring Your Own Tent</td>
+            <td><span class="st-badge pending">Pending</span></td>
+            <td><strong>RM 80.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Hafiz Rahman</td>
+            <td>Premium Glamping – Sweet House</td>
+            <td><span class="st-badge confirmed">Confirmed</span></td>
+            <td><strong>RM 350.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Iman Hakim</td>
+            <td>Premium Glamping – Sweet House</td>
+            <td><span class="st-badge cancelled">Cancelled</span></td>
+            <td><strong>RM 290.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Nur Azura</td>
+            <td>Standard Comfort Glamping – Camel Tent</td>
+            <td><span class="st-badge paid">Paid</span></td>
+            <td><strong>RM 437.75</strong></td>
+          </tr>
+                  <tr>
+            <td>Athira Zain</td>
+            <td>Basic Eco Glamping – Bell Tent</td>
+            <td><span class="st-badge checked in">Checked In</span></td>
+            <td><strong>RM 130.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Nur Azura</td>
+            <td>Standard Comfort Glamping – Camel Tent</td>
+            <td><span class="st-badge completed">Completed</span></td>
+            <td><strong>RM 320.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Iman Hakim</td>
+            <td>Standard Comfort Glamping – Camel Tent</td>
+            <td><span class="st-badge paid">Paid</span></td>
+            <td><strong>RM 315.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Sarah Nasuha</td>
+            <td>Basic Eco Glamping – Bell Tent</td>
+            <td><span class="st-badge paid">Paid</span></td>
+            <td><strong>RM 135.00</strong></td>
+          </tr>
+                  <tr>
+            <td>Sarah Nasuha</td>
+            <td>Premium Glamping – Elegant Tent</td>
+            <td><span class="st-badge paid">Paid</span></td>
+            <td><strong>RM 290.00</strong></td>
+          </tr>
+                </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Availability Calendar -->
+  <div class="st-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h3 class="st-card-title">Availability Calendar</h3>
+        <p class="st-card-sub" style="margin-bottom:0">Tent availability for December 2026</p>
+      </div>
+      <div class="cal-nav">
+        <a href="?cal_year=2026&cal_month=11" class="cal-nav-btn">‹</a>
+        <span class="cal-month-label">December 2026</span>
+        <a href="?cal_year=2027&cal_month=1" class="cal-nav-btn">›</a>
+      </div>
+    </div>
+    <div class="cal-wrap">
+      <table class="cal-table">
+        <thead>
+          <tr>
+            <th>Tent</th>
+                        <th class="" style="">1</th>
+                        <th class="" style="">2</th>
+                        <th class="" style="">3</th>
+                        <th class="" style="">4</th>
+                        <th class="cal-weekend" style="">5</th>
+                        <th class="cal-weekend" style="">6</th>
+                        <th class="" style="">7</th>
+                        <th class="" style="">8</th>
+                        <th class="" style="">9</th>
+                        <th class="" style="background:#2D6A4F;color:#fff;border-radius:6px">10</th>
+                        <th class="" style="">11</th>
+                        <th class="cal-weekend" style="">12</th>
+                        <th class="cal-weekend" style="">13</th>
+                        <th class="" style="">14</th>
+                        <th class="" style="">15</th>
+                        <th class="" style="">16</th>
+                        <th class="" style="">17</th>
+                        <th class="" style="">18</th>
+                        <th class="cal-weekend" style="">19</th>
+                        <th class="cal-weekend" style="">20</th>
+                        <th class="" style="">21</th>
+                        <th class="" style="">22</th>
+                        <th class="" style="">23</th>
+                        <th class="" style="">24</th>
+                        <th class="" style="">25</th>
+                        <th class="cal-weekend" style="">26</th>
+                        <th class="cal-weekend" style="">27</th>
+                        <th class="" style="">28</th>
+                        <th class="" style="">29</th>
+                        <th class="" style="">30</th>
+                        <th class="" style="">31</th>
+                      </tr>
+        </thead>
+        <tbody>
+                    <tr>
+            <td>Basic Eco Glamping – Bell Tent <span class="cal-svc-type">Stock: 3</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,10)"
+              title="2 booking(s) · 1 available"
+                          >
+                            <span class="cell-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,11)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,12)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,13)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,14)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,15)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,16)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,17)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,18)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,19)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,20)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,21)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,22)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,23)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,24)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,25)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,26)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,27)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,28)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,29)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,30)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(1,31)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                      </tr>
+                  <tr>
+            <td>Standard Comfort Glamping – Camel Tent <span class="cal-svc-type">Stock: 3</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,10)"
+              title="1 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,11)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,12)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,13)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,14)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,15)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,16)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,17)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,18)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,19)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,20)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,21)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,22)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,23)"
+              title="1 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,24)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,25)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,26)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,27)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,28)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,29)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,30)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(2,31)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                      </tr>
+                  <tr>
+            <td>Premium Glamping – Sweet House <span class="cal-svc-type">Stock: 3</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,10)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,11)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,12)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,13)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,14)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,15)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,16)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,17)"
+              title="1 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,18)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,19)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,20)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,21)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,22)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,23)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,24)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,25)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,26)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,27)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,28)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,29)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,30)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(3,31)"
+              title="0 booking(s) · 3 available"
+                          >
+                            <span class="cell-3">3</span>
+                          </td>
+                      </tr>
+                  <tr>
+            <td>Premium Glamping – Elegant Tent <span class="cal-svc-type">Stock: 2</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,10)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,11)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,12)"
+              title="1 booking(s) · 1 available"
+                          >
+                            <span class="cell-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,13)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,14)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,15)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,16)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,17)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,18)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,19)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,20)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,21)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,22)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,23)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,24)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,25)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,26)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,27)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,28)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,29)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,30)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(4,31)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-2">2</span>
+                          </td>
+                      </tr>
+                  <tr>
+            <td>Bring Your Own Tent <span class="cal-svc-type">Stock: 10</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,10)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,11)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,12)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,13)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,14)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,15)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,16)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,17)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,18)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,19)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,20)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,21)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,22)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,23)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,24)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,25)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,26)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,27)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,28)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,29)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,30)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(5,31)"
+              title="0 booking(s) · 10 available"
+                          >
+                            <span class="cell-10">10</span>
+                          </td>
+                      </tr>
+                  <tr>
+            <td>Family Eco Package <span class="cal-svc-type">Stock: 2</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,10)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,11)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,12)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,13)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,14)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,15)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,16)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,17)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,18)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,19)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,20)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,21)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,22)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,23)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,24)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,25)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,26)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,27)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,28)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,29)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,30)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(6,31)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                      </tr>
+                  <tr>
+            <td>Family Comfort Package <span class="cal-svc-type">Stock: 2</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,10)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,11)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,12)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,13)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,14)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,15)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,16)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,17)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,18)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,19)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,20)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,21)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,22)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,23)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,24)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,25)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,26)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,27)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,28)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,29)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,30)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(7,31)"
+              title="0 booking(s) · 2 available"
+                          >
+                            <span class="cell-fam-2">2</span>
+                          </td>
+                      </tr>
+                  <tr>
+            <td>Family Premium Package <span class="cal-svc-type">Stock: 1</span></td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class=""
+                          >
+                            <span class="cell-closed">Closed</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,10)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,11)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,12)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,13)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,14)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,15)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,16)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,17)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,18)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,19)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,20)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,21)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,22)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,23)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,24)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,25)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,26)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,27)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,28)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,29)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,30)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                        <td class="cell-click"
+                            onclick="openDetail(8,31)"
+              title="0 booking(s) · 1 available"
+                          >
+                            <span class="cell-fam-1">1</span>
+                          </td>
+                      </tr>
+                </tbody>
+      </table>
+    </div>
+    <div class="cal-legend">
+      <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7A7A72">Legend:</span>
+      <div class="cal-legend-item"><span class="cell-3" style="width:16px;height:16px;font-size:8px;border-radius:3px">3</span> Available</div>
+      <div class="cal-legend-item"><span class="cell-2" style="width:16px;height:16px;font-size:8px;border-radius:3px">2</span> Limited</div>
+      <div class="cal-legend-item"><span class="cell-1" style="width:16px;height:16px;font-size:8px;border-radius:3px">1</span> Last slot</div>
+      <div class="cal-legend-item"><span class="cell-full" style="height:16px;padding:0 5px;font-size:8px;border-radius:3px">Booked</span> Full</div>
+      <div class="cal-legend-item"><span style="color:#B8B4AA;font-size:9px">Closed</span> Past</div>
+      <div class="cal-legend-item"><span class="cell-fam-3" style="width:16px;height:16px;font-size:8px;border-radius:3px">3</span> Family Avail.</div>
+      <div class="cal-legend-item"><span class="cell-fam-full" style="height:16px;padding:0 5px;font-size:8px;border-radius:3px">Booked</span> Family Full</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRINT REPORT (Invoice Style) ===== -->
+<div class="report-print">
+  <div style="max-width:900px;margin:0 auto;padding:30px 36px;background:#fff">
+
+    <!-- Invoice Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E8E4DC;padding-bottom:18px;margin-bottom:20px">
+      <div>
+        <div style="font-size:22px;font-weight:800;color:#1A1A18;letter-spacing:-0.3px">Merchang Glamping Park</div>
+        <div style="font-size:12px;color:#7A7A72;margin-top:4px">Kampung Merchang, Marang, Terengganu 21610</div>
+        <div style="font-size:12px;color:#7A7A72">Tel: +60 12-345 6789 &nbsp;|&nbsp; info@merchangglamping.my</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:24px;font-weight:800;color:#2D6A4F;letter-spacing:0.5px">INVOICE</div>
+        <div style="font-size:11px;color:#7A7A72;margin-top:6px;line-height:1.6">
+          <strong style="color:#1A1A18">Report No:</strong> RPT-20261210-001<br>
+          <strong style="color:#1A1A18">Date:</strong> 10 Dec 2026<br>
+          <strong style="color:#1A1A18">Staff:</strong> Nabilah        </div>
+      </div>
+    </div>
+
+    <!-- Booking Info Card (like invoice modal) -->
+        <div style="background:#F0EDE6;border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <strong>#138</strong>
+        <span style="color:#2D6A4F;font-weight:600">Standard Comfort Glamping – Camel Tent</span>
+      </div>
+      <div style="font-size:13px;color:#7A7A72">Nur Azura &middot; 012-3456789</div>
+      <div style="font-size:13px;color:#7A7A72">2026-12-30 → 2026-12-31 &middot; 2A / 4C</div>
+    </div>
+    
+    <!-- Main Table (Invoice Style) -->
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px">
+      <thead>
+        <tr style="border-bottom:2px solid #E8E4DC">
+          <th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">#</th>
+          <th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Customer</th>
+          <th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Package</th>
+          <th style="text-align:center;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Guests</th>
+          <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Price</th>
+          <th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Total</th>
+          <th style="text-align:center;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">1</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Nur Azura</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Standard Comfort Glamping – Camel Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">6 <span style="font-size:11px;color:#7A7A72">(2A/4C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 245.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 315.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#B8860B;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Pending</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">2</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Aisyah Karim</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Bring Your Own Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">2 <span style="font-size:11px;color:#7A7A72">(2A/0C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 40.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 80.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#B8860B;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Pending</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">3</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Hafiz Rahman</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Premium Glamping – Sweet House</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">7 <span style="font-size:11px;color:#7A7A72">(5A/2C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 350.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 350.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#7A7A72;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Confirmed</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">4</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Iman Hakim</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Premium Glamping – Sweet House</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">6 <span style="font-size:11px;color:#7A7A72">(4A/2C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 350.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 290.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#7A7A72;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Cancelled</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">5</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Nur Azura</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Standard Comfort Glamping – Camel Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">6 <span style="font-size:11px;color:#7A7A72">(2A/4C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 245.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 437.75</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#2D6A4F;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Paid</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">6</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Athira Zain</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Basic Eco Glamping – Bell Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">2 <span style="font-size:11px;color:#7A7A72">(2A/0C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 85.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 130.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#7A7A72;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Checked In</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">7</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Nur Azura</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Standard Comfort Glamping – Camel Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">4 <span style="font-size:11px;color:#7A7A72">(2A/2C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 245.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 320.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#1B4332;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Completed</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">8</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Iman Hakim</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Standard Comfort Glamping – Camel Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">6 <span style="font-size:11px;color:#7A7A72">(2A/4C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 245.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 315.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#2D6A4F;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Paid</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">9</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Sarah Nasuha</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Basic Eco Glamping – Bell Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">3 <span style="font-size:11px;color:#7A7A72">(2A/1C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 85.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 135.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#2D6A4F;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Paid</span>
+          </td>
+        </tr>
+                <tr style="border-bottom:1px solid #F0EDE6">
+          <td style="padding:6px 8px;color:#7A7A72">10</td>
+          <td style="padding:6px 8px;font-weight:600;color:#1A1A18">Sarah Nasuha</td>
+          <td style="padding:6px 8px;color:#2D6A4F">Premium Glamping – Elegant Tent</td>
+          <td style="padding:6px 8px;text-align:center;color:#1A1A18">2 <span style="font-size:11px;color:#7A7A72">(2A/0C)</span></td>
+          <td style="padding:6px 8px;text-align:right;color:#1A1A18">RM 290.00</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:600;color:#1A1A18">RM 290.00</td>
+          <td style="padding:6px 8px;text-align:center">
+            <span style="background:#2D6A4F;color:#fff;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:600">Paid</span>
+          </td>
+        </tr>
+              </tbody>
+    </table>
+    
+    <!-- Totals (like invoice modal) -->
+    <div style="border-top:1px solid #E8E4DC;padding-top:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px">
+        <span>Subtotal</span>
+        <span>RM 2,662.75</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px">
+        <span>Discount</span>
+        <span style="color:#2D6A4F">RM 0.00</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px">
+        <span>Tax (incl.)</span>
+        <span>RM 213.02</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;color:#1A1A18;border-top:1px solid #E8E4DC;padding-top:10px;margin-top:6px">
+        <span>Grand Total</span>
+        <span>RM 2,662.75</span>
+      </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div style="display:flex;gap:12px;margin-top:20px;padding:16px;background:#F8F6F2;border-radius:10px;font-size:12px;text-align:center">
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Bookings</div><div style="font-size:20px;font-weight:700;color:#1A1A18">10</div></div>
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Revenue</div><div style="font-size:20px;font-weight:700;color:#2D6A4F">RM 2,662.75</div></div>
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Paid</div><div style="font-size:20px;font-weight:700;color:#2D6A4F">4</div></div>
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Pending</div><div style="font-size:20px;font-weight:700;color:#B8860B">2</div></div>
+      <div style="flex:1"><div style="color:#7A7A72;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">Completed</div><div style="font-size:20px;font-weight:700;color:#1B4332">1</div></div>
+    </div>
+
+    <!-- Footer -->
+    <div style="margin-top:24px;padding-top:14px;border-top:1px solid #E8E4DC;font-size:11px;color:#7A7A72;display:flex;justify-content:space-between">
+      <span>Generated by Merchang Glamping Park Online Booking System &bull; 10 Dec 2026, 10:38 AM</span>
+      <div style="text-align:right;width:160px;border-top:1px solid #1A1A18;padding-top:4px">
+        <span style="font-weight:600;color:#1A1A18">Authorised Signature</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div id="detailModal" class="st-modal-overlay" style="display:none">
+  <div class="st-modal">
+    <div class="st-modal-header">
+      <div class="st-modal-title" id="detailTitle">Bookings</div>
+      <a href="#" class="st-modal-close" onclick="closeDetail()">✕</a>
+    </div>
+    <div class="st-modal-body" id="detailBody">
+      <div style="text-align:center;padding:20px;color:#7A7A72;font-size:14px">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Invoice Modal -->
+<div id="invoiceModal" class="st-modal-overlay" style="display:none">
+  <div class="st-modal" style="max-width:600px">
+    <div class="st-modal-header">
+      <h2 class="st-modal-title">Invoice Details</h2>
+      <a href="#" class="st-modal-close" onclick="document.getElementById('invoiceModal').style.display='none'">&times;</a>
+    </div>
+    <div class="st-modal-body" id="invoiceBody"></div>
+  </div>
+</div>
+
+<script>
+function toggleNotif(){
+  var dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('show');
+}
+document.addEventListener('click', function(e){
+  var dd = document.getElementById('notifDropdown');
+  if(!e.target.closest('.st-notif-btn') && !e.target.closest('.st-notif-dropdown')){
+    dd.classList.remove('show');
+  }
+});
+function markRead(id){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?id=' + id, true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var item = document.querySelector('.st-notif-item .st-notif-dot');
+      if(item) item = item.closest('.st-notif-item');
+      if(item){
+        item.classList.remove('unread');
+        item.classList.add('read');
+      }
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function markAllRead(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?all=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      document.querySelectorAll('.st-notif-item.unread').forEach(function(el){
+        el.classList.remove('unread');
+        el.classList.add('read');
+      });
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function updateNotifCount(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?count=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var badge = document.querySelector('.st-notif-badge');
+      var c = parseInt(xhr.responseText);
+      if(badge){
+        if(c > 0){
+          badge.textContent = c > 9 ? '9+' : c;
+        } else {
+          badge.remove();
+        }
+      } else if(c > 0) {
+        var btn = document.querySelector('.st-notif-btn');
+        if(btn){
+          var b = document.createElement('span');
+          b.className = 'st-notif-badge';
+          b.textContent = c > 9 ? '9+' : c;
+          btn.appendChild(b);
+        }
+      }
+    }
+  };
+  xhr.send();
+}
+</script>
+<script>
+var todayInv = {"130":{"id":130,"name":"Sarah Nasuha","phone":"019-8887766","email":"sarah@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-12-10","checkout":"2026-12-11","adults":2,"children":1,"price":85,"adultCharge":15,"childCharge":10,"base_total":135,"items":[]},"131":{"id":131,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Standard Comfort Glamping \u2013 Camel Tent","checkin":"2026-12-10","checkout":"2026-12-11","adults":2,"children":4,"price":245,"adultCharge":15,"childCharge":10,"base_total":315,"items":[{"Item_ID":3,"Book_ID":131,"Item_Type":"activity","Item_Ref_ID":1,"Item_Name":"Kayaking (Per Pax)","Item_Price":15,"Item_Qty":2,"Item_Subtotal":30,"Item_Date":"2026-12-10","Item_Time":"09:00 AM"}]},"133":{"id":133,"name":"Athira Zain","phone":"017-5556677","email":"athira@demo.my","service":"Basic Eco Glamping \u2013 Bell Tent","checkin":"2026-12-10","checkout":"2026-12-11","adults":2,"children":0,"price":85,"adultCharge":15,"childCharge":10,"base_total":130,"items":[]},"135":{"id":135,"name":"Iman Hakim","phone":"013-2223344","email":"iman@demo.my","service":"Premium Glamping \u2013 Sweet House","checkin":"2026-12-10","checkout":"2026-12-11","adults":4,"children":2,"price":350,"adultCharge":15,"childCharge":10,"base_total":290,"items":[]}};
+
+function openInvoiceModal(id){
+  var d = todayInv[id];
+  if(!d){ document.getElementById('invoiceBody').innerHTML = '<p style="color:#7A7A72">No data available.</p>'; document.getElementById('invoiceModal').style.display='flex'; return; }
+
+  var nights = Math.max(1, Math.round((new Date(d.checkout) - new Date(d.checkin)) / 86400000));
+  var isFlat = d.service.indexOf('BYOT') > -1 || d.service.indexOf('Family') > -1;
+  var ac = parseFloat(d.adultCharge) || 0;
+  var cc = parseFloat(d.childCharge) || 0;
+  var svcAmt = isFlat ? d.price : d.price * nights;
+  var adultAmt = isFlat ? 0 : d.adults * ac;
+  var childAmt = isFlat ? 0 : d.children * cc;
+  var itemsTotal = 0;
+  var itemsHtml = '';
+  d.items.forEach(function(it){
+    var sub = parseFloat(it.Item_Subtotal);
+    itemsTotal += sub;
+    var dtInfo = it.Item_Date ? '<br><span style="font-size:10px;color:#7A7A72">📅 '+it.Item_Date+(it.Item_Time?' · '+it.Item_Time:'')+'</span>' : '';
+    itemsHtml += '<tr><td style="padding:6px 8px">'+it.Item_Name+dtInfo+'</td><td style="padding:6px 8px">'+it.Item_Qty+'</td><td style="text-align:right;padding:6px 8px">RM'+parseFloat(it.Item_Price).toFixed(2)+'</td><td style="text-align:right;padding:6px 8px">RM'+sub.toFixed(2)+'</td></tr>';
+  });
+  var subtotal = svcAmt + adultAmt + childAmt + itemsTotal;
+  var tax = subtotal * 0.08;
+
+  var html = '';
+  html += '<div style="background:#F0EDE6;border-radius:12px;padding:16px;margin-bottom:16px">';
+  html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>#'+d.id+'</strong><span style="color:#2D6A4F;font-weight:600">'+d.service+'</span></div>';
+  html += '<div style="font-size:13px;color:#7A7A72">'+d.name+' &middot; '+d.phone+'</div>';
+  html += '<div style="font-size:13px;color:#7A7A72">'+d.checkin+' → '+d.checkout+' &middot; '+d.adults+'A/'+d.children+'C</div>';
+  html += '</div>';
+
+  html += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px">';
+  html += '<thead><tr style="border-bottom:2px solid #E8E4DC"><th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Item</th><th style="text-align:left;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Qty</th><th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Price</th><th style="text-align:right;padding:6px 8px;color:#7A7A72;font-size:11px;text-transform:uppercase">Subtotal</th></tr></thead>';
+  html += '<tbody>';
+  var unitLabel = isFlat ? 'Package' : 'RM'+d.price.toFixed(2)+'/night';
+  html += '<tr><td style="padding:6px 8px">'+d.service+'</td><td style="padding:6px 8px">'+nights+' night'+(nights>1?'s':'')+'</td><td style="text-align:right;padding:6px 8px">'+unitLabel+'</td><td style="text-align:right;padding:6px 8px;font-weight:600">RM'+svcAmt.toFixed(2)+'</td></tr>';
+  if(d.adults > 0 && ac > 0 && !isFlat) html += '<tr><td style="padding:6px 8px">Adult surcharge ('+d.adults+')</td><td style="padding:6px 8px"></td><td style="text-align:right;padding:6px 8px">RM'+ac.toFixed(2)+'/person</td><td style="text-align:right;padding:6px 8px;font-weight:600">RM'+adultAmt.toFixed(2)+'</td></tr>';
+  if(d.children > 0 && cc > 0 && !isFlat) html += '<tr><td style="padding:6px 8px">Children ('+d.children+')</td><td style="padding:6px 8px"></td><td style="text-align:right;padding:6px 8px">RM'+cc.toFixed(2)+'/child</td><td style="text-align:right;padding:6px 8px;font-weight:600">RM'+childAmt.toFixed(2)+'</td></tr>';
+  html += itemsHtml;
+  html += '</tbody></table>';
+
+  html += '<div style="border-top:1px solid #E8E4DC;padding-top:12px">';
+  html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px"><span>Subtotal</span><span>RM'+subtotal.toFixed(2)+'</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;font-size:13px;color:#7A7A72;margin-bottom:4px"><span>Tax (8%)</span><span>RM'+tax.toFixed(2)+'</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;color:#1A1A18;border-top:1px solid #E8E4DC;padding-top:10px;margin-top:6px"><span>Total</span><span>RM'+d.base_total.toFixed(2)+'</span></div>';
+  html += '</div>';
+
+  document.getElementById('invoiceBody').innerHTML = html;
+  document.getElementById('invoiceModal').style.display = 'flex';
+}
+
+function closeDetail(){
+  document.getElementById('detailModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+function openDetail(svcId, day){
+  var m = document.getElementById('detailModal');
+  var t = document.getElementById('detailTitle');
+  var b = document.getElementById('detailBody');
+  if(!m || !t || !b) return;
+  var ds = '2026-12-' + (day < 10 ? '0' + day : day);
+  t.textContent = 'Bookings — ' + ds;
+  b.innerHTML = '<div style="text-align:center;padding:20px;color:#7A7A72">Loading...</div>';
+  m.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  var x = new XMLHttpRequest();
+  x.open('GET', 'availability_detail.php?service_id=' + svcId + '&date=' + ds, true);
+  x.onload = function(){ if(x.status===200){ b.innerHTML=x.responseText; } else { b.innerHTML='<div style="text-align:center;padding:20px;color:#E63946">Error loading.</div>'; } };
+  x.onerror = function(){ b.innerHTML='<div style="text-align:center;padding:20px;color:#E63946">Network error.</div>'; };
+  x.send();
+}
+document.getElementById('detailModal').addEventListener('click', function(e){ if(e.target === this) closeDetail(); });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="../index.html">Customer</a><a href="../staff/dashboard.html">Staff</a><a href="../admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

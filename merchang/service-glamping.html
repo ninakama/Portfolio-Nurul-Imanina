@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Packages & Services — Merchang Glamping</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9922A;--gold-light:#E8B84B;
+  --green-dark:#1B4332;--green-mid:#2D6A4F;--green-light:#40916C;
+  --cream:#F0EDE6;--cream-dark:#E8E4DC;
+  --charcoal:#1A1A18;--text-body:#3A3A38;--text-muted:#7A7A72;--white:#FFFFFF;
+  --green-pale:#B7E4C7;
+  --red:#D32F2F;--orange:#E67E22;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-body);overflow-x:hidden}
+
+/* HERO BANNER */
+.pkg-hero{position:relative;height:220px;display:flex;align-items:flex-end;overflow:hidden;margin-top:70px}
+.pkg-hero-bg{position:absolute;inset:0;background:url('assets/forest.jpg') center/cover no-repeat;filter:brightness(0.45)}
+.pkg-hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,8,0.2) 0%,rgba(10,10,8,0.75) 100%)}
+.pkg-hero-content{position:relative;z-index:2;padding:0 80px 36px}
+.pkg-hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:50px;padding:5px 14px;font-size:11px;font-weight:500;color:rgba(255,255,255,0.85);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:12px}
+.pkg-hero-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold-light)}
+.pkg-hero h1{font-family:'Playfair Display',serif;font-size:clamp(34px,4vw,52px);font-weight:800;color:var(--white);line-height:1.05;margin-bottom:10px}
+.pkg-hero p{font-size:15px;color:rgba(255,255,255,0.75);max-width:500px}
+
+/* FILTER TABS */
+.filter-bar{background:var(--white);border-bottom:1px solid rgba(0,0,0,0.07);padding:0 80px;position:sticky;top:70px;z-index:150}
+.filter-tabs{display:flex;gap:8px;padding:16px 0}
+.ftab{padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;border:1.5px solid transparent;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;color:var(--text-muted)}
+.ftab.active{background:var(--green-dark);color:var(--white);border-color:var(--green-dark)}
+.ftab:not(.active){border-color:rgba(0,0,0,0.12);color:var(--text-body)}
+.ftab:not(.active):hover{border-color:var(--green-mid);color:var(--green-mid)}
+
+/* MAIN LAYOUT */
+.main-wrap{display:flex;min-height:calc(100vh - 70px - 220px - 58px)}
+.content-area{flex:1;padding:40px 80px 80px}
+
+/* SECTION HEADING */
+.sec-heading{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:var(--charcoal);margin-bottom:6px}
+.sec-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px}
+
+/* PRODUCT CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:60px}
+.pcard{background:var(--white);border-radius:20px;overflow:hidden;border:1.5px solid rgba(0,0,0,0.06);transition:transform 0.25s,box-shadow 0.25s;cursor:pointer}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,0.1)}
+.pcard-img-wrap{position:relative;height:200px;overflow:hidden}
+.pcard-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.5s}
+.pcard:hover .pcard-img-wrap img{transform:scale(1.05)}
+.pcard-cat{position:absolute;top:14px;left:14px;background:var(--green-dark);color:var(--white);padding:5px 12px;border-radius:50px;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase}
+.pcard-cat.cat-activity{background:var(--gold);color:var(--charcoal)}
+.pcard-cat.cat-food{background:#8B4513;color:var(--white)}
+.pcard-badge{position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.92);color:var(--charcoal);padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700;letter-spacing:0.08em}
+.pcard-body{padding:20px 20px 0}
+.pcard-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--charcoal);margin-bottom:8px}
+.pcard-desc{font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:14px}
+.pcard-features{list-style:none;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.pcard-features li{font-size:13px;color:var(--text-body);display:flex;align-items:center;gap:8px}
+.pcard-features li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green-light);flex-shrink:0}
+.pcard-capacity{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px;padding-bottom:10px}
+.pcard-spots{font-size:12px;display:flex;align-items:center;gap:6px;padding:0 20px 14px;border-bottom:1px solid rgba(0,0,0,0.06);color:var(--green-mid);font-weight:600}
+.pcard-spots.low{color:var(--orange)}
+.pcard-spots.full{color:var(--red)}
+.pcard-footer{padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.pcard-price{font-size:22px;font-weight:700;color:var(--charcoal)}
+.pcard-price span{font-size:13px;font-weight:400;color:var(--text-muted)}
+.add-btn{background:var(--green-dark);color:var(--white);border:none;border-radius:50px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:all 0.2s}
+.add-btn:hover{background:var(--green-mid);transform:scale(1.04)}
+.add-btn.added{background:var(--cream-dark);color:var(--green-dark);border:1.5px solid var(--green-dark)}
+
+/* DETAIL MODAL */
+.detail-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:400;display:none;backdrop-filter:blur(5px);overflow-y:auto}
+.detail-backdrop.open{display:flex;align-items:flex-start;justify-content:center;padding:40px 20px}
+.detail-modal{background:var(--white);border-radius:24px;max-width:880px;width:100%;overflow:hidden;position:relative}
+.dm-hero{position:relative;height:300px;overflow:hidden}
+.dm-hero img{width:100%;height:100%;object-fit:cover}
+.dm-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,8,0.7) 0%,transparent 60%)}
+.dm-hero-info{position:absolute;bottom:0;left:0;right:0;padding:28px 32px}
+.dm-cat-badge{display:inline-block;background:var(--green-dark);color:var(--white);padding:5px 14px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px}
+.dm-title{font-family:'Playfair Display',serif;font-size:36px;font-weight:800;color:var(--white);margin-bottom:4px}
+.dm-subtitle{font-size:14px;color:rgba(255,255,255,0.75)}
+.dm-close{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.9);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:10;transition:background 0.2s}
+.dm-close:hover{background:var(--white)}
+.dm-body{display:grid;gap:0}
+.dm-center{padding:32px}
+.dm-section-title{font-size:12px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--green-mid);margin-bottom:14px}
+.dm-desc{font-size:15px;color:var(--text-body);line-height:1.7;margin-bottom:28px}
+.dm-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.dm-feature{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-body)}
+.dm-feature::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green-light);flex-shrink:0}
+.dm-highlight-box{background:rgba(27,67,50,0.06);border:1px solid rgba(27,67,50,0.12);border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.dm-hl-label{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--green-mid);margin-bottom:6px}
+.dm-hl-value{font-size:14px;color:var(--text-body);font-weight:500}
+
+.btn-add-to-booking{display:inline-flex;align-items:center;gap:8px;background:var(--green-dark);color:var(--white);padding:15px 28px;border-radius:50px;font-weight:700;font-size:14px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;transition:all 0.2s}
+.btn-add-to-booking:hover{background:var(--green-mid)}
+.ad-form-label{font-size:13px;font-weight:600;color:var(--charcoal);display:block;margin-bottom:6px}
+.ad-form-input{padding:10px 12px;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;width:100%;font-size:14px;font-family:'DM Sans',sans-serif;transition:border-color .15s;outline:none}
+.ad-form-input:focus{border-color:var(--green-mid)}
+.slot-btn{padding:10px;border-radius:10px;border:1.5px solid rgba(0,0,0,0.1);background:#fff;cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .15s;text-align:center;color:var(--charcoal)}.slot-btn:hover{border-color:var(--green-mid);background:rgba(45,106,79,0.06)}.slot-btn.slot-selected{border-color:var(--green-dark);background:rgba(27,67,50,0.1);color:var(--green-dark)}.slot-btn.slot-na{opacity:.4;cursor:not-allowed;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;background:#f5f5f5;border-color:rgba(0,0,0,0.06)}.slot-btn.slot-na:hover{background:#f5f5f5;border-color:rgba(0,0,0,0.06);transform:none}.slot-na-label{font-size:9px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:0.05em}
+
+/* SECTION DIVIDER */
+.section-divider{border:none;border-top:1px solid rgba(0,0,0,0.07);margin:0 0 40px}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+
+/* FILTER SIDEBAR */
+.filter-sidebar{width:280px;flex-shrink:0;background:var(--white);border-right:1px solid rgba(0,0,0,0.07);padding:28px 24px;position:sticky;top:128px;align-self:flex-start;max-height:calc(100vh - 128px);overflow-y:auto}
+
+.fs-title{font-size:15px;font-weight:700;color:var(--charcoal);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.fs-title a{background:none;border:none;color:var(--red);font-size:12px;font-weight:600;cursor:pointer;padding:4px 10px;border-radius:8px;text-decoration:none;transition:background 0.2s}
+.fs-title a:hover{background:rgba(211,47,47,0.08)}
+.fs-group{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid rgba(0,0,0,0.06)}
+.fs-group:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.fs-label{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--green-mid);margin-bottom:10px}
+.fs-price-row{display:flex;gap:8px;align-items:center}
+.fs-price-row input{width:100%;padding:8px 12px;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border 0.2s}
+.fs-price-row input:focus{border-color:var(--green-mid)}
+.fs-price-row span{color:var(--text-muted);font-size:13px}
+.fs-apply{display:block;width:100%;margin-top:12px;padding:10px;border-radius:10px;border:none;background:var(--green-dark);color:var(--white);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s}
+.fs-apply:hover{background:var(--green-mid)}
+.fs-options{display:flex;flex-direction:column;gap:6px}
+.fs-opt{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--text-body);padding:6px 10px;border-radius:10px;transition:background 0.15s}
+.fs-opt:hover{background:rgba(0,0,0,0.03)}
+.fs-opt input[type=checkbox],.fs-opt input[type=radio]{accent-color:var(--green-dark);width:16px;height:16px;cursor:pointer;flex-shrink:0}
+.fs-star{color:var(--gold);letter-spacing:2px;font-size:14px}
+.fs-star-off{color:#ddd}
+
+.toast{position:fixed;top:90px;right:30px;z-index:9999;background:var(--white);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.15);padding:20px 24px;display:flex;align-items:flex-start;gap:14px;transform:translateX(120%);opacity:0;transition:all 0.4s cubic-bezier(0.4,0,0.2,1);max-width:380px;border-left:4px solid var(--green-mid)}
+.toast.show{transform:translateX(0);opacity:1}
+.toast-icon{width:42px;height:42px;border-radius:50%;background:var(--green-pale);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.toast-body{flex:1}
+.toast-title{font-weight:700;font-size:15px;color:var(--charcoal);margin-bottom:2px}
+.toast-msg{font-size:13px;color:var(--text-muted);line-height:1.4}
+.toast-close{background:none;border:none;font-size:18px;color:var(--text-muted);cursor:pointer;padding:0 0 0 8px;line-height:1}
+
+@media(max-width:1100px){
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+  .filter-sidebar{width:240px;padding:20px 16px}
+}
+@media(max-width:768px){
+  .cards-grid{grid-template-columns:1fr}
+  .content-area{padding:28px 24px 60px}
+  .pkg-hero-content{padding:0 24px 28px}
+  .filter-bar{padding:0 24px}
+  .filter-sidebar{display:none}
+  .main-wrap{flex-direction:column}
+  .dm-body{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+
+<link rel="stylesheet" href="chatbot.css">
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:70px;background:rgba(26,26,24,0.85);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:28px;height:28px}
+.logo-text{font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white, #fff);letter-spacing:0.02em}
+.logo-text span{color:var(--gold, #C9922A)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-link{text-decoration:none;color:rgba(255,255,255,0.85);font-size:13px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s}
+.nav-link:hover{color:var(--gold-light, #E8B84B)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.cart-btn{position:relative;background:var(--green-dark, #1B4332);color:var(--white, #fff);padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s;display:flex;align-items:center;gap:8px}
+.cart-btn:hover{background:var(--green-mid, #2D6A4F)}
+.cart-count{background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.profile-wrapper{position:relative}
+.profile-box{display:flex;align-items:center;gap:8px;background:var(--gold, #C9922A);color:var(--charcoal, #1A1A18);padding:8px 16px;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px}
+.profile-dropdown{position:absolute;top:55px;right:0;background:white;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.15);width:160px;display:none;overflow:hidden;z-index:300}
+.profile-dropdown a{display:block;padding:12px 16px;text-decoration:none;color:#333;font-size:14px;transition:background 0.2s}
+.profile-dropdown a:hover{background:#F3E5AB}
+.profile-dropdown a.logout{color:var(--red, #E53E3E)}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:50px;font-weight:600;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;position:relative;overflow:hidden;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+.nav-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,0.2) 50%,transparent 70%);transform:translateX(-100%);transition:transform 0.6s}
+.nav-btn:hover::after{transform:translateX(100%)}
+.nav-btn-book{background:linear-gradient(135deg,#1B4332,#2D6A4F);color:#fff;box-shadow:0 4px 16px rgba(27,67,50,0.35)}
+.nav-btn-book:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(27,67,50,0.5)}
+.nav-btn-signup{background:linear-gradient(135deg,#C9922A,#E8B84B);color:var(--charcoal,#1A1A18);padding:8px 16px;box-shadow:0 4px 16px rgba(201,146,42,0.35);animation:signupPulse 2s ease-in-out infinite}
+.nav-btn-signup:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 32px rgba(201,146,42,0.55);animation:none}
+@keyframes signupPulse{0%,100%{box-shadow:0 4px 16px rgba(201,146,42,0.35);transform:scale(1)}50%{box-shadow:0 6px 28px rgba(201,146,42,0.55);transform:scale(1.04)}}
+</style>
+
+<nav>
+  <a href="index.html" class="logo">
+    <svg class="logo-icon" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+      <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    </svg>
+    <span class="logo-text">Merchang<span>Glamping</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#packages" class="nav-link">Packages</a></li>
+    <li><a href="service.html" class="nav-link">Services</a></li>
+    <li><a href="index.html#activities" class="nav-link">Activities</a></li>
+    <li><a href="index.html#location" class="nav-link">Location</a></li>
+  </ul>
+  <div class="nav-right">
+            <button class="cart-btn" onclick="openCartSidebar()">
+      Book <span class="cart-count" id="cartBadge">1</span>
+    </button>
+        <div class="profile-wrapper">
+      <div class="profile-box" onclick="toggleProfileMenu()">
+        <span style="font-size:16px">&#x1F464;</span> Nur Azura      </div>
+      <div class="profile-dropdown" id="profileMenu">
+        <a href="profile.html">&#x1F464; My Profile</a>
+        <a href="index.html" class="logout">&#x1F6AA; Logout</a>
+      </div>
+    </div>
+      </div>
+</nav>
+
+<script>
+function toggleProfileMenu(){
+  var m = document.getElementById("profileMenu");
+  if(m) m.style.display = (m.style.display === "block") ? "none" : "block";
+}
+window.onclick = function(e){
+  if(!e.target.closest('.profile-wrapper')){
+    var m = document.getElementById("profileMenu");
+    if(m) m.style.display = "none";
+  }
+}
+
+function openModal(){ window.location.href='index.html'; }
+function getCart(){
+  try { return JSON.parse(localStorage.getItem('merchang_cart')||'{}'); } catch(e){ return {}; }
+}
+function saveCart(c){
+  try { localStorage.setItem('merchang_cart', JSON.stringify(c)); } catch(e){}
+}
+function getEntryPax(){
+  try { return parseInt(localStorage.getItem('merchang_entry_pax'))||2; } catch(e){ return 2; }
+}
+function saveEntryPax(n){
+  try { localStorage.setItem('merchang_entry_pax', n.toString()); } catch(e){}
+}
+
+function syncCartBadge(){
+  var c = getCart();
+  var count = Object.keys(c).length;
+  var el = document.getElementById('cartBadge');
+  if(el) el.textContent = count;
+}
+
+function renderCartSidebar(){
+  var c = getCart();
+  var items = Object.values(c);
+  var container = document.getElementById('cartItems');
+  var footer = document.getElementById('cartFooter');
+  if(!container) return;
+
+  if(items.length===0){
+    container.innerHTML='<div class="cs-empty"><div class="cs-empty-icon">⛺</div><p>Your booking cart is empty.<br>Browse services and add items.</p></div>';
+    if(footer) footer.style.display='none';
+    return;
+  }
+  if(footer) footer.style.display='block';
+
+  var html = items.map(function(item){
+    var price = item.totalPrice || (item.price * (item.qty||1));
+    var isConfirmed = item.type==='confirmed';
+    var meta = '';
+    if(isConfirmed){
+      meta='<div class="cs-item-details">📅 '+item.checkin+' → '+item.checkout+'</div><div class="cs-item-details">👥 '+item.adults+'A '+(item.children||0)+'C · 🏷 '+item.status+'</div>';
+    } else if(item.type==='food'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'</div>'+dtMeta;
+    } else if(item.type==='activity'){
+      var dtMeta = '';
+      if(item.itemDate) dtMeta='<div class="cs-item-details">📅 '+item.itemDate+(item.itemTime?' · '+item.itemTime:'')+'</div>';
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/pax</div>'+dtMeta;
+    } else {
+      meta='<div class="cs-item-meta">'+(item.price===0?'Free':'RM'+item.price)+'/night</div>';
+    }
+
+    return '<div class="cs-item'+(isConfirmed?' confirmed':'')+'">'+
+      '<div class="cs-item-icon">'+(item.icon||'📦')+'</div>'+
+      '<div class="cs-item-info">'+
+        '<div class="cs-item-name">'+item.name+'</div>'+meta+
+      '</div>'+
+      '<div class="cs-item-right">'+
+        '<span class="cs-item-price">RM'+price.toFixed(2)+'</span>'+
+        (isConfirmed ?
+          '<div class="cs-item-ctrl"><button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove from cart">✕</button><span class="cs-confirmed-badge">Confirmed</span></div>' :
+          '<div class="cs-item-ctrl">'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',-1)">−</button>'+
+            '<span class="cs-qty-val">'+(item.qty||1)+'</span>'+
+            '<button class="cs-qty-btn" onclick="cartQtyChange(\''+item.id+'\',1)">+</button>'+
+            '<button class="cs-del" onclick="cartItemRemove(\''+item.id+'\')" title="Remove">✕</button>'+
+          '</div>'
+        )+
+      '</div>'+
+    '</div>';
+  }).join('');
+  container.innerHTML = html;
+  cartUpdateTotals();
+  syncCartBadge();
+}
+
+function openCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.add('open');
+  if(ov) ov.classList.add('open');
+  renderCartSidebar();
+}
+
+function closeCartSidebar(){
+  var sb = document.getElementById('cartSidebar');
+  var ov = document.getElementById('cartOverlay');
+  if(sb) sb.classList.remove('open');
+  if(ov) ov.classList.remove('open');
+}
+
+function removeFromCartSidebar(id){
+  cartItemRemove(id);
+}
+
+function cartQtyChange(id, dir){
+  var c = getCart();
+  if(!c[id]) return;
+  c[id].qty = Math.max(1, (c[id].qty||1)+dir);
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function cartItemRemove(id){
+  var c = getCart();
+  delete c[id];
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+}
+
+function changeCartEntry(dir){
+  var n = Math.max(1, getEntryPax()+dir);
+  saveEntryPax(n);
+  var el = document.getElementById('cartEntryPax');
+  if(el) el.textContent = n;
+  cartUpdateTotals();
+}
+
+function cartUpdateTotals(){
+  var c = getCart();
+  var items = Object.values(c);
+  var subtotal = 0;
+  items.forEach(function(item){
+    subtotal += item.totalPrice || ((item.price||0) * (item.qty||1));
+  });
+  var subtotalEl = document.getElementById('cartSubtotal');
+  var grandTotalEl = document.getElementById('cartGrandTotal');
+  if(subtotalEl) subtotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  if(grandTotalEl) grandTotalEl.textContent = 'RM'+subtotal.toFixed(2);
+  var totalsEl = document.getElementById('cartTotals');
+  if(totalsEl) totalsEl.style.display = items.length>0 ? 'block' : 'none';
+}
+
+function proceedCheckout(){
+  var c = getCart();
+  var items = Object.values(c);
+  if(items.length===0){
+    alert('Your cart is empty!');
+    return;
+  }
+  closeCartSidebar();
+  var ids = [];
+  items.forEach(function(item){ if(item.type==='confirmed' && item.bookId) ids.push(item.bookId); });
+  if(ids.length === 0){
+    alert('No confirmed bookings to checkout. Please book a service first.');
+    return;
+  }
+  var x = new XMLHttpRequest();
+  x.open('POST', 'confirm_checkout.php', true);
+  x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  x.onload = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.onerror = function(){
+    var params = ids.length > 0 ? '?book_ids=' + ids.join(',') : '';
+    window.location.href = 'payment.html' + params;
+  };
+  x.send('book_ids=' + ids.join(','));
+}
+
+function addToCart(id, name, price, icon, type, imgUrl, itemDate, itemTime){
+  var c = getCart();
+  var prefix = type === 'food' ? 'food_' : type === 'activity' ? 'act_' : 'svc_';
+  var key = prefix + id;
+  if(c[key]){
+    c[key].qty = (c[key].qty||1) + 1;
+  } else {
+    c[key] = {id:key, name:name, price:parseFloat(price), icon:icon, type:type, img:imgUrl||'', qty:1, itemDate:itemDate||'', itemTime:itemTime||''};
+  }
+  saveCart(c);
+  renderCartSidebar();
+  syncCartBadge();
+  openCartSidebar();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  var currentCustId = 1;
+  var storedCustId = localStorage.getItem('merchang_cust_id');
+  if(currentCustId && storedCustId && storedCustId !== String(currentCustId)){
+    localStorage.removeItem('merchang_cart');
+    localStorage.removeItem('merchang_cust_id');
+  }
+  if(currentCustId){
+    localStorage.setItem('merchang_cust_id', String(currentCustId));
+  }
+  syncCartBadge();
+});
+</script>
+
+<!-- Chatbot Widget -->
+<div id="cb-overlay" onclick="closeChat()"></div>
+<button id="cb-btn" title="Chat with us">
+  <svg viewBox="0 0 36 36" fill="none" id="cb-btn-icon">
+    <path d="M18 4L30 28H6L18 4Z" fill="#C9922A"/>
+    <path d="M18 10L26 28H10L18 10Z" fill="#E8B84B"/>
+    <circle cx="18" cy="20" r="3" fill="#fff" opacity="0.9"/>
+  </svg>
+  <span class="cb-badge" id="cb-badge"></span>
+</button>
+<div id="cb-window">
+  <div id="cb-header">
+    <div id="cb-avatar">⛺</div>
+    <div id="cb-header-info">
+      <div id="cb-header-name">Merchang Glamping</div>
+      <div id="cb-header-status">Online · Ask us anything!</div>
+    </div>
+    <button id="cb-close" onclick="closeChat()">✕</button>
+  </div>
+  <div id="cb-messages"></div>
+  <div id="cb-input-area">
+    <input type="text" id="cb-input" placeholder="Type a message...">
+    <button id="cb-send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+<script src="chatbot.js"></script>
+
+<!-- HERO BANNER -->
+<div class="pkg-hero">
+  <div class="pkg-hero-bg"></div>
+  <div class="pkg-hero-overlay"></div>
+  <div class="pkg-hero-content">
+    <div class="pkg-hero-badge">📍 Marang, Terengganu</div>
+    <h1>Our Services & Packages</h1>
+    <p>Browse glamping packages, guided activities, and food add-ons. Select your favourites and build your perfect escape.</p>
+  </div>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-bar">
+  <div class="filter-tabs">
+    <a href="service.html" class="ftab ">⊞ All</a>
+    <a href="service-glamping.html" class="ftab active">⛺ Glamping Packages</a>
+    <a href="service-family.html" class="ftab ">👨‍👩‍👧‍👧 Family Packages</a>
+    <a href="service-activity.html" class="ftab ">⚡ Activities</a>
+    <a href="service-food.html" class="ftab ">🥘 Food Add-ons</a>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrap">
+
+  <!-- FILTER SIDEBAR -->
+  <div class="filter-sidebar">
+    <form method="GET" action="service.html">
+      <input type="hidden" name="cat" value="all">
+      <div class="fs-title">
+        <span>🔍 Filters</span>
+        <a href="service.html">Reset All</a>
+      </div>
+
+      <div class="fs-group">
+        <div class="fs-label">Price Range (RM)</div>
+        <div class="fs-price-row">
+          <input type="number" name="price_min" placeholder="Min" min="0" value="" onchange="this.form.submit()">
+          <span>—</span>
+          <input type="number" name="price_max" placeholder="Max" min="0" value="" onchange="this.form.submit()">
+        </div>
+      </div>
+
+      <div class="fs-group">
+        <div class="fs-label">Guest Capacity</div>
+        <div class="fs-options">
+          <label class="fs-opt"><input type="radio" name="capacity" value="0" checked onchange="this.form.submit()"> Any</label>
+          <label class="fs-opt"><input type="radio" name="capacity" value="4"  onchange="this.form.submit()"> 1–4 guests</label>
+          <label class="fs-opt"><input type="radio" name="capacity" value="5"  onchange="this.form.submit()"> Up to 5 guests</label>
+          <label class="fs-opt"><input type="radio" name="capacity" value="8"  onchange="this.form.submit()"> Up to 8 guests</label>
+        </div>
+      </div>
+
+      <div class="fs-group">
+        <div class="fs-label">Minimum Rating</div>
+        <div class="fs-options">
+          <label class="fs-opt"><input type="radio" name="rating" value="0" checked onchange="this.form.submit()"> Any</label>
+          <label class="fs-opt"><input type="radio" name="rating" value="4"  onchange="this.form.submit()"> <span class="fs-star">★★★★</span><span class="fs-star-off">★</span> &amp; up</label>
+          <label class="fs-opt"><input type="radio" name="rating" value="3"  onchange="this.form.submit()"> <span class="fs-star">★★★</span><span class="fs-star-off">★★</span> &amp; up</label>
+        </div>
+      </div>
+
+      <div class="fs-group">
+        <div class="fs-label">Amenities</div>
+        <div class="fs-options">
+          <label class="fs-opt"><input type="checkbox" name="amenities[]" value="WiFi"  onchange="this.form.submit()"> WiFi</label>
+          <label class="fs-opt"><input type="checkbox" name="amenities[]" value="Air conditioning"  onchange="this.form.submit()"> Air Conditioning</label>
+          <label class="fs-opt"><input type="checkbox" name="amenities[]" value="Private bathroom"  onchange="this.form.submit()"> Private Bathroom</label>
+          <label class="fs-opt"><input type="checkbox" name="amenities[]" value="Shared bathroom"  onchange="this.form.submit()"> Shared Bathroom</label>
+          <label class="fs-opt"><input type="checkbox" name="amenities[]" value="Kitchen"  onchange="this.form.submit()"> Kitchen</label>
+          <label class="fs-opt"><input type="checkbox" name="amenities[]" value="BBQ grill"  onchange="this.form.submit()"> BBQ Grill</label>
+          <label class="fs-opt"><input type="checkbox" name="amenities[]" value="Fire pit"  onchange="this.form.submit()"> Fire Pit</label>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="content-area" id="contentArea">
+
+    <!-- GLAMPING PACKAGES -->
+    <div class="section-group" data-cat="glamping" style="">
+      <div class="section-header">
+        <div>
+          <div class="sec-heading">Glamping Packages</div>
+          <div class="sec-sub">Prices shown are per night. Children 4-11 RM20 (2D1N) / RM40 (3D2N). Below 3 FREE.</div>
+        </div>
+      </div>
+            <div class="cards-grid">
+                <div class="pcard" data-cat="glamping" data-id="1">
+          <div class="pcard-img-wrap">
+            <img src="uploads/services/bell_tent.jpg" alt="Basic Eco Glamping – Bell Tent">
+            <div class="pcard-cat">Glamping Package</div>
+            <div class="pcard-badge">Standard</div>          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Basic Eco Glamping – Bell Tent</div>
+            <div class="pcard-desc">The most affordable 2D1N glamping experience in our system, designed for 1–4 guests.</div>
+            <ul class="pcard-features">
+                            <li>Shared Bathroom</li>
+                            <li>BBQ Grill</li>
+                            <li>Kitchen Access</li>
+                            <li>Fire Pit</li>
+                          </ul>
+            <div class="pcard-capacity">👥 1–4 pax</div>
+            <div class="pcard-spots ">📅 3 / 3 spots left today</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM85 <span>/night</span></div>
+                        <button class="add-btn" onclick="openDetail(1)">+ Details</button>
+                      </div>
+        </div>
+                <div class="pcard" data-cat="glamping" data-id="2">
+          <div class="pcard-img-wrap">
+            <img src="uploads/services/camel_tent.jpg" alt="Standard Comfort Glamping – Camel Tent">
+            <div class="pcard-cat">Glamping Package</div>
+            <div class="pcard-badge">Most Popular</div>          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Standard Comfort Glamping – Camel Tent</div>
+            <div class="pcard-desc">A step up in comfort, this 2D1N package accommodates 1–6 guests in a larger, more spacious Camel Tent.</div>
+            <ul class="pcard-features">
+                            <li>Shared Bathroom</li>
+                            <li>BBQ Grill</li>
+                            <li>Kitchen Access</li>
+                            <li>Fire Pit</li>
+                          </ul>
+            <div class="pcard-capacity">👥 1–6 pax</div>
+            <div class="pcard-spots ">📅 3 / 3 spots left today</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM245 <span>/night</span></div>
+                        <button class="add-btn" onclick="openDetail(2)">+ Details</button>
+                      </div>
+        </div>
+                <div class="pcard" data-cat="glamping" data-id="3">
+          <div class="pcard-img-wrap">
+            <img src="uploads/services/sweet_house.jpg" alt="Premium Glamping – Sweet House">
+            <div class="pcard-cat">Glamping Package</div>
+            <div class="pcard-badge">Standard</div>          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Premium Glamping – Sweet House</div>
+            <div class="pcard-desc">Our premium 2D1N experience for 1–8 guests, featuring Sweet House accommodation with semi-luxury facilities, private amenities and superior comfort.</div>
+            <ul class="pcard-features">
+                            <li>Private Bathroom</li>
+                            <li>Air Conditioning</li>
+                            <li>WiFi</li>
+                            <li>Kitchen</li>
+                            <li>BBQ Grill</li>
+                          </ul>
+            <div class="pcard-capacity">👥 1–8 pax</div>
+            <div class="pcard-spots ">📅 3 / 3 spots left today</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM350 <span>/night</span></div>
+                        <button class="add-btn" onclick="openDetail(3)">+ Details</button>
+                      </div>
+        </div>
+                <div class="pcard" data-cat="glamping" data-id="4">
+          <div class="pcard-img-wrap">
+            <img src="uploads/services/elegant01.jpg" alt="Premium Glamping – Elegant Tent">
+            <div class="pcard-cat">Glamping Package</div>
+            <div class="pcard-badge">Standard</div>          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Premium Glamping – Elegant Tent</div>
+            <div class="pcard-desc">A beautifully furnished tent with a proper bed, soft lighting and a private deck facing the river.</div>
+            <ul class="pcard-features">
+                            <li>Private Bathroom</li>
+                            <li>Air Conditioning</li>
+                            <li>BBQ Grill</li>
+                            <li>Fire Pit</li>
+                          </ul>
+            <div class="pcard-capacity">👥 1–4 pax</div>
+            <div class="pcard-spots ">📅 3 / 3 spots left today</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM290 <span>/night</span></div>
+                        <button class="add-btn" onclick="openDetail(4)">+ Details</button>
+                      </div>
+        </div>
+                <div class="pcard" data-cat="glamping" data-id="5">
+          <div class="pcard-img-wrap">
+            <img src="uploads/services/byottent.jpg" alt="Bring Your Own Tent">
+            <div class="pcard-cat">Glamping Package</div>
+            <div class="pcard-badge">Standard</div>          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Bring Your Own Tent</div>
+            <div class="pcard-desc">Pitch your own tent on a campsite plot with access to shared facilities, boat transfer and electricity.</div>
+            <ul class="pcard-features">
+                            <li>Shared Bathroom</li>
+                            <li>Kitchen Access</li>
+                            <li>Fire Pit</li>
+                          </ul>
+            <div class="pcard-capacity">👥 1–6 pax</div>
+            <div class="pcard-spots ">📅 3 / 3 spots left today</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM40 <span>/night</span></div>
+                        <button class="add-btn" onclick="openDetail(5)">+ Details</button>
+                      </div>
+        </div>
+              </div>
+          </div>
+
+    <hr class="section-divider" style="">
+
+    <!-- FAMILY ALL-INCLUSIVE PACKAGES -->
+    <div class="section-group" data-cat="family" style="display:none">
+      <div class="section-header">
+        <div>
+          <div class="sec-heading">👨‍👩‍👧‍👧 Family All-Inclusive Packages</div>
+          <div class="sec-sub">Everything included — tent, ALL activities & ALL meals for the whole family. Just show up & enjoy!</div>
+        </div>
+      </div>
+            <div class="cards-grid">
+                <div class="pcard" data-cat="family" data-id="6" style="border-color:rgba(107,58,42,0.2)">
+          <div class="pcard-img-wrap">
+                        <img src="uploads/services/family_eco.png" alt="Family Eco Package">
+            <div class="pcard-cat" style="background:#6B3A2A">🎪 All-Inclusive</div>
+            <div class="pcard-badge" style="background:#6B3A2A;color:#fff">Best for Families</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Family Eco Package</div>
+            <div class="pcard-desc">Bell Tent stay with all activities and three meals for a family of up to four.</div>
+            <ul class="pcard-features">
+              <li>🏕️ Accommodation included</li>
+                                        </ul>
+            <div class="pcard-capacity">👥 4 pax</div>
+            <div class="pcard-spots">🍽️ 3 meals included · 2D1N</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM480 <span>/package · all-in</span></div>
+            <button class="add-btn" onclick="window.location.href='family_package.html#pkg6'" style="background:#6B3A2A">🎯 View Details</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="family" data-id="7" style="border-color:rgba(107,58,42,0.2)">
+          <div class="pcard-img-wrap">
+                        <img src="uploads/services/family_comfort.png" alt="Family Comfort Package">
+            <div class="pcard-cat" style="background:#6B3A2A">🎪 All-Inclusive</div>
+            <div class="pcard-badge" style="background:#6B3A2A;color:#fff">Best for Families</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Family Comfort Package</div>
+            <div class="pcard-desc">Camel Tent stay with all activities and three meals for a family of up to six.</div>
+            <ul class="pcard-features">
+              <li>🏕️ Accommodation included</li>
+                                        </ul>
+            <div class="pcard-capacity">👥 6 pax</div>
+            <div class="pcard-spots">🍽️ 3 meals included · 2D1N</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM780 <span>/package · all-in</span></div>
+            <button class="add-btn" onclick="window.location.href='family_package.html#pkg7'" style="background:#6B3A2A">🎯 View Details</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="family" data-id="8" style="border-color:rgba(107,58,42,0.2)">
+          <div class="pcard-img-wrap">
+                        <img src="uploads/services/family_premium.png" alt="Family Premium Package">
+            <div class="pcard-cat" style="background:#6B3A2A">🎪 All-Inclusive</div>
+            <div class="pcard-badge" style="background:#6B3A2A;color:#fff">Best for Families</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Family Premium Package</div>
+            <div class="pcard-desc">Sweet House stay with all activities and three meals for a family of up to eight.</div>
+            <ul class="pcard-features">
+              <li>🏕️ Accommodation included</li>
+                                        </ul>
+            <div class="pcard-capacity">👥 8 pax</div>
+            <div class="pcard-spots">🍽️ 3 meals included · 2D1N</div>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price"><span>from</span> RM1,150 <span>/package · all-in</span></div>
+            <button class="add-btn" onclick="window.location.href='family_package.html#pkg8'" style="background:#6B3A2A">🎯 View Details</button>
+          </div>
+        </div>
+              </div>
+          </div>
+
+    <hr class="section-divider" style="display:none">
+
+    <!-- ACTIVITIES -->
+    <div class="section-group" data-cat="activity" style="display:none">
+      <div class="section-header">
+        <div>
+          <div class="sec-heading">Activities & Experiences</div>
+          <div class="sec-sub">Fun, adventure & outdoor excitement for everyone</div>
+        </div>
+      </div>
+      <div class="cards-grid">
+                <div class="pcard" data-cat="activity" data-id="1">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/kayak.jpg" alt="Kayaking (Per Pax)">
+            <div class="pcard-cat cat-activity">Kayak</div>
+            <div class="pcard-badge">PAX</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Kayaking (Per Pax)</div>
+            <div class="pcard-desc">Single person kayak rental to paddle along the serene river and sea.</div>
+            <ul class="pcard-features">
+              <li>👥 1 pax</li>
+              <li>⏱ 1 hour</li>
+              <li>💰 PAX pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM15 <span>/pax</span></div>
+            <button class="add-btn" onclick="pickSlot(event,1,'Kayaking (Per Pax)',15,'🎯','activity','uploads/activities/kayak.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="2">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/kayak_tour.jpg" alt="Kayaking (Per Unit)">
+            <div class="pcard-cat cat-activity">Kayak</div>
+            <div class="pcard-badge">UNIT</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Kayaking (Per Unit)</div>
+            <div class="pcard-desc">Tandem kayak rental for 2 persons to share the experience.</div>
+            <ul class="pcard-features">
+              <li>👥 1–2 pax</li>
+              <li>⏱ 1 hour</li>
+              <li>💰 UNIT pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM20 <span>/unit</span></div>
+            <button class="add-btn" onclick="pickSlot(event,2,'Kayaking (Per Unit)',20,'🎯','activity','uploads/activities/kayak_tour.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="3">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/menyuluh.jpg" alt="Menyuluh (Night Exploration)">
+            <div class="pcard-cat cat-activity">Night</div>
+            <div class="pcard-badge">PAX</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Menyuluh (Night Exploration)</div>
+            <div class="pcard-desc">Night torch fishing and exploration along the shoreline.</div>
+            <ul class="pcard-features">
+              <li>👥 2–4 pax</li>
+              <li>⏱ 1–2 hours</li>
+              <li>💰 PAX pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM15 <span>/pax</span></div>
+            <button class="add-btn" onclick="pickSlot(event,3,'Menyuluh (Night Exploration)',15,'🎯','activity','uploads/activities/menyuluh.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="4">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/lokan_group.jpg" alt="Cari Lokan (Shell Hunting) Small">
+            <div class="pcard-cat cat-activity">Lokan</div>
+            <div class="pcard-badge">TRIP</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Cari Lokan (Shell Hunting) Small</div>
+            <div class="pcard-desc">Shell hunting experience along the mudflat for a small group.</div>
+            <ul class="pcard-features">
+              <li>👥 1–2 pax</li>
+              <li>⏱ 2–3 hours</li>
+              <li>💰 TRIP pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM100 <span>/trip</span></div>
+            <button class="add-btn" onclick="pickSlot(event,4,'Cari Lokan (Shell Hunting) Small',100,'🎯','activity','uploads/activities/lokan_group.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="5">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/lokan_group.jpg" alt="Cari Lokan (Shell Hunting) Medium">
+            <div class="pcard-cat cat-activity">Lokan</div>
+            <div class="pcard-badge">TRIP</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Cari Lokan (Shell Hunting) Medium</div>
+            <div class="pcard-desc">Shell hunting experience along the mudflat for a medium group.</div>
+            <ul class="pcard-features">
+              <li>👥 3–5 pax</li>
+              <li>⏱ 2–3 hours</li>
+              <li>💰 TRIP pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM150 <span>/trip</span></div>
+            <button class="add-btn" onclick="pickSlot(event,5,'Cari Lokan (Shell Hunting) Medium',150,'🎯','activity','uploads/activities/lokan_group.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="6">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/river_small.jpg" alt="River Cruise (Small Boat)">
+            <div class="pcard-cat cat-activity">River</div>
+            <div class="pcard-badge">TRIP</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">River Cruise (Small Boat)</div>
+            <div class="pcard-desc">A guided boat ride through the mangroves of Sungai Merchang.</div>
+            <ul class="pcard-features">
+              <li>👥 1–6 pax</li>
+              <li>⏱ 1 hour</li>
+              <li>💰 TRIP pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM120 <span>/trip</span></div>
+            <button class="add-btn" onclick="pickSlot(event,6,'River Cruise (Small Boat)',120,'🎯','activity','uploads/activities/river_small.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="7">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/river_large.jpg" alt="River Cruise (Large Boat)">
+            <div class="pcard-cat cat-activity">River</div>
+            <div class="pcard-badge">TRIP</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">River Cruise (Large Boat)</div>
+            <div class="pcard-desc">A larger guided boat for groups exploring the river and wetlands.</div>
+            <ul class="pcard-features">
+              <li>👥 7–12 pax</li>
+              <li>⏱ 1 hour</li>
+              <li>💰 TRIP pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM200 <span>/trip</span></div>
+            <button class="add-btn" onclick="pickSlot(event,7,'River Cruise (Large Boat)',200,'🎯','activity','uploads/activities/river_large.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="8">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/wetland.jpg" alt="Wetland Walk">
+            <div class="pcard-cat cat-activity">Nature</div>
+            <div class="pcard-badge">PAX</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Wetland Walk</div>
+            <div class="pcard-desc">Guided boardwalk walk through the wetland and its birdlife.</div>
+            <ul class="pcard-features">
+              <li>👥 1 pax</li>
+              <li>⏱ 1 hour</li>
+              <li>💰 PAX pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM10 <span>/pax</span></div>
+            <button class="add-btn" onclick="pickSlot(event,8,'Wetland Walk',10,'🎯','activity','uploads/activities/wetland.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="9">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/jungle.jpg" alt="Jungle Trekking">
+            <div class="pcard-cat cat-activity">Nature</div>
+            <div class="pcard-badge">PAX</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Jungle Trekking</div>
+            <div class="pcard-desc">A guided trek into the coastal forest behind the campsite.</div>
+            <ul class="pcard-features">
+              <li>👥 1 pax</li>
+              <li>⏱ 2 hours</li>
+              <li>💰 PAX pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM20 <span>/pax</span></div>
+            <button class="add-btn" onclick="pickSlot(event,9,'Jungle Trekking',20,'🎯','activity','uploads/activities/jungle.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="10">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/forest.jpg" alt="Forest Bathing">
+            <div class="pcard-cat cat-activity">Nature</div>
+            <div class="pcard-badge">PAX</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Forest Bathing</div>
+            <div class="pcard-desc">A slow guided walk under the trees to relax and reset.</div>
+            <ul class="pcard-features">
+              <li>👥 1 pax</li>
+              <li>⏱ 1 hour</li>
+              <li>💰 PAX pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM15 <span>/pax</span></div>
+            <button class="add-btn" onclick="pickSlot(event,10,'Forest Bathing',15,'🎯','activity','uploads/activities/forest.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="11">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/atv_pulau_ranggut.jpg" alt="ATV Ride to Pulau Ranggut">
+            <div class="pcard-cat cat-activity">ATV</div>
+            <div class="pcard-badge">PAX</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">ATV Ride to Pulau Ranggut</div>
+            <div class="pcard-desc">ATV ride along the beach trail to Pulau Ranggut.</div>
+            <ul class="pcard-features">
+              <li>👥 1 pax</li>
+              <li>⏱ 1 hour</li>
+              <li>💰 PAX pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM60 <span>/pax</span></div>
+            <button class="add-btn" onclick="pickSlot(event,11,'ATV Ride to Pulau Ranggut',60,'🎯','activity','uploads/activities/atv_pulau_ranggut.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="12">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/atv_full_day_rental.jpg" alt="ATV Full Day Rental">
+            <div class="pcard-cat cat-activity">ATV</div>
+            <div class="pcard-badge">UNIT</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">ATV Full Day Rental</div>
+            <div class="pcard-desc">Rent an ATV for the whole day to explore at your own pace.</div>
+            <ul class="pcard-features">
+              <li>👥 1–2 pax</li>
+              <li>⏱ Full day</li>
+              <li>💰 UNIT pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM250 <span>/unit</span></div>
+            <button class="add-btn" onclick="pickSlot(event,12,'ATV Full Day Rental',250,'🎯','activity','uploads/activities/atv_full_day_rental.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="activity" data-id="13">
+          <div class="pcard-img-wrap">
+            <img src="uploads/activities/bito.jpg" alt="Bito Fishing Trip">
+            <div class="pcard-cat cat-activity">Fishing</div>
+            <div class="pcard-badge">PAX</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Bito Fishing Trip</div>
+            <div class="pcard-desc">Traditional fishing trip with a local guide.</div>
+            <ul class="pcard-features">
+              <li>👥 1 pax</li>
+              <li>⏱ 3 hours</li>
+              <li>💰 PAX pricing</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM80 <span>/pax</span></div>
+            <button class="add-btn" onclick="pickSlot(event,13,'Bito Fishing Trip',80,'🎯','activity','uploads/activities/bito.jpg')">+ Add</button>
+          </div>
+        </div>
+              </div>
+    </div>
+
+    <hr class="section-divider" style="display:none">
+
+    <!-- FOOD ADD-ONS -->
+    <div class="section-group" data-cat="food" style="display:none">
+      <div class="section-header">
+        <div>
+          <div class="sec-heading">Add-On Food Package (Makanan)</div>
+          <div class="sec-sub">Convenient meal options during your stay — pre-order your food sets</div>
+        </div>
+      </div>
+      <div class="cards-grid">
+                <div class="pcard" data-cat="food" data-id="1">
+          <div class="pcard-img-wrap">
+            <img src="uploads/foods/tenong_pagi.jpg" alt="Set Tenong Pagi">
+            <div class="pcard-cat cat-food">Set</div>
+            <div class="pcard-badge">Breakfast</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Set Tenong Pagi</div>
+            <div class="pcard-desc">Traditional Terengganu breakfast served in a tenong carrier.</div>
+            <ul class="pcard-features">
+              <li>🍽 4 pax</li>
+              <li>⏰ Breakfast</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM60 <span>/set</span></div>
+            <button class="add-btn" onclick="openFoodDatePicker(1,'Set Tenong Pagi',60,'🍽','uploads/foods/tenong_pagi.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="food" data-id="2">
+          <div class="pcard-img-wrap">
+            <img src="uploads/foods/tenong_tengah.jpg" alt="Set Tenong Tengah Hari">
+            <div class="pcard-cat cat-food">Set</div>
+            <div class="pcard-badge">Lunch</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Set Tenong Tengah Hari</div>
+            <div class="pcard-desc">Rice with local lauk and ulam, served in a tenong carrier.</div>
+            <ul class="pcard-features">
+              <li>🍽 4 pax</li>
+              <li>⏰ Lunch</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM90 <span>/set</span></div>
+            <button class="add-btn" onclick="openFoodDatePicker(2,'Set Tenong Tengah Hari',90,'🍽','uploads/foods/tenong_tengah.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="food" data-id="3">
+          <div class="pcard-img-wrap">
+            <img src="uploads/foods/nasigoreng.jpg" alt="Nasi Goreng Kampung">
+            <div class="pcard-cat cat-food">Rice</div>
+            <div class="pcard-badge">Dinner</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Nasi Goreng Kampung</div>
+            <div class="pcard-desc">Village-style fried rice with anchovies and egg.</div>
+            <ul class="pcard-features">
+              <li>🍽 1 pax</li>
+              <li>⏰ Dinner</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM12 <span>/rice</span></div>
+            <button class="add-btn" onclick="openFoodDatePicker(3,'Nasi Goreng Kampung',12,'🍽','uploads/foods/nasigoreng.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="food" data-id="4">
+          <div class="pcard-img-wrap">
+            <img src="uploads/foods/nasiputih.jpg" alt="Nasi Putih &amp; Lauk">
+            <div class="pcard-cat cat-food">Rice</div>
+            <div class="pcard-badge">Dinner</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Nasi Putih &amp; Lauk</div>
+            <div class="pcard-desc">Steamed rice with a choice of local dishes.</div>
+            <ul class="pcard-features">
+              <li>🍽 1 pax</li>
+              <li>⏰ Dinner</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM15 <span>/rice</span></div>
+            <button class="add-btn" onclick="openFoodDatePicker(4,'Nasi Putih & Lauk',15,'🍽','uploads/foods/nasiputih.jpg')">+ Add</button>
+          </div>
+        </div>
+                <div class="pcard" data-cat="food" data-id="5">
+          <div class="pcard-img-wrap">
+            <img src="uploads/foods/ulam.jpg" alt="Set Ulam Kampung">
+            <div class="pcard-cat cat-food">Side</div>
+            <div class="pcard-badge">Lunch</div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-title">Set Ulam Kampung</div>
+            <div class="pcard-desc">Fresh local ulam with sambal belacan.</div>
+            <ul class="pcard-features">
+              <li>🍽 4 pax</li>
+              <li>⏰ Lunch</li>
+            </ul>
+          </div>
+          <div class="pcard-footer">
+            <div class="pcard-price">RM20 <span>/side</span></div>
+            <button class="add-btn" onclick="openFoodDatePicker(5,'Set Ulam Kampung',20,'🍽','uploads/foods/ulam.jpg')">+ Add</button>
+          </div>
+        </div>
+              </div>
+    </div>
+
+  </div><!-- /content-area -->
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCartSidebar()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cs-header">
+    <div class="cs-title">🛒 Booking Cart</div>
+    <button class="cs-close" onclick="closeCartSidebar()">✕</button>
+  </div>
+  <div class="cs-body" id="cartItems">
+    <div class="cs-empty">
+      <div class="cs-empty-icon">⛺</div>
+      <p>Your booking cart is empty.<br>Browse services and add items.</p>
+    </div>
+  </div>
+  <div class="cs-totals" id="cartTotals" style="display:none">
+    <div class="cs-total-row"><span>Services</span><span id="cartSubtotal">RM0.00</span></div>
+    <div class="cs-total-row grand"><span>Total</span><span id="cartGrandTotal">RM0.00</span></div>
+  </div>
+  <div class="cs-footer" id="cartFooter">
+    <button class="cs-checkout-btn" onclick="proceedCheckout()">✅ Proceed to Checkout</button>
+    <a href="profile.html" class="cs-profile-btn">👤 View My Bookings</a>
+  </div>
+</div>
+
+<style>
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:900;display:none;backdrop-filter:blur(2px)}
+.cart-overlay.open{display:block}
+.cart-sidebar{position:fixed;right:0;top:0;bottom:0;width:400px;background:var(--white,#fff);z-index:950;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-4px 0 30px rgba(0,0,0,.15)}
+.cart-sidebar.open{transform:translateX(0)}
+.cs-header{padding:20px 24px;border-bottom:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cs-title{font-size:18px;font-weight:700;color:var(--charcoal,#1A1A18)}
+.cs-close{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(0,0,0,.1);background:transparent;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--charcoal,#1A1A18);transition:all .15s}
+.cs-close:hover{background:#E53E3E;color:#fff;border-color:#E53E3E}
+.cs-body{flex:1;overflow-y:auto;padding:16px 24px}
+.cs-item{display:flex;align-items:flex-start;gap:14px;background:var(--cream,#F0EDE6);border-radius:14px;padding:14px;margin-bottom:10px}
+.cs-item.confirmed{background:#f0fdf4;border:1px solid var(--green-light,#40916C)}
+.cs-item-icon{width:44px;height:44px;border-radius:10px;background:var(--green-dark,#1B4332);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0}
+.cs-item-info{flex:1;min-width:0}
+.cs-item-name{font-size:14px;font-weight:600;color:var(--charcoal,#1A1A18);margin-bottom:2px}
+.cs-item-meta{font-size:12px;color:var(--text-muted,#7A7A72);margin-top:2px}
+.cs-item-details{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--green-mid,#2D6A4F);font-weight:500}
+.cs-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cs-item-price{font-size:14px;font-weight:700;color:var(--green-dark,#1B4332);white-space:nowrap}
+.cs-item-ctrl{display:flex;align-items:center;gap:6px}
+.cs-qty-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);background:var(--white,#fff);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:600;transition:all .15s;color:var(--charcoal,#1A1A18)}
+.cs-qty-btn:hover{background:var(--green-dark,#1B4332);color:#fff;border-color:var(--green-dark,#1B4332)}
+.cs-qty-val{font-size:14px;font-weight:700;color:var(--charcoal,#1A1A18);min-width:18px;text-align:center}
+.cs-del{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(229,62,62,.2);background:transparent;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:#E53E3E;transition:all .15s}
+.cs-del:hover{background:#E53E3E;color:#fff}
+.cs-confirmed-badge{font-size:11px;font-weight:700;color:var(--green-mid,#2D6A4F);background:var(--green-pale,#B7E4C7);padding:4px 10px;border-radius:50px}
+.cs-empty{text-align:center;padding:60px 20px;color:var(--text-muted,#7A7A72)}
+.cs-empty-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.cs-empty p{font-size:14px;line-height:1.5}
+.cs-footer{padding:20px 24px;border-top:1px solid rgba(0,0,0,.07);flex-shrink:0}
+.cs-totals{padding:0 24px;margin-bottom:12px}
+.cs-total-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted,#7A7A72);margin-bottom:6px}
+.cs-total-row.grand{font-size:18px;font-weight:700;color:var(--charcoal,#1A1A18);border-top:1px solid rgba(0,0,0,.08);padding-top:10px;margin-top:8px}
+.cs-checkout-btn{width:100%;background:var(--green-dark,#1B4332);color:#fff;border:none;border-radius:50px;padding:16px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.cs-checkout-btn:hover{background:var(--green-mid,#2D6A4F)}
+.cs-profile-btn{display:block;text-align:center;background:transparent;border:1.5px solid rgba(0,0,0,.15);color:var(--text-body,#3A3A38);border-radius:50px;padding:13px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;text-decoration:none;margin-top:10px}
+.cs-profile-btn:hover{border-color:var(--charcoal,#1A1A18);color:var(--charcoal,#1A1A18)}
+@media(max-width:768px){.cart-sidebar{width:100%}}
+</style>
+
+</div><!-- /main-wrap -->
+
+<!-- SLOT PICKER MODAL -->
+<div class="detail-backdrop" id="slotBackdrop" style="z-index:450">
+  <div class="detail-modal" style="max-width:480px">
+    <button class="dm-close" onclick="closeSlotPicker()">✕</button>
+    <div class="dm-body">
+      <div class="dm-center" id="slotPickerContent">
+        <div class="dm-section-title" id="slotActTitle">Choose Date & Time</div>
+        <p style="font-size:13px;color:#7A7A72;margin:0 0 16px">Select a date within your stay and an available time slot.</p>
+
+        <div id="slotNoBooking" style="display:none;text-align:center;padding:30px 0;color:#E53E3E;font-weight:600">
+          ⚠️ Please book a tent/package first before adding activities.
+        </div>
+
+        <div id="slotPickerForm">
+          <div class="ad-form-group" style="margin-bottom:14px">
+            <label class="ad-form-label">Choose Date</label>
+            <input class="ad-form-input" type="date" id="slotDate" style="padding:10px 12px;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;width:100%;font-size:14px">
+          </div>
+
+          <div id="slotTimesContainer">
+            <label class="ad-form-label">Available Time Slots</label>
+            <div id="slotTimes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"></div>
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+            <button type="button" class="btn-add-to-booking" style="background:transparent;color:#1B4332;border:1.5px solid rgba(0,0,0,0.12)" onclick="closeSlotPicker()">Cancel</button>
+            <button type="button" class="btn-add-to-booking" id="slotConfirmBtn" onclick="confirmSlot()">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOD DATE PICKER MODAL -->
+<div class="detail-backdrop" id="foodDateBackdrop" style="z-index:450">
+  <div class="detail-modal" style="max-width:400px">
+    <button class="dm-close" onclick="closeFoodDatePicker()">✕</button>
+    <div class="dm-body">
+      <div class="dm-center">
+        <div class="dm-section-title" id="foodDateTitle">Choose Date</div>
+        <p style="font-size:13px;color:#7A7A72;margin:0 0 16px">Select the date you'd like this food item for.</p>
+        <div class="ad-form-group" style="margin-bottom:14px">
+          <label class="ad-form-label">Date</label>
+          <input class="ad-form-input" type="date" id="foodDate" style="padding:10px 12px;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;width:100%;font-size:14px">
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+          <button type="button" class="btn-add-to-booking" style="background:transparent;color:#1B4332;border:1.5px solid rgba(0,0,0,0.12)" onclick="closeFoodDatePicker()">Cancel</button>
+          <button type="button" class="btn-add-to-booking" id="foodDateConfirmBtn" onclick="confirmFoodDate()">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="detail-backdrop" id="detailBackdrop">
+  <div class="detail-modal">
+    <button class="dm-close" onclick="closeDetail()">✕</button>
+    <div class="dm-hero">
+      <img id="dmImg" src="" alt="">
+      <div class="dm-hero-overlay"></div>
+      <div class="dm-hero-info">
+        <div class="dm-cat-badge" id="dmCat"></div>
+        <div class="dm-title" id="dmTitle"></div>
+        <div class="dm-subtitle" id="dmSubtitle"></div>
+      </div>
+    </div>
+    <div class="dm-body">
+      <div class="dm-center">
+        <div class="dm-section-title">About This Package</div>
+        <div class="dm-desc" id="dmDesc"></div>
+
+        <div class="dm-section-title">What's Included</div>
+        <div class="dm-features" id="dmFeatures"></div>
+
+        <div id="dmHighlights"></div>
+
+        <hr style="margin:25px 0;border:none;border-top:1px solid #eee">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#F7F5F0;padding:20px;border-radius:16px">
+          <div>
+            <div style="font-size:12px;color:#777">Starting From</div>
+            <div style="font-size:28px;font-weight:700" id="dmPrice"></div>
+            <div id="dmChildInfo" style="font-size:12px;color:#888"></div>
+          </div>
+          <a href="#" class="btn-add-to-booking" id="dmBookNow">BOOK NOW</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- DATA (from DB) ----
+var ACTIVITY_CHECKIN_TIME = "2:00 PM";
+var activitySlots = [{"slot_id":1,"activity_id":1,"slot_time":"09:00 AM","slot_capacity":10,"activity_name":"Kayaking (Per Pax)"},{"slot_id":2,"activity_id":1,"slot_time":"05:00 PM","slot_capacity":10,"activity_name":"Kayaking (Per Pax)"},{"slot_id":3,"activity_id":2,"slot_time":"09:00 AM","slot_capacity":6,"activity_name":"Kayaking (Per Unit)"},{"slot_id":4,"activity_id":2,"slot_time":"05:00 PM","slot_capacity":6,"activity_name":"Kayaking (Per Unit)"},{"slot_id":5,"activity_id":3,"slot_time":"08:30 PM","slot_capacity":8,"activity_name":"Menyuluh (Night Exploration)"},{"slot_id":6,"activity_id":4,"slot_time":"08:00 AM","slot_capacity":4,"activity_name":"Cari Lokan (Shell Hunting) Small"},{"slot_id":7,"activity_id":5,"slot_time":"08:00 AM","slot_capacity":4,"activity_name":"Cari Lokan (Shell Hunting) Medium"},{"slot_id":8,"activity_id":6,"slot_time":"10:00 AM","slot_capacity":2,"activity_name":"River Cruise (Small Boat)"},{"slot_id":9,"activity_id":6,"slot_time":"04:00 PM","slot_capacity":2,"activity_name":"River Cruise (Small Boat)"},{"slot_id":10,"activity_id":7,"slot_time":"10:00 AM","slot_capacity":1,"activity_name":"River Cruise (Large Boat)"},{"slot_id":11,"activity_id":8,"slot_time":"07:30 AM","slot_capacity":15,"activity_name":"Wetland Walk"},{"slot_id":12,"activity_id":9,"slot_time":"08:00 AM","slot_capacity":12,"activity_name":"Jungle Trekking"},{"slot_id":13,"activity_id":10,"slot_time":"07:00 AM","slot_capacity":10,"activity_name":"Forest Bathing"},{"slot_id":14,"activity_id":11,"slot_time":"03:00 PM","slot_capacity":6,"activity_name":"ATV Ride to Pulau Ranggut"},{"slot_id":15,"activity_id":12,"slot_time":"08:00 AM","slot_capacity":3,"activity_name":"ATV Full Day Rental"},{"slot_id":16,"activity_id":13,"slot_time":"06:30 AM","slot_capacity":6,"activity_name":"Bito Fishing Trip"}];
+var bookedSlots = [{"Item_Date":"2026-12-23","Item_Time":"05:00 PM","Item_Ref_ID":2},{"Item_Date":"2026-12-30","Item_Time":"05:00 PM","Item_Ref_ID":2}];
+var packages = {"1":{"serviceId":1,"title":"Basic Eco Glamping \u2013 Bell Tent","subtitle":"1\u20134 pax \u00b7 4 pax max","cat":"Glamping Package","img":"uploads\/services\/bell_tent.jpg","price":85,"unit":"\/night","icon":"\u26fa","type":"glamping","desc":"The most affordable 2D1N glamping experience in our system, designed for 1\u20134 guests.","features":["Shared Bathroom","BBQ Grill","Kitchen Access","Fire Pit"],"adultCharge":15,"childCharge":10,"highlights":[{"label":"Capacity","val":"4 pax"},{"label":"Guests","val":"1\u20134 pax"},{"label":"Rating","val":"4.8 \u2605"},{"label":"Reviews","val":0}]},"2":{"serviceId":2,"title":"Standard Comfort Glamping \u2013 Camel Tent","subtitle":"1\u20136 pax \u00b7 6 pax max","cat":"Glamping Package","img":"uploads\/services\/camel_tent.jpg","price":245,"unit":"\/night","icon":"\u26fa","type":"glamping","desc":"A step up in comfort, this 2D1N package accommodates 1\u20136 guests in a larger, more spacious Camel Tent.","features":["Shared Bathroom","BBQ Grill","Kitchen Access","Fire Pit"],"adultCharge":15,"childCharge":10,"highlights":[{"label":"Capacity","val":"6 pax"},{"label":"Guests","val":"1\u20136 pax"},{"label":"Rating","val":"4.7 \u2605"},{"label":"Reviews","val":0}]},"3":{"serviceId":3,"title":"Premium Glamping \u2013 Sweet House","subtitle":"1\u20138 pax \u00b7 8 pax max","cat":"Glamping Package","img":"uploads\/services\/sweet_house.jpg","price":350,"unit":"\/night","icon":"\u26fa","type":"glamping","desc":"Our premium 2D1N experience for 1\u20138 guests, featuring Sweet House accommodation with semi-luxury facilities, private amenities and superior comfort.","features":["Private Bathroom","Air Conditioning","WiFi","Kitchen","BBQ Grill"],"adultCharge":15,"childCharge":10,"highlights":[{"label":"Capacity","val":"8 pax"},{"label":"Guests","val":"1\u20138 pax"},{"label":"Rating","val":"4.9 \u2605"},{"label":"Reviews","val":0}]},"4":{"serviceId":4,"title":"Premium Glamping \u2013 Elegant Tent","subtitle":"1\u20134 pax \u00b7 4 pax max","cat":"Glamping Package","img":"uploads\/services\/elegant01.jpg","price":290,"unit":"\/night","icon":"\u26fa","type":"glamping","desc":"A beautifully furnished tent with a proper bed, soft lighting and a private deck facing the river.","features":["Private Bathroom","Air Conditioning","BBQ Grill","Fire Pit"],"adultCharge":15,"childCharge":10,"highlights":[{"label":"Capacity","val":"4 pax"},{"label":"Guests","val":"1\u20134 pax"},{"label":"Rating","val":"4.9 \u2605"},{"label":"Reviews","val":0}]},"5":{"serviceId":5,"title":"Bring Your Own Tent","subtitle":"1\u20136 pax \u00b7 6 pax max","cat":"Glamping Package","img":"uploads\/services\/byottent.jpg","price":40,"unit":"\/night","icon":"\u26fa","type":"glamping","desc":"Pitch your own tent on a campsite plot with access to shared facilities, boat transfer and electricity.","features":["Shared Bathroom","Kitchen Access","Fire Pit"],"adultCharge":15,"childCharge":10,"highlights":[{"label":"Capacity","val":"6 pax"},{"label":"Guests","val":"1\u20136 pax"},{"label":"Rating","val":"4.5 \u2605"},{"label":"Reviews","val":0}]}};
+
+var currentDetailId = null;
+
+// ---- DETAIL MODAL ----
+function openDetail(id) {
+  var p = packages[id];
+  if(!p) return;
+  currentDetailId = id;
+
+  document.getElementById('dmImg').src = p.img;
+  document.getElementById('dmCat').textContent = p.cat;
+  document.getElementById('dmTitle').textContent = p.title;
+  document.getElementById('dmSubtitle').textContent = p.subtitle;
+  document.getElementById('dmDesc').textContent = p.desc;
+
+  var featHtml = '';
+  p.features.forEach(function(f){ featHtml += '<div class="dm-feature">'+f+'</div>'; });
+  document.getElementById('dmFeatures').innerHTML = featHtml;
+
+  var hlHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">';
+  p.highlights.forEach(function(h){
+    hlHtml += '<div class="dm-highlight-box"><div class="dm-hl-label">'+h.label+'</div><div class="dm-hl-value">'+h.val+'</div></div>';
+  });
+  hlHtml += '</div>';
+  document.getElementById('dmHighlights').innerHTML = hlHtml;
+
+  document.getElementById('dmPrice').innerHTML = 'RM'+p.price+' <span style="font-size:14px">'+p.unit+'</span>';
+
+  var childInfo = '';
+  if(p.adultCharge > 0) childInfo += 'Adult surcharge RM'+p.adultCharge+'/person · ';
+  if(p.childCharge > 0) childInfo += 'Child RM'+p.childCharge+'/child · ';
+  childInfo += 'Below 3 FREE';
+  document.getElementById('dmChildInfo').textContent = childInfo;
+
+  var bookBtn = document.getElementById('dmBookNow');
+  if(bookBtn) bookBtn.href = 'booking-2.html' + p.serviceId;
+
+  document.getElementById('detailBackdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+  document.getElementById('detailBackdrop').classList.remove('open');
+  document.body.style.overflow = '';
+  currentDetailId = null;
+}
+document.getElementById('detailBackdrop').addEventListener('click', function(e){ if(e.target===this) closeDetail(); });
+
+// ---- ACTIVITY SLOT PICKER ----
+var slotActivityId = 0, slotActivityName = '', slotActivityPrice = 0, slotActivityIcon = '', slotActivityImg = '';
+var selectedSlotTime = '';
+
+function pickSlot(e, id, name, price, icon, type, img){
+  e.stopPropagation();
+  // Check if customer has confirmed bookings (stay dates)
+  var cart = getCart();
+  var confirmedItems = Object.values(cart).filter(function(it){ return it.type === 'confirmed'; });
+  if(confirmedItems.length === 0){
+    document.getElementById('slotPickerForm').style.display = 'none';
+    document.getElementById('slotNoBooking').style.display = 'block';
+    document.getElementById('slotActTitle').textContent = '⚠️ No Booking Found';
+    document.getElementById('slotBackdrop').style.display = 'flex';
+    return;
+  }
+
+  slotActivityId = id;
+  slotActivityName = name;
+  slotActivityPrice = price;
+  slotActivityIcon = icon;
+  slotActivityImg = img;
+
+  document.getElementById('slotActTitle').textContent = '⏰ Pick Time — ' + name;
+  document.getElementById('slotNoBooking').style.display = 'none';
+  document.getElementById('slotPickerForm').style.display = 'block';
+
+  // Collect all stay dates from confirmed bookings
+  var dates = [];
+  confirmedItems.forEach(function(b){
+    if(b.checkin && b.checkout){
+      var d = new Date(b.checkin);
+      var end = new Date(b.checkout);
+      // Include ALL days of stay (check-in through checkout day)
+      while(d <= end){
+        var ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        dates.push(ds);
+        d.setDate(d.getDate()+1);
+      }
+    }
+  });
+
+  if(dates.length === 0){
+    document.getElementById('slotPickerForm').style.display = 'none';
+    document.getElementById('slotNoBooking').style.display = 'block';
+    document.getElementById('slotNoBooking').textContent = '⚠️ No stay dates found in your booking. Please book a tent first.';
+    document.getElementById('slotBackdrop').style.display = 'flex';
+    return;
+  }
+
+  // Set date picker: min = first date, max = last date
+  dates.sort();
+  var dateInput = document.getElementById('slotDate');
+  dateInput.min = dates[0];
+  dateInput.max = dates[dates.length-1];
+  dateInput.value = dates[0];
+  dateInput.onchange = function(){ slotDateChanged(); };
+
+  selectedSlotTime = '';
+  document.getElementById('slotBackdrop').style.display = 'flex';
+  slotDateChanged();
+}
+
+function timeToMins(t){
+  if(!t) return 0;
+  var parts = t.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if(!parts) return 0;
+  var h = parseInt(parts[1]), m = parseInt(parts[2]), ap = parts[3].toUpperCase();
+  if(ap === 'PM' && h !== 12) h += 12;
+  if(ap === 'AM' && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+function slotDateChanged(){
+  var date = document.getElementById('slotDate').value;
+  if(!date) return;
+  // Get slots for this activity
+  var slots = activitySlots.filter(function(s){ return parseInt(s.activity_id) === slotActivityId; });
+  var container = document.getElementById('slotTimes');
+  if(slots.length === 0){
+    container.innerHTML = '<p style="color:#999;grid-column:1/-1;text-align:center;padding:20px 0">⏳ No time slots configured for this activity.</p>';
+    return;
+  }
+  // Check which slots are already booked or in cart by this customer on this date
+  var myBooked = {};
+  bookedSlots.forEach(function(bs){
+    if(bs.Item_Date === date){
+      myBooked[bs.Item_Time] = true;
+    }
+  });
+  // Also check cart items not yet saved to DB
+  var cart = getCart();
+  Object.values(cart).forEach(function(ci){
+    if(ci.type === 'activity' && ci.itemDate === date && ci.itemTime){
+      myBooked[ci.itemTime] = true;
+    }
+  });
+  // Check if this date is a check-in day (before check-in time, slots are unavailable)
+  var cartItems = Object.values(cart);
+  var beforeCheckin = false;
+  cartItems.forEach(function(ci){
+    if(ci.type === 'confirmed' && ci.checkin === date){
+      beforeCheckin = true;
+    }
+  });
+  var checkinMins = timeToMins(ACTIVITY_CHECKIN_TIME);
+  var html = '';
+  slots.forEach(function(s){
+    var slotMins = timeToMins(s.slot_time);
+    var beforeTime = beforeCheckin && slotMins < checkinMins;
+    var booked = myBooked[s.slot_time] || false;
+    if(!beforeTime && !booked){
+      html += '<button type="button" class="slot-btn" data-time="'+s.slot_time+'" onclick="selectSlot(this,\''+s.slot_time+'\')">'+s.slot_time+'</button>';
+    } else {
+      html += '<button type="button" class="slot-btn slot-na" disabled>'+s.slot_time+'<span class="slot-na-label">Not Available</span></button>';
+    }
+  });
+  container.innerHTML = html;
+}
+
+function selectSlot(el, time){
+  document.querySelectorAll('#slotTimes .slot-btn').forEach(function(b){ b.classList.remove('slot-selected'); });
+  el.classList.add('slot-selected');
+  selectedSlotTime = time;
+  document.getElementById('slotConfirmBtn').style.opacity = '1';
+}
+
+function confirmSlot(){
+  if(!selectedSlotTime){
+    alert('Please select a time slot first.');
+    return;
+  }
+  var date = document.getElementById('slotDate').value;
+  addToCart(slotActivityId, slotActivityName, slotActivityPrice, slotActivityIcon, 'activity', slotActivityImg, date, selectedSlotTime);
+  closeSlotPicker();
+}
+
+// ---- FOOD DATE PICKER ----
+var foodPickId = '', foodPickName = '', foodPickPrice = 0, foodPickIcon = '', foodPickImg = '';
+
+function openFoodDatePicker(id, name, price, icon, imgUrl){
+  foodPickId = id; foodPickName = name; foodPickPrice = price; foodPickIcon = icon; foodPickImg = imgUrl;
+  document.getElementById('foodDateTitle').textContent = name;
+
+  // Collect all stay dates from confirmed bookings
+  var c = getCart();
+  var confirmedItems = Object.values(c).filter(function(it){ return it.type === 'confirmed'; });
+  var dates = [];
+  confirmedItems.forEach(function(b){
+    if(b.checkin && b.checkout){
+      var d = new Date(b.checkin);
+      var end = new Date(b.checkout);
+      while(d <= end){
+        dates.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+        d.setDate(d.getDate()+1);
+      }
+    }
+  });
+
+  var dateInput = document.getElementById('foodDate');
+  if(dates.length > 0){
+    dates.sort();
+    dateInput.min = dates[0];
+    dateInput.max = dates[dates.length-1];
+    dateInput.value = dates[0];
+    dateInput.readOnly = false;
+  } else {
+    // No booking yet — allow any date
+    dateInput.removeAttribute('min');
+    dateInput.removeAttribute('max');
+    dateInput.value = new Date().toISOString().slice(0,10);
+  }
+
+  document.getElementById('foodDateBackdrop').style.display = 'flex';
+}
+
+function confirmFoodDate(){
+  var date = document.getElementById('foodDate').value;
+  if(!date){ alert('Please select a date.'); return; }
+  addToCart(foodPickId, foodPickName, foodPickPrice, foodPickIcon, 'food', foodPickImg, date, '');
+  closeFoodDatePicker();
+}
+
+function closeFoodDatePicker(){
+  document.getElementById('foodDateBackdrop').style.display = 'none';
+}
+document.getElementById('foodDateBackdrop').addEventListener('click', function(e){ if(e.target===this) closeFoodDatePicker(); });
+
+function closeSlotPicker(){
+  document.getElementById('slotBackdrop').style.display = 'none';
+  selectedSlotTime = '';
+}
+document.getElementById('slotBackdrop').addEventListener('click', function(e){ if(e.target===this) closeSlotPicker(); });
+
+// ---- LOAD BOOKING FROM BOOKING.PHP ----
+</script>
+
+<div class="toast" id="bookingToast">
+  <div class="toast-icon">✓</div>
+  <div class="toast-body">
+    <div class="toast-title">Booking Confirmed!</div>
+    <div class="toast-msg">Your booking is now in the cart.</div>
+  </div>
+  <button class="toast-close" onclick="document.getElementById('bookingToast').classList.remove('show')">✕</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="index.html">Customer</a><a href="staff/dashboard.html">Staff</a><a href="admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merchang Glamping - Staff Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;min-height:100vh;overflow:hidden;background:#FFF5EB}
+.bg{position:fixed;inset:0;z-index:0;background:linear-gradient(135deg,#FFE8D6 0%,#FFDAB9 30%,#F5CBA7 50%,#FFE4C4 70%,#FFF0E6 100%)}
+.bg::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3CradialGradient id='a' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='80' fill='url(%23a)'/%3E%3Ccircle cx='300' cy='200' r='120' fill='url(%23a)'/%3E%3Ccircle cx='150' cy='350' r='60' fill='url(%23a)'/%3E%3C/svg%3E");opacity:0.5}
+.bg::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 35px,rgba(255,255,255,0.01) 35px,rgba(255,255,255,0.01) 70px)}
+.mountains{position:fixed;bottom:0;left:0;right:0;height:300px;z-index:1}
+.mountain{position:absolute;bottom:0;border-radius:50% 50% 0 0}
+.mountain:nth-child(1){left:-5%;width:60%;height:280px;background:linear-gradient(180deg,#F5CBA7,#E8B88A)}
+.mountain:nth-child(2){left:30%;width:50%;height:220px;background:linear-gradient(180deg,#FFDAB9,#F5CBA7)}
+.mountain:nth-child(3){right:-10%;width:55%;height:250px;background:linear-gradient(180deg,#F0C4A0,#E8B88A)}
+.trees{position:fixed;bottom:0;left:0;right:0;z-index:2;height:80px;display:flex;align-items:flex-end;justify-content:space-around;padding:0 5%}
+.tree{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:40px solid #D4A574;position:relative}
+.tree::after{content:'';position:absolute;top:15px;left:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:25px solid #E8B88A}
+.stars{position:fixed;top:0;left:0;right:0;height:60%;z-index:1}
+.star{position:absolute;width:3px;height:3px;background:#C9922A;border-radius:50%;animation:twinkle var(--dur) ease-in-out infinite;opacity:0.4}
+@keyframes twinkle{0%,100%{opacity:0.2}50%{opacity:0.6}}
+.firefly{position:fixed;width:6px;height:6px;background:radial-gradient(circle,#FFD700,#C9922A);border-radius:50%;animation:float var(--dur) ease-in-out infinite;opacity:0.7;z-index:2}
+@keyframes float{0%,100%{transform:translate(0,0)}25%{transform:translate(var(--dx),var(--dy))}50%{transform:translate(calc(var(--dx) * -1),calc(var(--dy) / 2))}75%{transform:translate(calc(var(--dx) / 2),calc(var(--dy) * -1))}}
+.content{position:relative;z-index:10;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-container{text-align:center;max-width:900px;width:100%}
+.brand{margin-bottom:48px}
+.brand h1{font-family:'Playfair Display',serif;font-size:48px;font-weight:800;color:#4A3728;margin-bottom:8px;text-shadow:0 2px 10px rgba(0,0,0,0.05)}
+.brand h1 span{color:#C9922A}
+.brand p{font-size:16px;color:#8B6F4E;letter-spacing:0.15em;text-transform:uppercase;font-weight:500}
+.role-selector{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:600px;margin:0 auto}
+.role-card{background:rgba(255,255,255,0.7);backdrop-filter:blur(20px);border:1px solid rgba(201,146,42,0.15);border-radius:24px;padding:40px 32px;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;text-decoration:none}
+.role-card:hover{transform:translateY(-8px);background:rgba(255,255,255,0.85);border-color:rgba(201,146,42,0.3);box-shadow:0 20px 60px rgba(201,146,42,0.15)}
+.role-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;transform:scaleX(0);transition:transform 0.3s}
+.role-card.admin::before{background:linear-gradient(90deg,#C9922A,#F5E6D3)}
+.role-card.staff::before{background:linear-gradient(90deg,#D4A574,#C48B5A)}
+.role-card:hover::before{transform:scaleX(1)}
+.role-icon{width:72px;height:72px;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px}
+.role-card.admin .role-icon{background:linear-gradient(135deg,#C9922A,#E8CBA8)}
+.role-card.staff .role-icon{background:linear-gradient(135deg,#D4A574,#C48B5A)}
+.role-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#4A3728;margin-bottom:8px}
+.role-desc{font-size:14px;color:#8B6F4E;line-height:1.6}
+.role-arrow{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:14px;font-weight:600;color:#C48B5A;transition:color 0.3s}
+.role-card:hover .role-arrow{color:#C9922A}
+.back-link{margin-top:40px;display:inline-flex;align-items:center;gap:8px;color:#8B6F4E;font-size:14px;text-decoration:none;transition:color 0.2s}
+.back-link:hover{color:#C9922A}
+@media(max-width:768px){.role-selector{grid-template-columns:1fr;max-width:360px}.brand h1{font-size:36px}.mountains{height:150px}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="mountains">
+  <div class="mountain"></div>
+  <div class="mountain"></div>
+  <div class="mountain"></div>
+</div>
+<div class="trees">
+  <div class="tree"></div><div class="tree"></div><div class="tree"></div>
+  <div class="tree"></div><div class="tree"></div><div class="tree"></div>
+  <div class="tree"></div><div class="tree"></div><div class="tree"></div>
+  <div class="tree"></div><div class="tree"></div><div class="tree"></div>
+</div>
+<div class="stars" id="stars"></div>
+<div class="content">
+  <div class="login-container">
+    <div class="brand">
+      <h1>Merchang<span>Glamping</span></h1>
+      <p>Staff Portal</p>
+    </div>
+    <div class="role-selector">
+      <a href="admin/login.html" class="role-card admin">
+        <div class="role-icon">👑</div>
+        <div class="role-title">Admin</div>
+        <div class="role-desc">System management, staff oversight, reports, and full platform control</div>
+        <div class="role-arrow">Sign in <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0l-1.4 1.4L11.2 6H0v2h11.2l-4.6 4.6L8 14l6-6-6-6z"/></svg></div>
+      </a>
+      <a href="staff/login.html" class="role-card staff">
+        <div class="role-icon">🏕️</div>
+        <div class="role-title">Staff</div>
+        <div class="role-desc">Booking management, guest check-ins, services, and payment monitoring</div>
+        <div class="role-arrow">Sign in <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0l-1.4 1.4L11.2 6H0v2h11.2l-4.6 4.6L8 14l6-6-6-6z"/></svg></div>
+      </a>
+    </div>
+    <a href="index.html" class="back-link"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M7.4 0L6 1.4 10.6 6H0v2h10.6L6 12.6 7.4 14l6-6-6-6z"/></svg>Back to Merchang</a>
+  </div>
+</div>
+<script>
+// Generate stars
+var stars = document.getElementById('stars');
+for(var i=0;i<80;i++){
+  var s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = Math.random()*100+'%';
+  s.style.top = Math.random()*100+'%';
+  s.style.setProperty('--dur', (2+Math.random()*4)+'s');
+  s.style.animationDelay = Math.random()*3+'s';
+  stars.appendChild(s);
+}
+// Generate fireflies
+for(var i=0;i<12;i++){
+  var f = document.createElement('div');
+  f.className = 'firefly';
+  f.style.left = (10+Math.random()*80)+'%';
+  f.style.top = (30+Math.random()*50)+'%';
+  f.style.setProperty('--dur', (4+Math.random()*6)+'s');
+  f.style.setProperty('--dx', (Math.random()*40-20)+'px');
+  f.style.setProperty('--dy', (Math.random()*40-20)+'px');
+  f.style.animationDelay = Math.random()*4+'s';
+  document.body.appendChild(f);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="index.html">Customer</a><a href="staff/dashboard.html">Staff</a><a href="admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>

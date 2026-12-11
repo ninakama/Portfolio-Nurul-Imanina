@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+/* Demo mode: there is no server here, so requests to the PHP back end get a friendly fake reply. */
+(function(){
+  var R=XMLHttpRequest;
+  function reply(method,url,body){
+    url=String(url||'');
+    if(/notif_mark\.php\?count/.test(url)) return '3';
+    if(/chatbot\.php/.test(url)){
+      var m=decodeURIComponent(String(body||'')).toLowerCase(),t;
+      if(/price|harga|rm|cost|package|pakej/.test(m)) t='Our glamping packages start from <b>RM85/night</b> for the Bell Tent, RM245 for the Camel Tent and RM350 for the Sweet House. Children 4–11 pay RM20 (2D1N).';
+      else if(/activit|aktiviti|kayak|lokan|atv/.test(m)) t='Popular activities include kayaking from RM15, Menyuluh night exploration (RM15), Cari Lokan shell hunting and ATV rides to Pulau Ranggut.';
+      else if(/where|lokasi|location|map|how to get/.test(m)) t='We are in Merchang, Marang, Terengganu. The campsite is reached by a short boat transfer, included in every package.';
+      else if(/book|tempah/.test(m)) t='Pick a package on the Packages page, choose your dates and guests, add activities or meals, then check out with online banking.';
+      else t='Hi! This is a demo of the Merchang Glamping assistant. Ask me about packages, prices, activities or how to book.';
+      return JSON.stringify({text:t,success:true});
+    }
+    return JSON.stringify({success:true,status:'success',message:'Demo mode',redirect:'dashboard.html'});
+  }
+  function F(){this.readyState=0;this.status=0;this.responseText='';this.response='';this._h={};this.upload={addEventListener:function(){}};}
+  F.prototype.open=function(m,u){this._m=String(m).toUpperCase();this._u=u;this.readyState=1;
+    if(this._m!=='POST'&&!/\.php/.test(String(u))){this._real=new R();this._real.open.apply(this._real,arguments);}};
+  F.prototype.setRequestHeader=function(){if(this._real)this._real.setRequestHeader.apply(this._real,arguments);};
+  F.prototype.addEventListener=function(e,f){this['on'+e]=f;};
+  F.prototype.getResponseHeader=function(){return 'application/json';};
+  F.prototype.getAllResponseHeaders=function(){return '';};
+  F.prototype.abort=function(){};
+  F.prototype.send=function(b){var s=this;
+    if(s._real){var r=s._real;r.onload=function(){s.status=r.status;s.responseText=r.responseText;s.response=r.response;s.readyState=4;s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload();};r.onerror=function(){s.onerror&&s.onerror();};r.send(b);return;}
+    var body=b; if(b instanceof FormData){body=Array.from(b.entries()).map(function(e){return e[0]+'='+e[1]}).join('&');}
+    setTimeout(function(){s.status=200;s.responseText=s.response=reply(s._m,s._u,body);s.readyState=4;
+      s.onreadystatechange&&s.onreadystatechange();s.onload&&s.onload({target:s});s.onloadend&&s.onloadend();},350);};
+  window.XMLHttpRequest=F;
+  var rf=window.fetch;
+  window.fetch=function(u,o){if(/\.php/.test(String(u))||(o&&String(o.method||'').toUpperCase()==='POST'))return Promise.resolve(new Response(reply('POST',u,o&&o.body),{status:200,headers:{'Content-Type':'application/json'}}));return rf.apply(this,arguments);};
+  window.__demoNext=null;
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - Merchang Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+.ad-settings-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.ad-settings-tab{padding:10px 22px;border-radius:50px;border:1.5px solid var(--border);background:var(--bg-card);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-secondary);text-decoration:none;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.ad-settings-tab:hover,.ad-settings-tab.active{background:var(--green-dark);color:var(--white);border-color:var(--green-dark)}
+.ad-settings-card .ad-card-title{display:flex;align-items:center;gap:10px}
+.ad-settings-card .ad-card-title .icon{font-size:20px}
+.ad-form-hint{font-size:11px;color:var(--text-muted2);margin-top:4px}
+.ad-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.ad-settings-full{grid-column:1/-1}
+.ad-toggle-wrap{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ad-toggle{position:relative;width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;transition:background 0.2s;border:none;padding:0;flex-shrink:0}
+.ad-toggle.on{background:var(--green-mid)}
+.ad-toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--white);transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+.ad-toggle.on::after{transform:translateX(20px)}
+.ad-toggle-label{font-size:14px;font-weight:500;color:var(--text-primary)}
+.ad-key-display{font-family:monospace;font-size:12px;background:var(--bg-input);padding:10px 14px;border-radius:8px;word-break:break-all;margin-top:4px}
+@media(max-width:768px){.ad-settings-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<style>
+:root{--bg-body:#F0EDE6;--bg-card:#fff;--bg-input:#F0EDE6;--text-primary:#1A1A18;--text-secondary:#3A3A38;--text-muted:#7A7A72;--text-muted2:#9A9A92;--border:#E8E4DC;--shadow:rgba(0,0,0,0.05);--sidebar-bg:#fff;--sidebar-border:rgba(0,0,0,0.08);--hover-bg:rgba(27,67,50,0.04);--active-bg:rgba(27,67,50,0.06);--nav-bg:#1B4332;--green-dark:#1B4332;--green-mid:#2D6A4F;--gold:#C9922A;--danger:#E63946;--white:#fff}
+html.dark body{--bg-body:#1A1A18;--bg-card:#2A2A28;--bg-input:#3A3A38;--text-primary:#F0EDE6;--text-secondary:#D0CCC4;--text-muted:#9A9A92;--text-muted2:#7A7A72;--border:#3A3A38;--shadow:rgba(0,0,0,0.2);--sidebar-bg:#222220;--sidebar-border:rgba(255,255,255,0.06);--hover-bg:rgba(201,146,42,0.08);--active-bg:rgba(201,146,42,0.12);--white:#E8E4DC;--nav-bg:#111;--green-dark:#0D2818;--green-mid:#1B4332}
+body{background:var(--bg-body);color:var(--text-primary);transition:background 0.3s,color 0.3s}
+.ad-theme-btn{background:rgba(255,255,255,0.1);border:none;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0}
+.ad-theme-btn:hover{background:rgba(255,255,255,0.2)}
+.ad-nav{position:fixed;top:0;left:0;right:0;height:60px;background:var(--nav-bg);z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 2px 10px rgba(0,0,0,0.1);transition:background 0.3s}
+.ad-nav-brand{color:var(--white);font-family:'Playfair Display',serif;font-size:20px;font-weight:800;text-decoration:none}
+.ad-nav-brand span{color:var(--gold)}
+.ad-nav-right{display:flex;align-items:center;gap:16px;color:var(--white)}
+.ad-nav-user{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.1);border-radius:50px;padding:8px 16px}
+.ad-nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--green-dark)}
+.ad-nav-name{font-size:13px;font-weight:600}
+.ad-nav-logout{background:rgba(229,62,62,0.2);color:var(--danger);border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.ad-nav-logout:hover{background:var(--danger);color:var(--white)}
+.ad-sidebar{position:fixed;top:60px;left:0;bottom:0;width:240px;background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:90;overflow-y:auto;padding:20px 0}
+.ad-sidebar-label{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted2);padding:12px 20px 6px}
+.ad-sidebar-link{display:flex;align-items:center;gap:12px;padding:12px 20px;text-decoration:none;color:var(--text-secondary);font-size:14px;font-weight:500;transition:all 0.15s;border-left:3px solid transparent}
+.ad-sidebar-link:hover{background:var(--hover-bg);color:var(--green-mid)}
+.ad-sidebar-link.active{background:var(--active-bg);color:var(--green-mid);border-left-color:var(--green-mid);font-weight:600}
+.ad-sidebar-link svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.ad-content{margin-left:240px;margin-top:60px;padding:24px;min-height:calc(100vh - 60px);background:var(--bg-body)}
+.ad-card{background:var(--bg-card);border-radius:16px;padding:24px;border:1px solid var(--border);box-shadow:0 1px 3px var(--shadow);margin-bottom:20px;transition:background 0.3s,border-color 0.3s}
+.ad-card-title{font-size:18px;font-weight:700;color:var(--text-primary);margin-bottom:4px}
+.ad-card-sub{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.ad-stat{background:var(--bg-card);border-radius:14px;padding:20px;border:1px solid var(--border);box-shadow:0 1px 3px var(--shadow);transition:transform 0.2s,background 0.3s,border-color 0.3s}
+.ad-stat:hover{transform:translateY(-2px)}
+.ad-stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.ad-stat-icon.green{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.ad-stat-icon.gold{background:rgba(201,146,42,0.12);color:#C9922A}
+.ad-stat-icon.blue{background:rgba(64,145,108,0.12);color:#40916C}
+.ad-stat-icon.red{background:rgba(230,57,70,0.08);color:#E63946}
+.ad-stat-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:var(--text-primary);margin-bottom:2px}
+.ad-stat-label{font-size:13px;color:var(--text-muted)}
+.ad-table{width:100%;border-collapse:collapse;font-size:14px}
+.ad-table th{text-align:left;padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);border-bottom:2px solid var(--border);background:var(--bg-input)}
+.ad-table td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text-primary)}
+.ad-table tr:hover td{background:var(--hover-bg)}
+.ad-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600}
+.ad-badge.active{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.ad-badge.inactive{background:rgba(230,57,70,0.08);color:#E63946}
+.ad-badge.pending{background:rgba(201,146,42,0.12);color:#C9922A}
+.ad-badge.paid{background:rgba(64,145,108,0.12);color:#40916C}
+.ad-badge.completed{background:rgba(45,106,79,0.1);color:#2D6A4F}
+.ad-badge.upcoming{background:rgba(201,146,42,0.12);color:#C9922A}
+.ad-btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:50px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;text-decoration:none}
+.ad-btn-primary{background:var(--green-dark);color:var(--white)}.ad-btn-primary:hover{background:var(--green-mid)}
+.ad-btn-gold{background:var(--gold);color:var(--white)}.ad-btn-gold:hover{background:#E8B84B}
+.ad-btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text-secondary)}.ad-btn-outline:hover{border-color:var(--text-primary)}
+.ad-btn-danger{background:rgba(230,57,70,0.08);color:var(--danger);border:1.5px solid rgba(230,57,70,0.15)}.ad-btn-danger:hover{background:var(--danger);color:var(--white)}
+.ad-btn-sm{padding:6px 12px;font-size:12px}
+.ad-form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.ad-form-group{margin-bottom:14px}
+.ad-form-label{font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-primary);margin-bottom:6px;display:block}
+.ad-form-input{width:100%;background:var(--bg-input);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text-primary);outline:none;transition:border-color 0.2s;font-family:'DM Sans',sans-serif}
+.ad-form-input:focus{border-color:var(--green-mid);background:var(--bg-card)}
+.ad-select{width:100%;background:var(--bg-input);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text-primary);outline:none;transition:border-color 0.2s;font-family:'DM Sans',sans-serif;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237A7A72' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.ad-select:focus{border-color:var(--green-mid)}
+.ad-textarea{min-height:80px;resize:vertical}
+.ad-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.ad-modal{background:var(--bg-card);border-radius:20px;max-width:500px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.ad-modal-header{padding:24px 28px 0;display:flex;justify-content:space-between;align-items:center}
+.ad-modal-title{font-size:20px;font-weight:700;color:var(--text-primary)}
+.ad-modal-close{width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,0.06);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--text-primary);transition:all 0.2s}
+.ad-modal-close:hover{background:rgba(0,0,0,0.12)}
+.ad-modal-body{padding:20px 28px 28px}
+.ad-toast{position:fixed;top:80px;right:24px;background:var(--green-dark);color:var(--white);padding:14px 24px;border-radius:12px;font-size:14px;font-weight:500;z-index:300;transform:translateX(120%);transition:transform 0.3s;box-shadow:0 8px 24px var(--shadow)}
+.ad-toast.show{transform:translateX(0)}
+.ad-chart-bar{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px}
+.ad-chart-col{flex:1;display:flex;flex-direction:column;align-items:center}
+.ad-chart-fill{width:100%;border-radius:6px 6px 0 0;background:var(--green-dark);transition:height 0.5s;min-height:4px}
+.ad-chart-label{font-size:10px;color:var(--text-muted);margin-top:6px;text-align:center}
+.ad-chart-val{font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:4px;text-align:center}
+@media(max-width:768px){.ad-sidebar{width:100%;height:auto;position:relative;top:0}.ad-content{margin-left:0;padding:16px}.stat-cards{grid-template-columns:1fr 1fr}}
+</style>
+<script></script>
+
+<div class="ad-nav">
+  <a href="dashboard.html" class="ad-nav-brand">Merchang<span>Admin</span></a>
+  <div class="ad-nav-right">
+    <button onclick="toggleTheme()" class="ad-theme-btn" title="Toggle Theme">🌙</button>
+    <div class="ad-nav-user">
+      <div class="ad-nav-avatar">A</div>
+      <span class="ad-nav-name">Admin</span>
+    </div>
+    <a href="login.html" class="ad-nav-logout">Logout</a>
+  </div>
+</div>
+
+<aside class="ad-sidebar">
+  <div class="ad-sidebar-label">Dashboard</div>
+  <a href="dashboard.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+    Overview
+  </a>
+  <div class="ad-sidebar-label">Management</div>
+  <a href="staff.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    Staff
+  </a>
+  <a href="feedback.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+    Feedback
+  </a>
+  <div class="ad-sidebar-label">Analytics</div>
+  <a href="reports.html" class="ad-sidebar-link">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+    Reports
+  </a>
+  <div class="ad-sidebar-label" style="margin-top:8px">System</div>
+  <a href="settings.html" class="ad-sidebar-link active">
+    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z"/></svg>
+    Settings
+  </a>
+</aside>
+
+<script>
+function showToast(msg){
+  var t = document.createElement('div');
+  t.className = 'ad-toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.classList.add('show'); }, 10);
+  setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 300); }, 3000);
+}
+function toggleTheme(){
+  var d = document.documentElement;
+  var isDark = d.classList.contains('dark');
+  if(isDark){ d.classList.remove('dark'); } else { d.classList.add('dark'); }
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST','../includes/save_theme.php',true);
+  xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+  xhr.send('theme='+(isDark?'light':'dark'));
+  var btn = document.querySelector('.ad-theme-btn');
+  if(btn) btn.textContent = isDark ? '🌙' : '☀️';
+}
+</script>
+<div class="ad-content">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <h1 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:var(--text-primary);margin:0">⚙️ System Settings</h1>
+  </div>
+  <p style="font-size:14px;color:var(--text-muted);margin-bottom:24px">Configure all aspects of Merchang Glamping from one place</p>
+
+  
+  <div class="ad-settings-tabs">
+    <a href="settings.html" class="ad-settings-tab active">⚡ Quick Controls</a>
+    <a href="settings.html" class="ad-settings-tab ">🏢 Business</a>
+    <a href="settings.html" class="ad-settings-tab ">📋 Booking</a>
+    <a href="settings.html" class="ad-settings-tab ">💰 Pricing</a>
+    <a href="settings.html" class="ad-settings-tab ">💳 Payment</a>
+    <a href="settings.html" class="ad-settings-tab ">🔔 Notifications</a>
+    <a href="settings.html" class="ad-settings-tab ">🤖 AI & Chatbot</a>
+    <a href="settings.html" class="ad-settings-tab ">🎨 Appearance</a>
+    <a href="settings.html" class="ad-settings-tab ">⚡ General</a>
+  </div>
+
+    
+    <!-- Theme Switcher -->
+    <div class="ad-card ad-settings-card" style="background:var(--bg-card)">
+      <div class="ad-card-title"><span class="icon">🎨</span> Theme Control</div>
+      <p class="ad-card-sub">Switch between Light and Dark mode for the admin panel</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <button type="button" class="qc-theme-card active" data-theme="light" onclick="setTheme('light')">
+          <div class="qc-theme-preview" style="background:#F0EDE6">
+            <div style="height:8px;width:60%;background:#1B4332;border-radius:4px;margin:4px auto"></div>
+            <div style="height:4px;width:40%;background:#C9922A;border-radius:2px;margin:4px auto"></div>
+            <div style="height:20px;width:80%;background:#fff;border-radius:4px;margin:6px auto;border:1px solid #E8E4DC"></div>
+          </div>
+          <span style="font-weight:600">☀️ Light</span>
+        </button>
+        <button type="button" class="qc-theme-card " data-theme="dark" onclick="setTheme('dark')">
+          <div class="qc-theme-preview" style="background:#1A1A18">
+            <div style="height:8px;width:60%;background:#111;border-radius:4px;margin:4px auto"></div>
+            <div style="height:4px;width:40%;background:#C9922A;border-radius:2px;margin:4px auto"></div>
+            <div style="height:20px;width:80%;background:#2A2A28;border-radius:4px;margin:6px auto;border:1px solid #3A3A38"></div>
+          </div>
+          <span style="font-weight:600;color:#F0EDE6">🌙 Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature Toggles -->
+    <div class="ad-card ad-settings-card" style="background:var(--bg-card)">
+      <div class="ad-card-title"><span class="icon">🔘</span> Feature Toggles</div>
+      <p class="ad-card-sub">One-click enable/disable for key features across the system</p>
+      <div class="qc-grid">
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">🌐</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Site Status</div>
+            <div class="qc-toggle-desc">Open for bookings or maintenance mode</div>
+          </div>
+                    <select class="qc-toggle-select" onchange="saveSetting('site_status',this.value,event)">
+            <option value="open" >🟢 On</option>
+            <option value="maintenance" >🔴 Off</option>
+          </select>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">👤</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Guest Booking</div>
+            <div class="qc-toggle-desc">Allow unregistered guests to book</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="allow_guest_booking" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">✅</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Auto Confirm</div>
+            <div class="qc-toggle-desc">Auto-confirm bookings without staff approval</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="auto_confirm_booking" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">🏄</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Show Activities</div>
+            <div class="qc-toggle-desc">Display activities section on website</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="show_activities" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">🍽️</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Show Food Menu</div>
+            <div class="qc-toggle-desc">Display food & dining section on website</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="show_food" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">🤖</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Chatbot</div>
+            <div class="qc-toggle-desc">Enable the AI chatbot widget</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="chatbot_enabled" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">👋</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Auto Greet</div>
+            <div class="qc-toggle-desc">Chatbot auto-opens after 6 seconds</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="chatbot_auto_greet" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">🔔</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Staff Alert: New Booking</div>
+            <div class="qc-toggle-desc">Notify staff when a booking is made</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="notif_new_booking_staff" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+                <div class="qc-toggle-card" style="background:var(--bg-card);border:1px solid var(--border)">
+          <div class="qc-toggle-icon">❌</div>
+          <div class="qc-toggle-info">
+            <div class="qc-toggle-label">Staff Alert: Cancellation</div>
+            <div class="qc-toggle-desc">Notify staff when a booking is cancelled</div>
+          </div>
+                    <button type="button" class="qc-toggle-btn on" data-key="notif_cancel_request_staff" data-on="1" data-off="0" onclick="toggleSetting(this)"></button>
+                  </div>
+              </div>
+    </div>
+
+    <!-- Staff Quick Status -->
+    <div class="ad-card ad-settings-card" style="background:var(--bg-card)">
+      <div class="ad-card-title"><span class="icon">👥</span> Staff Quick Status</div>
+      <p class="ad-card-sub">Toggle staff accounts active/inactive from here</p>
+      <div style="overflow-x:auto">
+        <table class="ad-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+          <tbody>
+                        <tr>
+              <td><strong>Nabilah</strong></td>
+              <td>nabilah@demo.my</td>
+              <td>Front Desk</td>
+              <td>
+                <button type="button" class="qc-mini-toggle on" onclick="toggleStaff(1,this)"></button>
+                <span class="qc-status-text">Active</span>
+              </td>
+            </tr>
+                        <tr>
+              <td><strong>Sufian</strong></td>
+              <td>sufian@demo.my</td>
+              <td>Operations</td>
+              <td>
+                <button type="button" class="qc-mini-toggle on" onclick="toggleStaff(2,this)"></button>
+                <span class="qc-status-text">Active</span>
+              </td>
+            </tr>
+                      </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- QC Styles -->
+    <style>
+    .qc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .qc-toggle-card{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;transition:all 0.2s}
+    .qc-toggle-card:hover{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+    .qc-toggle-icon{font-size:24px;width:40px;text-align:center;flex-shrink:0}
+    .qc-toggle-info{flex:1;min-width:0}
+    .qc-toggle-label{font-size:13px;font-weight:700;color:var(--text-primary)}
+    .qc-toggle-desc{font-size:11px;color:var(--text-muted);margin-top:1px}
+    .qc-toggle-btn{position:relative;width:40px;height:22px;background:var(--border);border-radius:11px;cursor:pointer;border:none;padding:0;flex-shrink:0;transition:background 0.2s}
+    .qc-toggle-btn.on{background:var(--green-mid)}
+    .qc-toggle-btn::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--white);transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+    .qc-toggle-btn.on::after{transform:translateX(18px)}
+    .qc-toggle-select{padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .qc-theme-card{flex:1;min-width:140px;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border-radius:14px;border:2px solid var(--border);background:var(--bg-card);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+    .qc-theme-card.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,146,42,0.15)}
+    .qc-theme-card:hover{border-color:var(--green-mid)}
+    .qc-theme-preview{width:100%;height:60px;border-radius:8px;display:flex;flex-direction:column;justify-content:center;padding:4px 8px}
+    .qc-mini-toggle{position:relative;width:36px;height:20px;background:var(--border);border-radius:10px;cursor:pointer;border:none;padding:0;vertical-align:middle;transition:background 0.2s}
+    .qc-mini-toggle.on{background:var(--green-mid)}
+    .qc-mini-toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--white);transition:transform 0.2s;box-shadow:0 1px 2px rgba(0,0,0,0.15)}
+    .qc-mini-toggle.on::after{transform:translateX(16px)}
+    .qc-status-text{font-size:12px;font-weight:600;margin-left:8px;vertical-align:middle;color:var(--text-primary)}
+    </style>
+
+    <!-- QC Scripts -->
+    <script>
+    function qcFlash(el){
+      el.style.transition='box-shadow 0.15s';
+      el.style.boxShadow='0 0 0 3px rgba(45,106,79,0.3)';
+      setTimeout(function(){ el.style.boxShadow=''; }, 400);
+    }
+    function toggleSetting(btn){
+      var key = btn.getAttribute('data-key');
+      var isOn = btn.classList.contains('on');
+      var newVal = isOn ? btn.getAttribute('data-off') : btn.getAttribute('data-on');
+      btn.classList.toggle('on');
+      qcFlash(btn);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST','settings_ajax.php',true);
+      xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+      xhr.onload = function(){
+        if(xhr.status !== 200){ btn.classList.toggle('on'); }
+      };
+      xhr.send('key='+encodeURIComponent(key)+'&value='+encodeURIComponent(newVal));
+    }
+    function saveSetting(key,val,e){
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST','settings_ajax.php',true);
+      xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+      xhr.onload = function(){ if(e && e.target) qcFlash(e.target); };
+      xhr.send('key='+encodeURIComponent(key)+'&value='+encodeURIComponent(val));
+    }
+    function setTheme(theme){
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST','settings_ajax.php',true);
+      xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+      xhr.onload = function(){
+        document.querySelectorAll('.qc-theme-card').forEach(function(c){ c.classList.remove('active'); });
+        var active = document.querySelector('.qc-theme-card[data-theme="'+theme+'"]');
+        if(active){ active.classList.add('active'); qcFlash(active); }
+        var t = document.querySelector('.ad-theme-btn');
+        if(theme==='dark'){ document.documentElement.className='dark'; if(t) t.textContent='☀️'; }
+        else { document.documentElement.className=''; if(t) t.textContent='🌙'; }
+      };
+      xhr.send('key=admin_theme&value='+theme);
+    }
+    function toggleStaff(id,btn){
+      var isOn = btn.classList.contains('on');
+      var newStatus = isOn ? 'Inactive' : 'Active';
+      btn.classList.toggle('on');
+      qcFlash(btn);
+      var txt = btn.parentElement.querySelector('.qc-status-text');
+      if(txt) txt.textContent = newStatus;
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST','settings_ajax.php',true);
+      xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+      xhr.onload = function(){
+        if(xhr.status !== 200){ btn.classList.toggle('on'); if(txt) txt.textContent = isOn ? 'Active' : 'Inactive'; }
+      };
+      xhr.send('action=toggle_staff&id='+id+'&status='+newStatus);
+    }
+    </script>
+
+    
+    
+    </div>
+
+<script>
+function toggleNotif(){
+  var dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('show');
+}
+document.addEventListener('click', function(e){
+  var dd = document.getElementById('notifDropdown');
+  if(!e.target.closest('.ad-notif-btn') && !e.target.closest('.ad-notif-dropdown')){
+    dd.classList.remove('show');
+  }
+});
+function markRead(id){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?id=' + id, true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var item = document.querySelector('.ad-notif-item .ad-notif-dot');
+      if(item) item = item.closest('.ad-notif-item');
+      if(item){
+        item.classList.remove('unread');
+        item.classList.add('read');
+      }
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function markAllRead(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?all=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      document.querySelectorAll('.ad-notif-item.unread').forEach(function(el){
+        el.classList.remove('unread');
+        el.classList.add('read');
+      });
+      updateNotifCount();
+    }
+  };
+  xhr.send();
+}
+function updateNotifCount(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'notif_mark.php?count=1', true);
+  xhr.onload = function(){
+    if(xhr.status === 200){
+      var badge = document.querySelector('.ad-notif-badge');
+      var c = parseInt(xhr.responseText);
+      if(badge){
+        if(c > 0){
+          badge.textContent = c > 9 ? '9+' : c;
+        } else {
+          badge.remove();
+        }
+      } else if(c > 0) {
+        var btn = document.querySelector('.ad-notif-btn');
+        if(btn){
+          var b = document.createElement('span');
+          b.className = 'ad-notif-badge';
+          b.textContent = c > 9 ? '9+' : c;
+          btn.appendChild(b);
+        }
+      }
+    }
+  };
+  xhr.send();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><style>
+#demoBar{position:fixed;left:14px;bottom:14px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(20,32,24,.92);color:#fff;font:600 12.5px/1 'DM Sans',system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+#demoBar b{padding:6px 10px;color:#E8B84B}
+#demoBar a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px}
+#demoBar a:hover{background:rgba(255,255,255,.14)}
+#demoToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:#1B4332;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px 'DM Sans',system-ui,sans-serif;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#demoToast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){#demoBar{left:8px;right:auto;bottom:8px}#demoBar b{display:none}}
+</style>
+<div id="demoBar" role="navigation" aria-label="Demo views"><b>Demo · sample data</b><a href="../index.html">Customer</a><a href="../staff/dashboard.html">Staff</a><a href="../admin/dashboard.html">Admin</a></div>
+<div id="demoToast" role="status"></div>
+<script>
+(function(){
+  var NEXT='';
+  function toast(t){var e=document.getElementById('demoToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600);}
+  window.demoToast=toast;
+  function handle(f,ev){
+    var m=(f.getAttribute('method')||'get').toLowerCase();
+    if(m==='get'){var a=f.getAttribute('action');if(a){ev&&ev.preventDefault();location.href=a;}return;}
+    ev&&ev.preventDefault();
+    if(NEXT){location.href=NEXT;return;}
+    toast('Demo version: this action is shown but not saved.');
+  }
+  document.addEventListener('submit',function(ev){if(!ev.defaultPrevented)handle(ev.target,ev);});
+  HTMLFormElement.prototype.submit=function(){handle(this,null);};
+  /* QR codes are drawn in the browser instead of calling an outside service */
+  function qr(){if(!window.qrcode)return;document.querySelectorAll('img[src*="qrserver"]').forEach(function(im){
+    try{var d=new URL(im.src).searchParams.get('data')||'MERCHANG';var q=qrcode(0,'M');q.addData(d);q.make();im.src=q.createDataURL(6,8);}catch(e){}});}
+  qr();new MutationObserver(qr).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['src'],childList:true});
+})();
+</script></body>
+</html>
